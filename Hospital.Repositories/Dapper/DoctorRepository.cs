@@ -7,9 +7,11 @@ namespace Hospital.Repositories.Dapper
 {
     public class DoctorRepository : RepositoryBase<Doctor>, IDoctorRepository
     {
-        public DoctorRepository(IDbTransaction transaction) : base(transaction)
+        public DoctorRepository(IDbConnection connection, IDbTransaction? transaction)
+            : base(connection, transaction)
         {
         }
+
 
         public async Task CreateDoctorAsync(Doctor doctor)
         {
@@ -32,7 +34,12 @@ namespace Hospital.Repositories.Dapper
         public async Task<Doctor?> GetDoctorByEmailAsync(string email)
         {
             var query = "SELECT * FROM Doctors WHERE Email = @Email";
-            return await Connection.QueryFirstOrDefaultAsync<Doctor>(query, new { Email = email }, transaction: Transaction);
+
+            return await _connection.QueryFirstOrDefaultAsync<Doctor>(
+                query, 
+                new { Email = email }, 
+                transaction: _transaction
+            );
         }
     }
 }

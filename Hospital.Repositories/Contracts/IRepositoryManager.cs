@@ -9,10 +9,10 @@
         IDiabetesRepository Diabetes { get; }
 
 
-        Task BeginTransactionAsync();
+        void BeginTransaction();
 
-        Task CommitAsync();
+        void Commit();
 
-        Task RollbackAsync();
+        void Rollback();
     }
 }

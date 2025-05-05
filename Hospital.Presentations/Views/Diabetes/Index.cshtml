@@ -1,0 +1,263 @@
+﻿@model Hospital.Entities.DTOs.Dashboard.GeneralStatistics
+@{
+    ViewData["Title"] = "Gösterge Paneli ";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/apex-charts/apex-charts.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/apex-charts/apexcharts.js"></script>
+}
+
+@section PageScripts {
+    <script src="~/js/dashboards-analytics.js"></script>
+}
+
+@* ************** Content ************** *@
+<div class="row gy-6">
+
+    <!-- Congratulations card -->
+    <div class="col-md-12 col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-0 flex-wrap text-nowrap">Filtreler</h5>
+                <div class="btn-group mb-4 col-md-3">
+                    <input type="range" class="form-range" id="formRange1">
+                </div>
+
+                <div class="btn-group mb-4 col-md-2">
+                    <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-expanded="false">Yaş</button>
+                    <ul class="dropdown-menu" style="">
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Action</a></li>
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Another action</a></li>
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Something else here</a></li>
+                    </ul>
+                </div>
+
+                <div class="btn-group mb-4 col-md-2">
+                    <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-expanded="false">Vücut Kitle İndeksi</button>
+                    <ul class="dropdown-menu" style="">
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Zayıf</a></li>
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Sağlıklı</a></li>
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Şişman</a></li>
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Obez</a></li>
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Aşırı Obez</a></li>
+                    </ul>
+                </div>
+
+                <div class="btn-group mb-4 col-md-2">
+                    <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-expanded="false">Cinsiyet</button>
+                    <ul class="dropdown-menu" style="">
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Erkek</a></li>
+                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Kadın</a></li>
+                    </ul>
+                </div>
+
+                <div class="btn-group mb-4 col-md-2">
+                    <a href="javascript:;" class="btn btn-primary">Temizle</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Congratulations card -->
+    <!-- New Yearly Project -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial bg-primary rounded shadow-xs">
+                        <i class="ri-group-line ri-24px"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Toplam Hasta</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 class="mb-0 me-2">@Model.TotalDiabetes</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ New Yearly Project -->
+    <!-- New Yearly Project -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial bg-secondary rounded shadow-xs">
+                        <i class="ri-open-arm-line ri-24px"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ortalama VKİ</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 class="mb-0 me-2">@Model.AverageBMI</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ New Yearly Project -->
+    <!-- New Yearly Project -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial bg-success rounded shadow-xs">
+                        <i class="ri-drop-line ri-24px"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ortalama Glikoz</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 class="mb-0 me-2">@Model.AverageGlucose</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ New Yearly Project -->
+    <!-- New Yearly Project -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial bg-danger rounded shadow-xs">
+                        <i class="ri-pie-chart-2-line ri-24px"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ortalama Gebelik</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 class="mb-0 me-2">@Model.AveragePregnancies</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ New Yearly Project -->
+    <!-- New Yearly Project -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial bg-warning rounded shadow-xs">
+                        <i class="ri-parent-line ri-24px"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ort. Kan Basıncı</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 class="mb-0 me-2">@Model.AverageBloodPressure</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ New Yearly Project -->
+    <!-- New Yearly Project -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial bg-info rounded shadow-xs">
+                        <i class="ri-hand ri-24px"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ort. Cilt Kalınlığı</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 class="mb-0 me-2">@Model.AverageSkinThickness</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ New Yearly Project -->
+    <!-- Risk Of Developing Diabetes Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Diyabete Yakalanma Riski</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="risk-of-developing-diabetes-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Risk Of Developing Diabetes Chart -->
+    <!-- Glucose Average By Age Chart -->
+    <div class="col-xl-6 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Yaşa Göre Glikoz Ortalaması</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="glucose-average-by-age-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Glucose Average By Age Chart -->
+    <!-- Body Mass Index Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Vücut Kitle İndeksi Dağılımı</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="body-mass-index-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Body Mass Index Chart -->
+    <!-- Diabetes Risk Percentage And Scaled Target Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Diyabet Riski % Hedef</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="diabetes-risk-percentage-and-scaled-target-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Diabetes Risk Percentage And Scaled Target Chart -->
+    <!-- Blood Pressure By Age and BMI Chart -->
+    <div class="col-xl-6 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Yaş ve Vücut Kitle İndeksine Göre Kan Basıncı Dağılımı</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="blood-pressure-by-age-and-bmi-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Blood Pressure By Age and BMI Chart -->
+    <!-- Blood Pressure By Age Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Yaşa Göre Kan Basıncı</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="blood-pressure-by-age-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Blood Pressure By Age Chart -->
+</div>

@@ -3,13 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35931.197
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hospital.Presentation", "Hospital.Presentation\Hospital.Presentation.csproj", "{32C4AA3A-EA0C-4756-B91C-1064D3885B58}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hospital.Entities", "Hospital.Entities\Hospital.Entities.csproj", "{521F8423-E516-4EA1-9C72-050C68877E7D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hospital.Repositories", "Hospital.Repositories\Hospital.Repositories.csproj", "{6A9F2D0A-E1EB-4043-A6ED-6BC91BCFCA3B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hospital.Services", "Hospital.Services\Hospital.Services.csproj", "{DF8F3C7C-BBB3-4BDD-9F17-790A9A1388CE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hospital.Presentations", "Hospital.Presentations\Hospital.Presentations.csproj", "{1E26C020-0BD2-44AB-9489-1606D524096C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,10 +17,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{32C4AA3A-EA0C-4756-B91C-1064D3885B58}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{32C4AA3A-EA0C-4756-B91C-1064D3885B58}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{32C4AA3A-EA0C-4756-B91C-1064D3885B58}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{32C4AA3A-EA0C-4756-B91C-1064D3885B58}.Release|Any CPU.Build.0 = Release|Any CPU
 		{521F8423-E516-4EA1-9C72-050C68877E7D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{521F8423-E516-4EA1-9C72-050C68877E7D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{521F8423-E516-4EA1-9C72-050C68877E7D}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -33,6 +29,10 @@ Global
 		{DF8F3C7C-BBB3-4BDD-9F17-790A9A1388CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DF8F3C7C-BBB3-4BDD-9F17-790A9A1388CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DF8F3C7C-BBB3-4BDD-9F17-790A9A1388CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E26C020-0BD2-44AB-9489-1606D524096C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E26C020-0BD2-44AB-9489-1606D524096C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E26C020-0BD2-44AB-9489-1606D524096C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E26C020-0BD2-44AB-9489-1606D524096C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

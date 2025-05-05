@@ -1,73 +1,73 @@
 ﻿using Hospital.Repositories.Contracts;
-using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
 using System.Data;
 
 namespace Hospital.Repositories.Dapper
 {
     public sealed class RepositoryManager : IRepositoryManager
     {
-        private readonly IDbConnection _connection;
         private IDbTransaction? _transaction;
-        private readonly Lazy<IPatientRepository> _patientRepository;
-        private readonly Lazy<IDoctorRepository> _doctorRepository;
-        private readonly Lazy<IDiabetesRepository> _diabetesRepository;
+        private readonly IDbConnection _connection;
+        private IDoctorRepository? _doctorRepository;
+        private IPatientRepository? _patientRepository;
+        private IDiabetesRepository? _diabetesRepository;
 
-        public RepositoryManager(IConfiguration configuration)
+
+        public RepositoryManager(IDbConnection connection)
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection");
-            if (string.IsNullOrEmpty(connectionString))
-            {
-                throw new InvalidOperationException("Database connection string 'DefaultConnection' not found in configuration.");
-            }
-            _connection = new SqlConnection(connectionString);
-            _connection.Open();
-
-            _patientRepository = new Lazy<IPatientRepository>(() => new PatientRepository(_transaction!));
-            _doctorRepository = new Lazy<IDoctorRepository>(() => new DoctorRepository(_transaction!));
-            _diabetesRepository = new Lazy<IDiabetesRepository>(() => new DiabetesRepository(_transaction!));
+            _connection = connection;
         }
 
 
-        public IPatientRepository Patient => _patientRepository.Value;
-
-
-        public IDoctorRepository Doctor => _doctorRepository.Value;
-
-
-        public IDiabetesRepository Diabetes => _diabetesRepository.Value;
-
-
-        public async Task BeginTransactionAsync()
+        public IDoctorRepository Doctor
         {
-            if (_transaction != null)
+            get
             {
-                return;
+                _doctorRepository ??= new DoctorRepository(_connection, _transaction);
+                return _doctorRepository;
             }
+        }
 
+
+        public IPatientRepository Patient
+        {
+            get
+            {
+                _patientRepository ??= new PatientRepository(_connection, _transaction);
+                return _patientRepository;
+            }
+        }
+
+
+        public IDiabetesRepository Diabetes
+        {
+            get
+            {
+                _diabetesRepository ??= new DiabetesRepository(_connection, _transaction);
+                return _diabetesRepository;
+            }
+        }
+
+
+        public void BeginTransaction()
+        {
             if (_connection.State != ConnectionState.Open)
             {
-                await (_connection as SqlConnection)!.OpenAsync();
+                _connection.Open();
             }
 
             _transaction = _connection.BeginTransaction();
         }
 
 
-        public async Task CommitAsync()
+        public void Commit()
         {
-            if (_transaction == null)
-            {
-                throw new InvalidOperationException("Transaction has not been started or already completed.");
-            }
-
             try
             {
-                await Task.Run(() => _transaction.Commit());
+                _transaction?.Commit();
             }
             catch
             {
-                await RollbackAsync();
+                _transaction?.Rollback();
                 throw;
             }
             finally
@@ -78,17 +78,11 @@ namespace Hospital.Repositories.Dapper
         }
 
 
-
-        public async Task RollbackAsync()
+        public void Rollback()
         {
-            if (_transaction == null)
-            {
-                return;
-            }
-
             try
             {
-                await Task.Run(() => _transaction.Rollback());
+                _transaction?.Rollback();
             }
             finally
             {
@@ -100,31 +94,8 @@ namespace Hospital.Repositories.Dapper
 
         public void Dispose()
         {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-
-        private bool _disposed = false;
-
-
-        private void Dispose(bool disposing)
-        {
-            if (!_disposed)
-            {
-                if (disposing)
-                {
-                    _transaction?.Dispose();
-                    _connection?.Dispose();
-                }
-                _disposed = true;
-            }
-        }
-
-
-        ~RepositoryManager()
-        {
-            Dispose(false);
+            _transaction?.Dispose();
+            _connection?.Dispose();
         }
     }
 }

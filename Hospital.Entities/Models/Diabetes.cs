@@ -10,6 +10,8 @@
 
         public required int BloodPressure { get; set; }
 
+        public required int SkinThickness { get; set; }
+
         public required int Insulin { get; set; }
 
         public required double BMI { get; set; }
@@ -17,8 +19,5 @@
         public required double DiabetesPedigreeFunction { get; set; }
 
         public required int PatientId { get; set; }
-
-        // Navigation Property (Dapper ile manuel doldurulabilir veya JOIN ile çekilebilir)
-        // public Patient? Patient { get; set; }
     }
 }
