@@ -20,7 +20,6 @@ namespace Hospital.Repositories.Dapper
         }
 
 
-
         public async Task CreateDiabetesAsync(Diabetes diabetes)
         {
             await CreateAsync(diabetes);
@@ -68,7 +67,7 @@ namespace Hospital.Repositories.Dapper
         }
 
 
-        public async Task<IEnumerable<RiskSegmentation>> GetRiskSegmentationAsync() 
+        public async Task<IEnumerable<RiskSegmentation?>> GetRiskSegmentationAsync() 
         {
             string query = @"
                 SELECT
@@ -76,7 +75,7 @@ namespace Hospital.Repositories.Dapper
                     WHEN Glucose >= 140 OR BMI >= 35 OR DiabetesPedigreeFunction >= 0.8 THEN 'Yüksek'
                     WHEN Glucose BETWEEN 100 AND 139 OR BMI BETWEEN 30 AND 34.9 THEN 'Orta'
                     ELSE 'Düşük'
-                  END AS RiskSegment,
+                  END AS Segment,
                   COUNT(Id) AS Total
                 FROM Diabetes
                 GROUP BY
@@ -91,34 +90,34 @@ namespace Hospital.Repositories.Dapper
         }
 
 
-        public async Task<IEnumerable<BmiDistribution>> GetBmiDistributionAsync()
+        public async Task<IEnumerable<BmiDistribution?>> GetBmiDistributionAsync()
         {
             string query = @"
                 SELECT
                   CASE
                     WHEN BMI < 18.5 THEN 'Zayıf'
-                    WHEN BMI >= 18.5 AND BMI < 24.9 THEN 'Sağlıklı'
-                    WHEN BMI >= 25 AND BMI < 29.9 THEN 'Şişman'
-                    WHEN BMI >= 30 AND BMI < 39.9 THEN 'Obez'
+                    WHEN BMI >= 18.5 AND BMI < 25 THEN 'Sağlıklı'
+                    WHEN BMI >= 25 AND BMI < 30 THEN 'Şişman'
+                    WHEN BMI >= 30 AND BMI < 40 THEN 'Obez'
                     WHEN BMI >= 40 THEN 'Aşırı Obez'
-                  END AS BMICategory,
+                  END AS Category,
                   COUNT(Id) AS Total
                 FROM Diabetes
                 GROUP BY
                   CASE
                     WHEN BMI < 18.5 THEN 'Zayıf'
-                    WHEN BMI >= 18.5 AND BMI < 24.9 THEN 'Sağlıklı'
-                    WHEN BMI >= 25 AND BMI < 29.9 THEN 'Şişman'
-                    WHEN BMI >= 30 AND BMI < 39.9 THEN 'Obez'
+                    WHEN BMI >= 18.5 AND BMI < 25 THEN 'Sağlıklı'
+                    WHEN BMI >= 25 AND BMI < 30 THEN 'Şişman'
+                    WHEN BMI >= 30 AND BMI < 40 THEN 'Obez'
                     WHEN BMI >= 40 THEN 'Aşırı Obez'
-                  END"
-            ;
+                  END
+            ";
 
             return await _connection.QueryAsync<BmiDistribution>(query);
         }
 
 
-        public async Task<IEnumerable<AgeBloodPressure>> GetBloodPressureByAgeGroupAsync()
+        public async Task<IEnumerable<AgeBloodPressure?>> GetBloodPressureByAgeGroupAsync()
         {
             string query = @"
                 SELECT
@@ -130,6 +129,81 @@ namespace Hospital.Repositories.Dapper
             ";
 
             return await _connection.QueryAsync<AgeBloodPressure>(query, transaction: _transaction);
+        }
+
+
+        public async Task<IEnumerable<AgeGlucose?>> GetAverageGlucoseByAgeGroupAsync()
+        {
+            string query = @"
+                SELECT
+                  DATEDIFF(YEAR, DateOfBirth, GETDATE()) AS Age,
+                  ROUND(AVG(CAST(Glucose AS FLOAT)), 2) AS AverageGlucose
+                FROM Diabetes
+                GROUP BY DATEDIFF(YEAR, DateOfBirth, GETDATE())
+                ORDER BY Age;
+            ";
+
+            return await _connection.QueryAsync<AgeGlucose>(query, transaction: _transaction);
+        }
+
+
+        public async Task<IEnumerable<AgeBmiPressure?>> GetBloodPressureByAgeAndBmiAsync()
+        {
+            string query = @"
+                WITH CategorizedDiabetes AS (
+                    SELECT
+                        Id,
+                        BloodPressure,
+                        CASE
+                            WHEN DATEDIFF(YEAR, DateOfBirth, GETDATE()) < 30 THEN 'Genç'
+                            WHEN DATEDIFF(YEAR, DateOfBirth, GETDATE()) BETWEEN 30 AND 50 THEN 'Orta Yaş'
+                            ELSE 'Yaşlı'
+                        END AS AgeCategoryResolved,
+                        CASE
+                            WHEN BMI < 18.5 THEN 'Zayıf'
+                            WHEN BMI >= 18.5 AND BMI < 25 THEN 'Sağlıklı'
+                            WHEN BMI >= 25 AND BMI < 30 THEN 'Şişman'
+                            WHEN BMI >= 30 AND BMI < 40 THEN 'Obez'
+                            WHEN BMI >= 40 THEN 'Aşırı Obez'
+                            ELSE 'Tanımsız BMI'
+                        END AS BMICategoryResolved
+                    FROM Diabetes
+                )
+                SELECT
+                  ISNULL(AgeCategoryResolved, 'Toplam') AS AgeCategory,
+                  ISNULL(BMICategoryResolved, 'Toplam') AS BMICategory,
+                  FORMAT(AVG(CAST(BloodPressure AS FLOAT)), 'N2') AS AverageBloodPressure
+                FROM CategorizedDiabetes
+                GROUP BY GROUPING SETS (
+                  (AgeCategoryResolved, BMICategoryResolved),
+                  (AgeCategoryResolved),
+                  (BMICategoryResolved),
+                  ()
+                )
+                ORDER BY
+                  GROUPING(AgeCategoryResolved),
+                  GROUPING(BMICategoryResolved);
+            ";
+
+            return await _connection.QueryAsync<AgeBmiPressure>(query, transaction: _transaction);
+        }
+
+
+        public async Task<RiskPercentage?> GetDiabetesRiskPercentageAsync()
+        {
+            string query = @"
+                SELECT
+                    CAST(100.0 * COUNT(CASE WHEN Glucose >= 140 OR BMI >= 35 OR BloodPressure >= 90 THEN 1 END) / COUNT(Id) AS DECIMAL(5, 2)) AS RiskPercentage,
+                    CASE
+                        WHEN (100.0 * COUNT(CASE WHEN Glucose >= 140 OR BMI >= 35 OR BloodPressure >= 90 THEN 1 END) / COUNT(Id)) < 25 THEN 'Düşük'
+                        WHEN (100.0 * COUNT(CASE WHEN Glucose >= 140 OR BMI >= 35 OR BloodPressure >= 90 THEN 1 END) / COUNT(Id)) < 50 THEN 'Orta'
+                        WHEN (100.0 * COUNT(CASE WHEN Glucose >= 140 OR BMI >= 35 OR BloodPressure >= 90 THEN 1 END) / COUNT(Id)) < 75 THEN 'Yüksek'
+                        ELSE 'Çok Yüksek'
+                    END AS RiskCategory
+                FROM Diabetes;
+            ";
+
+            return await _connection.QuerySingleOrDefaultAsync<RiskPercentage>(query, transaction: _transaction);
         }
     }
 }

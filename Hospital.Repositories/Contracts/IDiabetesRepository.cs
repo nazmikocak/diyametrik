@@ -17,10 +17,16 @@ namespace Hospital.Repositories.Contracts
 
         Task<GeneralStatistics?> GetGeneralStatisticsAsync();
 
-        Task<IEnumerable<RiskSegmentation>> GetRiskSegmentationAsync();
+        Task<IEnumerable<RiskSegmentation?>> GetRiskSegmentationAsync();
 
-        Task<IEnumerable<BmiDistribution>> GetBmiDistributionAsync();
+        Task<IEnumerable<BmiDistribution?>> GetBmiDistributionAsync();
 
-        Task<IEnumerable<AgeBloodPressure>> GetBloodPressureByAgeGroupAsync();
+        Task<IEnumerable<AgeBloodPressure?>> GetBloodPressureByAgeGroupAsync();
+
+        Task<IEnumerable<AgeGlucose?>> GetAverageGlucoseByAgeGroupAsync();
+
+        Task<IEnumerable<AgeBmiPressure?>> GetBloodPressureByAgeAndBmiAsync();
+
+        Task<RiskPercentage?> GetDiabetesRiskPercentageAsync();
     }
 }

@@ -58,7 +58,6 @@ namespace Hospital.Repositories.Dapper
                             .ToList();
 
             string updateColumns = string.Join(", ", properties.Select(p => $"{p.Name} = @{p.Name}"));
-            entity.UpdatedDate = DateTime.Now;
 
             string query = $"UPDATE {_tableName} SET {updateColumns} WHERE Id = @Id";
 

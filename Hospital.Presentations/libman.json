@@ -1,0 +1,14 @@
+{
+  "version": "3.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "noUiSlider@15.8.1",
+      "destination": "wwwroot/lib/noUiSlider/",
+      "files": [
+        "nouislider.css",
+        "nouislider.js"
+      ]
+    }
+  ]
+}
