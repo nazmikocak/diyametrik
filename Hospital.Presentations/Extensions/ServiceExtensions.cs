@@ -1,5 +1,7 @@
 ﻿using Hospital.Repositories.Contracts;
 using Hospital.Repositories.Dapper;
+using Hospital.Services.Abstract;
+using Hospital.Services.Concrete;
 using Microsoft.Data.SqlClient;
 using System.Data;
 
@@ -16,6 +18,11 @@ namespace Hospital.Presentations.Extensions
         public static void ConfigureRepositoryManager(this IServiceCollection services)
         {
             services.AddScoped<IRepositoryManager, RepositoryManager>();
+        }
+
+        public static void ConfigureServiceManager(this IServiceCollection services) 
+        {
+            services.AddScoped<IServiceManager, ServiceManager>();
         }
     }
 }

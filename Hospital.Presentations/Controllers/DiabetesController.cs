@@ -1,4 +1,5 @@
 ﻿using Hospital.Repositories.Contracts;
+using Hospital.Services.Abstract;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
@@ -6,17 +7,17 @@ namespace Hospital.Presentations.Controllers
 {
     public class DiabetesController : Controller
     {
-        private readonly IRepositoryManager _repositoryManager;
+        private readonly IServiceManager _serviceManager;
 
-        public DiabetesController(IRepositoryManager repositoryManager)
+        public DiabetesController(IServiceManager serviceManager)
         {
-            _repositoryManager = repositoryManager;
+            _serviceManager = serviceManager;
         }
 
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var data = await _repositoryManager.Diabetes.GetGeneralStatisticsAsync();
+            var data = await _serviceManager.Diabetes.GetDashboardDataAsync();
 
             return View(data);
         }

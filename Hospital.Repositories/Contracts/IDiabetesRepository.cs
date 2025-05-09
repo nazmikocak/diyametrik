@@ -21,12 +21,12 @@ namespace Hospital.Repositories.Contracts
 
         Task<IEnumerable<BmiDistribution?>> GetBmiDistributionAsync();
 
-        Task<IEnumerable<AgeBloodPressure?>> GetBloodPressureByAgeGroupAsync();
+        Task<IEnumerable<BloodPressureByAge?>> GetBloodPressureByAgeAsync();
 
-        Task<IEnumerable<AgeGlucose?>> GetAverageGlucoseByAgeGroupAsync();
+        Task<IEnumerable<AverageGlucoseByAge?>> GetAverageGlucoseByAgeAsync();
 
-        Task<IEnumerable<AgeBmiPressure?>> GetBloodPressureByAgeAndBmiAsync();
+        Task<IEnumerable<BloodPressureByAgeAndBmi?>> GetBloodPressureByAgeAndBmiAsync();
 
-        Task<RiskPercentage?> GetDiabetesRiskPercentageAsync();
+        Task<RiskPercentage?> GetRiskPercentageAsync();
     }
 }
