@@ -1,49 +1,30 @@
-﻿using Hospital.Repositories.Contracts;
-using Hospital.Services.Abstract;
+﻿using Hospital.Services.Abstract;
 
 namespace Hospital.Services.Concrete
 {
     public class ServiceManager : IServiceManager
     {
-        private readonly IRepositoryManager _repositoryManager;
-        private IDiabetesService? _diabetesService;
-        private IDoctorService? _doctorService;
-        private IPatientService? _patientService;
+        private readonly IDiabetesService _diabetesService;
+        private readonly IPatientService _patientService;
+        private readonly IDoctorService _doctorService;
 
 
-        public ServiceManager(IRepositoryManager repositoryManager)
+        public ServiceManager(IDiabetesService diabetesService,
+            IPatientService patientService,
+            IDoctorService doctorService)
         {
-            _repositoryManager = repositoryManager;
+            _diabetesService = diabetesService;
+            _patientService = patientService;
+            _doctorService = doctorService;
         }
 
 
-        public IDiabetesService Diabetes
-        {
-            get
-            {
-                _diabetesService ??= new DiabetesService(_repositoryManager);
-                return _diabetesService;
-            }
-        }
+        public IDiabetesService Diabetes => _diabetesService;
 
 
-        public IDoctorService Doctor
-        {
-            get
-            {
-                _doctorService ??= new DoctorService(_repositoryManager);
-                return _doctorService;
-            }
-        }
+        public IPatientService Patient => _patientService;
 
 
-        public IPatientService Patient
-        {
-            get
-            {
-                _patientService ??= new PatientService(_repositoryManager);
-                return _patientService;
-            }
-        }
+        public IDoctorService Doctor => _doctorService;
     }
 }

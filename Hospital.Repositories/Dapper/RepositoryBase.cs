@@ -7,9 +7,10 @@ namespace Hospital.Repositories.Dapper
 {
     public abstract class RepositoryBase<T> : IRepositoryBase<T> where T : EntityBase
     {
-        private readonly string _tableName;
         protected readonly IDbConnection _connection;
         protected readonly IDbTransaction _transaction;
+        private readonly string _tableName;
+
 
 
         protected RepositoryBase(IDbConnection connection, IDbTransaction transaction)
@@ -20,6 +21,7 @@ namespace Hospital.Repositories.Dapper
         }
 
 
+
         public async Task<IEnumerable<T>> GetAllAsync()
         {
             var query = $"SELECT * FROM {_tableName}";
@@ -27,11 +29,13 @@ namespace Hospital.Repositories.Dapper
         }
 
 
+
         public async Task<T?> GetByIdAsync(int id)
         {
             var query = $"SELECT * FROM {_tableName} WHERE Id = @Id";
             return await _connection.QueryFirstOrDefaultAsync<T>(query, new { Id = id }, transaction: _transaction);
         }
+
 
 
         public async Task CreateAsync(T entity)
@@ -51,6 +55,7 @@ namespace Hospital.Repositories.Dapper
         }
 
 
+
         public async Task UpdateAsync(T entity)
         {
             var properties = typeof(T).GetProperties()
@@ -63,6 +68,7 @@ namespace Hospital.Repositories.Dapper
 
             await _connection.ExecuteAsync(query, entity, transaction: _transaction);
         }
+
 
 
         public async Task DeleteAsync(T entity)

@@ -1,8 +1,8 @@
 ﻿namespace Hospital.Entities.DTOs.Dashboard
 {
-    public sealed record AverageGlucoseByAge
+    public sealed record AvgGlucoseByAge
     {
         public int Age { get; init; }
-        public double AverageGlucose { get; init; }
+        public double AvgGlucose { get; init; }
     }
 }

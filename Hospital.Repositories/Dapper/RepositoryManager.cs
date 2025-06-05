@@ -5,11 +5,8 @@ namespace Hospital.Repositories.Dapper
 {
     public sealed class RepositoryManager : IRepositoryManager
     {
-        private IDbTransaction? _transaction;
         private readonly IDbConnection _connection;
-        private IDoctorRepository? _doctorRepository;
-        private IPatientRepository? _patientRepository;
-        private IDiabetesRepository? _diabetesRepository;
+        private IDbTransaction? _transaction;
 
 
         public RepositoryManager(IDbConnection connection)
@@ -18,34 +15,13 @@ namespace Hospital.Repositories.Dapper
         }
 
 
-        public IDoctorRepository Doctor
-        {
-            get
-            {
-                _doctorRepository ??= new DoctorRepository(_connection, _transaction);
-                return _doctorRepository;
-            }
-        }
+        public IDoctorRepository Doctor => new DoctorRepository(_connection, _transaction);
 
 
-        public IPatientRepository Patient
-        {
-            get
-            {
-                _patientRepository ??= new PatientRepository(_connection, _transaction);
-                return _patientRepository;
-            }
-        }
+        public IPatientRepository Patient => new PatientRepository(_connection, _transaction);
 
 
-        public IDiabetesRepository Diabetes
-        {
-            get
-            {
-                _diabetesRepository ??= new DiabetesRepository(_connection, _transaction);
-                return _diabetesRepository;
-            }
-        }
+        public IDiabetesRepository Diabetes => new DiabetesRepository(_connection, _transaction);
 
 
         public void BeginTransaction()

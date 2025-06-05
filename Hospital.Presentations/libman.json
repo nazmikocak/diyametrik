@@ -9,6 +9,30 @@
         "nouislider.css",
         "nouislider.js"
       ]
+    },
+    {
+      "library": "apexcharts@4.5.0",
+      "destination": "wwwroot/lib/apexcharts/",
+      "files": [
+        "apexcharts.js",
+        "apexcharts.css"
+      ]
+    },
+    {
+      "library": "datatables.net@2.2.2",
+      "destination": "wwwroot/lib/datatables.net/"
+    },
+    {
+      "library": "datatables.net-dt@2.2.2",
+      "destination": "wwwroot/lib/datatables.net-dt/"
+    },
+    {
+      "library": "datatables.net-bs5@2.2.2",
+      "destination": "wwwroot/lib/datatables.net-bs5/"
+    },
+    {
+      "library": "jquery@3.7.1",
+      "destination": "wwwroot/lib/jquery/"
     }
   ]
 }

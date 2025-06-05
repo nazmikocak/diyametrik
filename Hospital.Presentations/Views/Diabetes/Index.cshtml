@@ -1,19 +1,54 @@
 ﻿@model Hospital.Entities.DTOs.Dashboard.Dashboard
+@using System.Text.Json
+
+
 @{
     ViewData["Title"] = "Gösterge Paneli ";
 }
 
+
 @section VendorStyles {
-    <link rel="stylesheet" href="~/vendor/libs/apex-charts/apex-charts.css" />
+    <link rel="stylesheet" href="~/vendor/libs/apex-charts/apexcharts.css" />
     <link rel="stylesheet" href="~/vendor/libs/nouislider/nouislider.css" />
+    <link rel="stylesheet" href="~/vendor/libs/datatables.net-bs5/datatables.bootstrap5.css" />
+    <link rel="stylesheet" href="~/vendor/libs/datatables.net-dt/css/datatables.datatables.css" />
 }
+
 
 @section VendorScripts {
+    <script src="~/vendor/libs/jquery/jquery.js"></script>
     <script src="~/vendor/libs/apex-charts/apexcharts.js"></script>
     <script src="~/vendor/libs/nouislider/nouislider.js"></script>
+    <script src="~/vendor/libs/datatables.net/datatables.js"></script>
+    <script src="~/vendor/libs/datatables.net-bs5/datatables.bootstrap5.js"></script>
+    <script src="~/vendor/libs/datatables.net-dt/js/datatables.datatables.js"></script>
 }
 
+
 @section PageScripts {
+    <script>
+        const rsSegments = @Html.Raw(JsonSerializer.Serialize(Model.RiskSegmentation.Select(x => x.Segment).ToList()));
+        const rsTotals = @Html.Raw(JsonSerializer.Serialize(Model.RiskSegmentation.Select(x => x.Total).ToList()));
+
+        const agAges = @Html.Raw(JsonSerializer.Serialize(Model.AverageGlucoseByAge.Select(x => x.Age).ToList()));
+        const agAvgGlucoses = @Html.Raw(JsonSerializer.Serialize(Model.AverageGlucoseByAge.Select(x => x.AvgGlucose).ToList()));
+
+        const bdCategories = @Html.Raw(JsonSerializer.Serialize(Model.BmiDistribution.Select(x => x.Category).ToList()));
+        const bdTotals = @Html.Raw(JsonSerializer.Serialize(Model.BmiDistribution.Select(x => x.Total).ToList()));
+
+        const rpMinScore = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.MinScore));
+        const rpMaxScore = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.MaxScore));
+        const rpAvgScore = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.AvgScore));
+        const rpCategory = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.Category));
+
+        const bpData = @Html.Raw(JsonSerializer.Serialize(Model.BloodPressureByAgeAndBmi));
+
+        const bpAgeStart = @Html.Raw(JsonSerializer.Serialize(Model.BloodPressureByAge.Select(x => x.AgeStart).ToList()));
+        const bpAvgBloodPressure = @Html.Raw(JsonSerializer.Serialize(Model.BloodPressureByAge.Select(x => x.AvgBloodPressure).ToList()));
+
+        const gbrtData = @Html.Raw(JsonSerializer.Serialize(Model.GlucoseBmiRiskTarget));
+
+    </script>
     <script src="~/js/dashboards-analytics.js"></script>
 }
 
@@ -21,59 +56,77 @@
 @* ************** Content ************** *@
 <div class="row gy-6">
 
-    <!-- Congratulations card -->
-    <div class="col-md-12 col-lg-12">
+    <!-- Filtering Card -->
+    <div class="col-12">
         <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Filtreler</h5>
+                </div>
+            </div>
             <div class="card-body">
-                <h5 class="card-title mb-0 flex-wrap text-nowrap">Filtreler</h5>
-                <div class="btn-group mb-4 col-md-3">
-                    <div id="slider-combined-options"
-                         class="mt-6 mb-12 w-100 noUi-target noUi-ltr noUi-horizontal noUi-txt-dir-ltr">
+                <div class="row gy-3 align-items-center">
+
+                    <!-- Slider için Kolon -->
+                    <div class="col-lg-3 col-md-12 ms-6 me-6">
+                        <div id="slider-combined-options"
+                             class="mt-6 mb-2 w-100 noUi-target noUi-ltr noUi-horizontal noUi-txt-dir-ltr">
+                        </div>
                     </div>
-                </div>
 
+                    <!-- Yaş Dropdown için Kolon -->
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <div class="btn-group w-100">
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Yaş</button>
+                            <ul class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Genç</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Orta Yaş</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Yaşlı</a></li>
+                            </ul>
+                        </div>
+                    </div>
 
-                <div class="btn-group mb-4 col-md-2">
-                    <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-expanded="false">Yaş</button>
-                    <ul class="dropdown-menu" style="">
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Genç</a></li>
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Orta Yaş</a></li>
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Yaşlı</a></li>
-                    </ul>
-                </div>
+                    <!-- VKI Dropdown için Kolon -->
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <div class="btn-group w-100">
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Vücut Kitle İndeksi</button>
+                            <ul class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Zayıf</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Sağlıklı</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Şişman</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Obez</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Aşırı Obez</a></li>
+                            </ul>
+                        </div>
+                    </div>
 
-                <div class="btn-group mb-4 col-md-2">
-                    <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-expanded="false">Vücut Kitle İndeksi</button>
-                    <ul class="dropdown-menu" style="">
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Zayıf</a></li>
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Sağlıklı</a></li>
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Şişman</a></li>
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Obez</a></li>
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Aşırı Obez</a></li>
-                    </ul>
-                </div>
+                    <!-- Cinsiyet Dropdown için Kolon -->
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <div class="btn-group w-100">
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Cinsiyet</button>
+                            <ul class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Erkek</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Kadın</a></li>
+                            </ul>
+                        </div>
+                    </div>
 
-                <div class="btn-group mb-4 col-md-2">
-                    <button type="button" class="btn btn-outline-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-expanded="false">Cinsiyet</button>
-                    <ul class="dropdown-menu" style="">
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Erkek</a></li>
-                        <li><a class="dropdown-item waves-effect" href="javascript:void(0);">Kadın</a></li>
-                    </ul>
-                </div>
-
-                <div class="btn-group mb-4 col-md-2">
-                    <a href="javascript:;" class="btn btn-primary">Temizle</a>
+                    <!-- Temizle Butonu için Kolon -->
+                    <div class="col-lg col-md-12 col-sm-6">
+                        <a href="javascript:;" class="btn btn-primary w-100">Temizle</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <!--/ Congratulations card -->
-    <!-- New Yearly Project -->
+    <!--/ Filtering Card -->
+
+    <!-- Total Diabetes Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
-        <div class="card h-100">
+        <div class="card card-border-shadow-primary h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
-                    <div class="avatar-initial bg-primary rounded shadow-xs">
+                    <div class="avatar-initial rounded bg-label-primary shadow-xs">
                         <i class="ri-group-line ri-24px"></i>
                     </div>
                 </div>
@@ -86,13 +139,13 @@
             </div>
         </div>
     </div>
-    <!--/ New Yearly Project -->
-    <!-- New Yearly Project -->
+    <!--/ Total Diabetes Card -->
+    <!-- Average BMI Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
-        <div class="card h-100">
+        <div class="card card-border-shadow-secondary h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
-                    <div class="avatar-initial bg-secondary rounded shadow-xs">
+                    <div class="avatar-initial bg-label-secondary rounded shadow-xs">
                         <i class="ri-open-arm-line ri-24px"></i>
                     </div>
                 </div>
@@ -105,10 +158,10 @@
             </div>
         </div>
     </div>
-    <!--/ New Yearly Project -->
-    <!-- New Yearly Project -->
+    <!--/ Average BMI Card -->
+    <!-- Average Glucose Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
-        <div class="card h-100">
+        <div class="card card-border-shadow-secondary h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
                     <div class="avatar-initial bg-success rounded shadow-xs">
@@ -124,8 +177,8 @@
             </div>
         </div>
     </div>
-    <!--/ New Yearly Project -->
-    <!-- New Yearly Project -->
+    <!--/ Average Glucose Card -->
+    <!-- Average Pregnancies Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
         <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
@@ -143,8 +196,8 @@
             </div>
         </div>
     </div>
-    <!--/ New Yearly Project -->
-    <!-- New Yearly Project -->
+    <!--/ Average Pregnancies Card -->
+    <!-- Average Blood Pressure Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
         <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
@@ -162,8 +215,8 @@
             </div>
         </div>
     </div>
-    <!--/ New Yearly Project -->
-    <!-- New Yearly Project -->
+    <!--/ Average Blood Pressure Card -->
+    <!-- Average Skin Thickness Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
         <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
@@ -181,7 +234,7 @@
             </div>
         </div>
     </div>
-    <!--/ New Yearly Project -->
+    <!--/ Average Skin Thickness Card -->
     <!-- Risk Of Developing Diabetes Chart -->
     <div class="col-xl-3 col-md-6">
         <div class="card h-100">
@@ -238,7 +291,7 @@
         </div>
     </div>
     <!--/ Diabetes Risk Percentage And Scaled Target Chart -->
-    <!-- Blood Pressure By Age and BMI Chart -->
+    <!-- Blood Pressure By Age and BMI Table -->
     <div class="col-xl-6 col-md-6">
         <div class="card h-100">
             <div class="card-header">
@@ -247,11 +300,17 @@
                 </div>
             </div>
             <div class="card-body pt-lg-2">
-                <div id="blood-pressure-by-age-and-bmi-chart"></div>
+                <div class="table-responsive">
+                    <table id="blood-pressure-table" class="table table-sm table-hover" style="width:100%">
+                        <thead></thead>
+                        <tbody></tbody>
+                        <tfoot></tfoot>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-    <!--/ Blood Pressure By Age and BMI Chart -->
+    <!--/ Blood Pressure By Age and BMI Table -->
     <!-- Blood Pressure By Age Chart -->
     <div class="col-xl-3 col-md-6">
         <div class="card h-100">
@@ -266,4 +325,18 @@
         </div>
     </div>
     <!--/ Blood Pressure By Age Chart -->
+    <!-- xxx Chart -->
+    <div class="col-12">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Glikoz, Vücut Kitle İndeksi ve Risk Durumu Korelasyonu</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="glucose-bmi-risk-target-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ xxx Chart -->
 </div>

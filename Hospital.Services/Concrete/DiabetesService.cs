@@ -27,11 +27,14 @@ namespace Hospital.Services.Concrete
 
             var bmiDistribution = await _repository.Diabetes.GetBmiDistributionAsync();
 
-            var diabetesRiskPercentage = await _repository.Diabetes.GetRiskPercentageAsync();
+            var diabetesRiskTarget = await _repository.Diabetes.GetRiskTargetAsync();
 
             var bloodPressureByAgeAndBmi = await _repository.Diabetes.GetBloodPressureByAgeAndBmiAsync();
 
             var bloodPressureByAge = await _repository.Diabetes.GetBloodPressureByAgeAsync();
+
+            var glucoseBmiRiskTarget = await _repository.Diabetes.GetGlucoseBmiRiskTargetAsync();
+
 
             var dashboard = new Dashboard
             {
@@ -39,9 +42,10 @@ namespace Hospital.Services.Concrete
                 RiskSegmentation = riskSegmentation,
                 AverageGlucoseByAge = avarageGlucoseByAge,
                 BmiDistribution = bmiDistribution,
-                RiskPercentage = diabetesRiskPercentage,
+                RiskTarget = diabetesRiskTarget,
                 BloodPressureByAgeAndBmi = bloodPressureByAgeAndBmi,
-                BloodPressureByAge = bloodPressureByAge
+                BloodPressureByAge = bloodPressureByAge,
+                GlucoseBmiRiskTarget = glucoseBmiRiskTarget
             };
 
             return dashboard;

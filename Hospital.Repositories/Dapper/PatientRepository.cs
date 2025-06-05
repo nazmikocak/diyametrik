@@ -13,6 +13,13 @@ namespace Hospital.Repositories.Dapper
         }
 
 
+        // TODO: GetAllPatientAsync metodu eklenecek fakat sayfalamaya göre.
+        public async Task<IEnumerable<Patient>> GetAllPatientAsync()
+        {
+            throw new NotImplementedException();
+        }
+
+
         public async Task<Patient?> GetPatientByIdAsync(int id)
         {
             return await GetByIdAsync(id);
@@ -37,22 +44,15 @@ namespace Hospital.Repositories.Dapper
         }
 
 
-        // TODO: GetAllPatientAsync metodu eklenecek fakat sayfalamaya göre.
-        public async Task<IEnumerable<Patient>> GetAllPatientAsync()
-        {
-            throw new NotImplementedException();
-        }
-
-
         public async Task<IEnumerable<Patient>> SearchPatientsAsync(string searchTerm)
         {
-            var query = @"SELECT * FROM Patients WHERE FirstName LIKE @SearchTerm OR LastName LIKE @SearchTerm OR CitizenshipNumber LIKE @SearchTerm";
+            var query = @"
+                SELECT * 
+                FROM Patients 
+                WHERE FirstName LIKE @SearchTerm OR LastName LIKE @SearchTerm OR CitizenshipNumber LIKE @SearchTerm
+            ";
 
-            return await _connection.QueryAsync<Patient>(
-                query, 
-                new { SearchTerm = $"%{searchTerm}%" }, 
-                transaction: _transaction
-            );
+            return await _connection.QueryAsync<Patient>(query, new { SearchTerm = $"%{searchTerm}%" }, transaction: _transaction);
         }
     }
 }

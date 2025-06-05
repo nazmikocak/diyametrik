@@ -4,6 +4,6 @@
     {
         public string AgeCategory { get; init; } = string.Empty;
         public string BMICategory { get; init; } = string.Empty;
-        public double AverageBloodPressure { get; init; }
+        public double AvgBloodPressure { get; init; }
     }
 }

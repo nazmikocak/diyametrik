@@ -4,6 +4,6 @@
     {
         public int AgeStart { get; init; }
 
-        public double AverageBloodPressure { get; init; }
+        public double AvgBloodPressure { get; init; }
     }
 }

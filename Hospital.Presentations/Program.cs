@@ -7,8 +7,11 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.ConfigureSqlContext(builder.Configuration);
+
 builder.Services.ConfigureRepositoryManager();
 builder.Services.ConfigureServiceManager();
+//builder.Services.RegisterRepositories();
+builder.Services.RegisterServices();
 
 
 var app = builder.Build();

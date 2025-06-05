@@ -15,14 +15,32 @@ namespace Hospital.Presentations.Extensions
                 new SqlConnection(configuration.GetConnectionString("DefaultConnection")));
         }
 
+
         public static void ConfigureRepositoryManager(this IServiceCollection services)
         {
             services.AddScoped<IRepositoryManager, RepositoryManager>();
         }
 
+
         public static void ConfigureServiceManager(this IServiceCollection services) 
         {
             services.AddScoped<IServiceManager, ServiceManager>();
+        }
+
+
+        //public static void RegisterRepositories(this IServiceCollection services)
+        //{
+        //    services.AddScoped<IDiabetesRepository, DiabetesRepository>();
+        //    services.AddScoped<IPatientRepository, PatientRepository>();
+        //    services.AddScoped<IDoctorRepository, DoctorRepository>();
+        //}
+
+
+        public static void RegisterServices(this IServiceCollection services)
+        {
+            services.AddScoped<IDiabetesService, DiabetesService>();
+            services.AddScoped<IPatientService, PatientService>();
+            services.AddScoped<IDoctorService, DoctorService>();
         }
     }
 }

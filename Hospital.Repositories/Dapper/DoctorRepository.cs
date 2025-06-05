@@ -35,11 +35,7 @@ namespace Hospital.Repositories.Dapper
         {
             var query = "SELECT * FROM Doctors WHERE Email = @Email";
 
-            return await _connection.QueryFirstOrDefaultAsync<Doctor>(
-                query, 
-                new { Email = email }, 
-                transaction: _transaction
-            );
+            return await _connection.QueryFirstOrDefaultAsync<Doctor>(query, new { Email = email }, transaction: _transaction);
         }
     }
 }
