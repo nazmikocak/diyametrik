@@ -1,7 +1,6 @@
-﻿using Hospital.Repositories.Contracts;
+﻿using Hospital.Entities.DTOs.Dashboard;
 using Hospital.Services.Abstract;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace Hospital.Presentations.Controllers
 {
@@ -9,15 +8,17 @@ namespace Hospital.Presentations.Controllers
     {
         private readonly IServiceManager _serviceManager;
 
+
         public DiabetesController(IServiceManager serviceManager)
         {
             _serviceManager = serviceManager;
         }
 
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var data = await _serviceManager.Diabetes.GetDashboardDataAsync();
+            var data = await _serviceManager.Diabetes.GetDashboardDataAsync(null);
 
             return View(data);
         }
@@ -38,6 +39,21 @@ namespace Hospital.Presentations.Controllers
         public IActionResult Delete() 
         {
             return View();
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> Filter([FromBody] DashboardFilters? filters)
+        {
+            try
+            {
+                var data = await _serviceManager.Diabetes.GetDashboardDataAsync(filters);
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Veri alınırken bir hata oluştu.", details = ex.Message });
+            }
         }
     }
 }

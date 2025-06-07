@@ -6,6 +6,8 @@
 
 (function () {
 
+
+
     // Risk Of Developing Diabetes Chart
     // --------------------------------------------------------------------
     if (document.querySelector("#risk-of-developing-diabetes-chart") && typeof ApexCharts !== 'undefined' &&
@@ -452,12 +454,11 @@
             seriesDataGrouped[category] = { name: category, data: [] };
         });
 
-        // Dinamik min/max için tüm BMI değerlerini topla
         let allBmiValues = [];
 
         if (gbrtData.length > 0) {
             gbrtData.forEach(item => {
-                if (item.BMI !== null && item.BMI !== undefined && item.BMI > 0) { // Geçerli BMI değerlerini al
+                if (item.BMI !== null && item.BMI !== undefined && item.BMI > 0) {
                     allBmiValues.push(item.BMI);
                 }
                 if (seriesDataGrouped[item.RiskCategory]) {
@@ -514,7 +515,7 @@
             series: finalSeries,
             chart: {
                 type: 'scatter',
-                height: 400,
+                height: 300,
                 zoom: {
                     enabled: false
                 },
@@ -535,8 +536,6 @@
                     formatter: function (val) {
                         if (val === null || val === undefined) return '';
                         const numVal = parseFloat(val);
-                        // Math.round ile küçük ondalık farklarını tolere et
-                        // ve sadece 10'un tam katı olan veya min/max değerine denk gelen tikleri göster
                         const roundedVal = Math.round(numVal);
                         if (roundedVal % 10 === 0 || roundedVal === Math.round(xaxisMin) || roundedVal === Math.round(xaxisMax)) {
                             return roundedVal.toFixed(0);
@@ -555,7 +554,6 @@
                         return val !== null && val !== undefined ? parseFloat(val).toFixed(0) : '';
                     }
                 }
-                // Y ekseni için de benzer dinamik min/max/tickAmount eklenebilir
             },
             markers: {
                 size: 5,
@@ -567,7 +565,6 @@
                 show: true,
                 position: 'top',
                 horizontalAlign: 'center',
-                //markers: { width: 12, height: 12, radius: 12 },
                 itemMargin: { horizontal: 10, vertical: 10 }
             },
             tooltip: {
@@ -609,7 +606,6 @@
     } else {
         console.error("Multi-Series Scatter Plot: Gerekli HTML elemanı, ApexCharts veya veri bulunamadı.");
     }
-
 
 
 

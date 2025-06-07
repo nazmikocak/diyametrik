@@ -15,20 +15,20 @@ namespace Hospital.Repositories.Contracts
 
         Task<Diabetes?> GetDiabetesByPatientIdAsync(int patientId);
 
-        Task<GeneralStatistics?> GetGeneralStatisticsAsync();
+        Task<GeneralStatistics?> GetGeneralStatisticsAsync(DashboardFilters? filters = null);
 
-        Task<IEnumerable<RiskSegmentation?>> GetRiskSegmentationAsync();
+        Task<IEnumerable<RiskSegmentation?>> GetRiskSegmentationAsync(DashboardFilters? filters = null);
 
-        Task<IEnumerable<BmiDistribution?>> GetBmiDistributionAsync();
+        Task<IEnumerable<BmiDistribution?>> GetBmiDistributionAsync(DashboardFilters? filters = null);
 
-        Task<IEnumerable<BloodPressureByAge?>> GetBloodPressureByAgeAsync();
+        Task<IEnumerable<BloodPressureByAge?>> GetBloodPressureByAgeAsync(DashboardFilters? filters = null);
 
-        Task<IEnumerable<AvgGlucoseByAge?>> GetAverageGlucoseByAgeAsync();
+        Task<IEnumerable<AvgGlucoseByAge?>> GetAverageGlucoseByAgeAsync(DashboardFilters? filters = null);
 
-        Task<IEnumerable<BloodPressureByAgeAndBmi?>> GetBloodPressureByAgeAndBmiAsync();
+        Task<IEnumerable<BloodPressureByAgeAndBmi?>> GetBloodPressureByAgeAndBmiAsync(DashboardFilters? filters = null);
 
-        Task<RiskTarget?> GetRiskTargetAsync();
+        Task<RiskTarget?> GetRiskTargetAsync(DashboardFilters? filters = null);
 
-        Task<IEnumerable<GlucoseBmiRiskTarget?>> GetGlucoseBmiRiskTargetAsync();
+        Task<IEnumerable<GlucoseBmiRiskTarget?>> GetGlucoseBmiRiskTargetAsync(DashboardFilters? filters = null);
     }
 }

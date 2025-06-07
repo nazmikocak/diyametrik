@@ -56,6 +56,7 @@
 @* ************** Content ************** *@
 <div class="row gy-6">
 
+    @*
     <!-- Filtering Card -->
     <div class="col-12">
         <div class="card">
@@ -120,13 +121,76 @@
         </div>
     </div>
     <!--/ Filtering Card -->
+    *@
+
+    <!-- Filtering Card -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-1">Filtreler</h5>
+            </div>
+            <div class="card-body">
+                <div class="row gy-3 align-items-center">
+                    <div class="col-lg-3 col-md-12 ms-lg-3 me-lg-3">
+                        @*<label for="slider-combined-options" class="form-label">Gebelik Sayısı Aralığı</label>*@  
+                        <div id="slider-combined-options" class="mt-12 mb-2 w-100"></div>
+                        <div class="d-flex justify-content-between">
+                            <small id="slider-min-val-display"></small>
+                            <small id="slider-max-val-display"></small>
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <label class="form-label invisible">Yaş</label>
+                        <div class="btn-group w-100">
+                            <button id="age-filter-button" type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Yaş</button>
+                            <ul id="age-category-dropdown" class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="">Hepsi</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Genç">Genç</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Orta Yaş">Orta Yaş</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Yaşlı">Yaşlı</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <label class="form-label invisible">VKİ</label>
+                        <div class="btn-group w-100">
+                            <button id="bmi-filter-button" type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Vücut Kitle İndeksi</button>
+                            <ul id="bmi-category-dropdown" class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="">Hepsi</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Zayıf">Zayıf</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Sağlıklı">Sağlıklı</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Şişman">Şişman</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Obez">Obez</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Aşırı Obez">Aşırı Obez</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <label class="form-label invisible">Cinsiyet</label>
+                        <div class="btn-group w-100">
+                            <button id="gender-filter-button" type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Cinsiyet</button>
+                            <ul id="gender-dropdown" class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="">Hepsi</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="1">Erkek</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="2">Kadın</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-12 col-sm-6 align-self-end">
+                        <a href="javascript:;" id="clear-filters-btn" class="btn btn-primary w-100">Temizle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Filtering Card -->
 
     <!-- Total Diabetes Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
         <div class="card card-border-shadow-primary h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
-                    <div class="avatar-initial rounded bg-label-primary shadow-xs">
+                    <div class="avatar-initial bg-primary rounded shadow-xs">
                         <i class="ri-group-line ri-24px"></i>
                     </div>
                 </div>
@@ -134,18 +198,19 @@
             <div class="card-body">
                 <h6 class="mb-1">Toplam Hasta</h6>
                 <div class="d-flex flex-wrap mb-1 align-items-center">
-                    <h4 class="mb-0 me-2">@Model.GeneralStatistics.TotalDiabetes</h4>
+                    <h4 id="total-diabetes-value" class="mb-0 me-2">@Model.GeneralStatistics.TotalDiabetes</h4>
                 </div>
             </div>
         </div>
     </div>
     <!--/ Total Diabetes Card -->
+
     <!-- Average BMI Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
         <div class="card card-border-shadow-secondary h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
-                    <div class="avatar-initial bg-label-secondary rounded shadow-xs">
+                    <div class="avatar-initial bg-secondary rounded shadow-xs">
                         <i class="ri-open-arm-line ri-24px"></i>
                     </div>
                 </div>
@@ -153,15 +218,16 @@
             <div class="card-body">
                 <h6 class="mb-1">Ortalama VKİ</h6>
                 <div class="d-flex flex-wrap mb-1 align-items-center">
-                    <h4 class="mb-0 me-2">@Model.GeneralStatistics.AverageBMI</h4>
+                    <h4 id="average-bmi-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageBMI</h4>
                 </div>
             </div>
         </div>
     </div>
     <!--/ Average BMI Card -->
+
     <!-- Average Glucose Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
-        <div class="card card-border-shadow-secondary h-100">
+        <div class="card card-border-shadow-success h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
                     <div class="avatar-initial bg-success rounded shadow-xs">
@@ -172,15 +238,16 @@
             <div class="card-body">
                 <h6 class="mb-1">Ortalama Glikoz</h6>
                 <div class="d-flex flex-wrap mb-1 align-items-center">
-                    <h4 class="mb-0 me-2">@Model.GeneralStatistics.AverageGlucose</h4>
+                    <h4 id="average-glucose-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageGlucose</h4>
                 </div>
             </div>
         </div>
     </div>
     <!--/ Average Glucose Card -->
+
     <!-- Average Pregnancies Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
-        <div class="card h-100">
+        <div class="card card-border-shadow-danger h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
                     <div class="avatar-initial bg-danger rounded shadow-xs">
@@ -191,15 +258,16 @@
             <div class="card-body">
                 <h6 class="mb-1">Ortalama Gebelik</h6>
                 <div class="d-flex flex-wrap mb-1 align-items-center">
-                    <h4 class="mb-0 me-2">@Model.GeneralStatistics.AveragePregnancies</h4>
+                    <h4 id="average-pregnancies-value" class="mb-0 me-2">@Model.GeneralStatistics.AveragePregnancies</h4>
                 </div>
             </div>
         </div>
     </div>
     <!--/ Average Pregnancies Card -->
+
     <!-- Average Blood Pressure Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
-        <div class="card h-100">
+        <div class="card card-border-shadow-warning h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
                     <div class="avatar-initial bg-warning rounded shadow-xs">
@@ -210,15 +278,16 @@
             <div class="card-body">
                 <h6 class="mb-1">Ort. Kan Basıncı</h6>
                 <div class="d-flex flex-wrap mb-1 align-items-center">
-                    <h4 class="mb-0 me-2">@Model.GeneralStatistics.AverageBloodPressure</h4>
+                    <h4 id="average-blood-pressure-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageBloodPressure</h4>
                 </div>
             </div>
         </div>
     </div>
     <!--/ Average Blood Pressure Card -->
+
     <!-- Average Skin Thickness Card -->
     <div class="col-sm-6 col-md-4 col-lg-2">
-        <div class="card h-100">
+        <div class="card card-border-shadow-info h-100">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div class="avatar">
                     <div class="avatar-initial bg-info rounded shadow-xs">
@@ -229,12 +298,13 @@
             <div class="card-body">
                 <h6 class="mb-1">Ort. Cilt Kalınlığı</h6>
                 <div class="d-flex flex-wrap mb-1 align-items-center">
-                    <h4 class="mb-0 me-2">@Model.GeneralStatistics.AverageSkinThickness</h4>
+                    <h4 id="average-skin-thickness-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageSkinThickness</h4>
                 </div>
             </div>
         </div>
     </div>
     <!--/ Average Skin Thickness Card -->
+
     <!-- Risk Of Developing Diabetes Chart -->
     <div class="col-xl-3 col-md-6">
         <div class="card h-100">
@@ -249,6 +319,7 @@
         </div>
     </div>
     <!--/ Risk Of Developing Diabetes Chart -->
+
     <!-- Glucose Average By Age Chart -->
     <div class="col-xl-6 col-md-6">
         <div class="card h-100">
@@ -263,6 +334,7 @@
         </div>
     </div>
     <!--/ Glucose Average By Age Chart -->
+
     <!-- Body Mass Index Chart -->
     <div class="col-xl-3 col-md-6">
         <div class="card h-100">
@@ -277,6 +349,7 @@
         </div>
     </div>
     <!--/ Body Mass Index Chart -->
+
     <!-- Diabetes Risk Percentage And Scaled Target Chart -->
     <div class="col-xl-3 col-md-6">
         <div class="card h-100">
@@ -291,6 +364,7 @@
         </div>
     </div>
     <!--/ Diabetes Risk Percentage And Scaled Target Chart -->
+
     <!-- Blood Pressure By Age and BMI Table -->
     <div class="col-xl-6 col-md-6">
         <div class="card h-100">
@@ -311,6 +385,7 @@
         </div>
     </div>
     <!--/ Blood Pressure By Age and BMI Table -->
+
     <!-- Blood Pressure By Age Chart -->
     <div class="col-xl-3 col-md-6">
         <div class="card h-100">
@@ -325,7 +400,8 @@
         </div>
     </div>
     <!--/ Blood Pressure By Age Chart -->
-    <!-- xxx Chart -->
+
+    <!-- Glucose BMI Risk Target Chart Chart -->
     <div class="col-12">
         <div class="card h-100">
             <div class="card-header">
@@ -338,5 +414,5 @@
             </div>
         </div>
     </div>
-    <!--/ xxx Chart -->
+    <!--/ Glucose BMI Risk Target Chart Chart -->
 </div>

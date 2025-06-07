@@ -15,25 +15,26 @@ namespace Hospital.Services.Concrete
         }
 
 
-        public async Task<Dashboard> GetDashboardDataAsync()
+
+        public async Task<Dashboard> GetDashboardDataAsync(DashboardFilters? filters = null)
         {
             // TODO: Veri gelmediğinde hata fırlatıalcak.
 
-            var generalStatistics = await _repository.Diabetes.GetGeneralStatisticsAsync();
+            var generalStatistics = await _repository.Diabetes.GetGeneralStatisticsAsync(filters) ?? new GeneralStatistics();
 
-            var riskSegmentation = await _repository.Diabetes.GetRiskSegmentationAsync();
+            var riskSegmentation = await _repository.Diabetes.GetRiskSegmentationAsync(filters) ?? [];
 
-            var avarageGlucoseByAge = await _repository.Diabetes.GetAverageGlucoseByAgeAsync();
+            var avarageGlucoseByAge = await _repository.Diabetes.GetAverageGlucoseByAgeAsync(filters) ?? [];
 
-            var bmiDistribution = await _repository.Diabetes.GetBmiDistributionAsync();
+            var bmiDistribution = await _repository.Diabetes.GetBmiDistributionAsync(filters) ?? [];
 
-            var diabetesRiskTarget = await _repository.Diabetes.GetRiskTargetAsync();
+            var diabetesRiskTarget = await _repository.Diabetes.GetRiskTargetAsync(filters) ?? new RiskTarget();
 
-            var bloodPressureByAgeAndBmi = await _repository.Diabetes.GetBloodPressureByAgeAndBmiAsync();
+            var bloodPressureByAgeAndBmi = await _repository.Diabetes.GetBloodPressureByAgeAndBmiAsync(filters);
 
-            var bloodPressureByAge = await _repository.Diabetes.GetBloodPressureByAgeAsync();
+            var bloodPressureByAge = await _repository.Diabetes.GetBloodPressureByAgeAsync(filters) ?? [];
 
-            var glucoseBmiRiskTarget = await _repository.Diabetes.GetGlucoseBmiRiskTargetAsync();
+            var glucoseBmiRiskTarget = await _repository.Diabetes.GetGlucoseBmiRiskTargetAsync(filters) ?? [];
 
 
             var dashboard = new Dashboard
@@ -50,5 +51,8 @@ namespace Hospital.Services.Concrete
 
             return dashboard;
         }
+
+
+
     }
 }

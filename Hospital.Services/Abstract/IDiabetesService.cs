@@ -4,6 +4,6 @@ namespace Hospital.Services.Abstract
 {
     public interface IDiabetesService
     {
-        Task<Dashboard> GetDashboardDataAsync();
+        Task<Dashboard> GetDashboardDataAsync(DashboardFilters? filters = null);
     }
 }
