@@ -1,0 +1,349 @@
+﻿@model Hospital.Entities.DTOs.Dashboard.Dashboard
+@using System.Text.Json
+@using System.Text.Json.Serialization
+
+
+@{
+    ViewData["Title"] = "Gösterge Paneli ";
+
+    var jsonSerializerOptions = new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        // Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping // Türkçe karakter sorunu olursa
+    };
+}
+
+
+@section PageStyles {
+    <link rel="stylesheet" href="~/lib/apexcharts/apexcharts.css" />
+    <link rel="stylesheet" href="~/lib/nouislider/nouislider.css" />
+    <link rel="stylesheet" href="~/lib/datatables.net-bs5/datatables.bootstrap5.css" />
+    <link rel="stylesheet" href="~/lib/datatables.net-dt/css/datatables.datatables.css" />
+}
+
+
+@section LibScripts {
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/apexcharts/apexcharts.js"></script>
+    <script src="~/lib/nouislider/nouislider.js"></script>
+    <script src="~/lib/datatables.net/datatables.js"></script>
+    <script src="~/lib/datatables.net-bs5/datatables.bootstrap5.js"></script>
+    <script src="~/lib/datatables.net-dt/js/datatables.datatables.js"></script>
+}
+
+
+@section PageScripts {
+    <script>
+        const rsSegments = @Html.Raw(JsonSerializer.Serialize(Model.RiskSegmentation.Select(x => x.Segment).ToList()));
+        const rsTotals = @Html.Raw(JsonSerializer.Serialize(Model.RiskSegmentation.Select(x => x.Total).ToList()));
+
+        const agAges = @Html.Raw(JsonSerializer.Serialize(Model.AverageGlucoseByAge.Select(x => x.Age).ToList()));
+        const agAvgGlucoses = @Html.Raw(JsonSerializer.Serialize(Model.AverageGlucoseByAge.Select(x => x.AvgGlucose).ToList()));
+
+        const bdCategories = @Html.Raw(JsonSerializer.Serialize(Model.BmiDistribution.Select(x => x.Category).ToList()));
+        const bdTotals = @Html.Raw(JsonSerializer.Serialize(Model.BmiDistribution.Select(x => x.Total).ToList()));
+
+        const rpMinScore = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.MinScore));
+        const rpMaxScore = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.MaxScore));
+        const rpAvgScore = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.AvgScore));
+        const rpCategory = @Html.Raw(JsonSerializer.Serialize(Model.RiskTarget.Category));
+
+        const bpData = @Html.Raw(JsonSerializer.Serialize(Model.BloodPressureByAgeAndBmi, jsonSerializerOptions));
+
+        const bpAgeStart = @Html.Raw(JsonSerializer.Serialize(Model.BloodPressureByAge.Select(x => x.AgeStart).ToList()));
+        const bpAvgBloodPressure = @Html.Raw(JsonSerializer.Serialize(Model.BloodPressureByAge.Select(x => x.AvgBloodPressure).ToList()));
+
+        const gbrtData = @Html.Raw(JsonSerializer.Serialize(Model.GlucoseBmiRiskTarget, jsonSerializerOptions));
+
+        const pregnancyRange = @Html.Raw(JsonSerializer.Serialize(Model.PregnancyRange));
+
+    </script>
+    <script src="~/js/dashboards-analytics.js"></script>
+}
+
+
+@* ************** Content ************** *@
+<div class="row gy-6">
+
+    <!-- Filtering Card -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-1">Gebelik Aralığı ve Filtreler</h5>
+            </div>
+            <div class="card-body">
+                <div class="row gy-3 align-items-center">
+                    <div class="col-lg-3 col-md-12 ms-lg-3 me-lg-3">
+                        @*<label for="slider-combined-options" class="form-label">Gebelik Sayısı Aralığı</label>*@
+                        <div id="slider-combined-options" class="mt-12 mb-2 w-100"></div>
+                        <div class="d-flex justify-content-between">
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <label class="form-label invisible">Yaş</label>
+                        <div class="btn-group w-100">
+                            <button id="age-filter-button" type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Yaş</button>
+                            <ul id="age-category-dropdown" class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="">Hepsi</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Genç">Genç</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Orta Yaş">Orta Yaş</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Yaşlı">Yaşlı</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <label class="form-label invisible">VKİ</label>
+                        <div class="btn-group w-100">
+                            <button id="bmi-filter-button" type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Vücut Kitle İndeksi</button>
+                            <ul id="bmi-category-dropdown" class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="">Hepsi</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Zayıf">Zayıf</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Sağlıklı">Sağlıklı</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Şişman">Şişman</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Obez">Obez</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="Aşırı Obez">Aşırı Obez</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-4 col-sm-6">
+                        <label class="form-label invisible">Cinsiyet</label>
+                        <div class="btn-group w-100">
+                            <button id="gender-filter-button" type="button" class="btn btn-outline-primary dropdown-toggle waves-effect w-100" data-bs-toggle="dropdown" aria-expanded="false">Cinsiyet</button>
+                            <ul id="gender-dropdown" class="dropdown-menu w-100">
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="">Hepsi</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="1">Erkek</a></li>
+                                <li><a class="dropdown-item waves-effect" href="javascript:void(0);" data-value="2">Kadın</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg col-md-12 col-sm-6 align-self-end">
+                        <label class="form-label invisible">Temizle</label>
+                        <a href="javascript:;" id="clear-filters-btn" class="btn btn-primary w-100">Temizle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Filtering Card -->
+
+
+
+    <!-- Total Diabetes Card -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100" style="border-bottom: 3px solid #3B7A99;">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial rounded shadow-xs" style="background-color: #3B7A99; color: #fff;">
+                        <i class="fa-solid fa-bed-pulse" style="font-size: 20px;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Toplam Hasta</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 id="total-diabetes-value" class="mb-0 me-2">@Model.GeneralStatistics.TotalDiabetes</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Total Diabetes Card -->
+    <!-- Average BMI Card -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100" style="border-bottom: 3px solid #3B7A99;">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial rounded shadow-xs" style="background-color: #3B7A99; color: #fff;">
+                        <i class="fa-solid fa-weight-scale" style="font-size: 24px;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ortalama VKİ</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 id="average-bmi-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageBMI</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Average BMI Card -->
+    <!-- Average Glucose Card -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100" style="border-bottom: 3px solid #3B7A99;">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial rounded shadow-xs" style="background-color: #3B7A99; color: #fff;">
+                        <i class="fa-solid fa-droplet" aria-hidden="true" style="font-size: 24px;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ortalama Glikoz</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 id="average-glucose-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageGlucose</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Average Glucose Card -->
+    <!-- Average Pregnancies Card -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100" style="border-bottom: 3px solid #3B7A99;">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial rounded shadow-xs" style="background-color: #3B7A99; color: #fff;">
+                        <i class="fas fa-baby" style="font-size: 24px;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ortalama Gebelik</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 id="average-pregnancies-value" class="mb-0 me-2">@Model.GeneralStatistics.AveragePregnancies</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Average Pregnancies Card -->
+    <!-- Average Blood Pressure Card -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100" style="border-bottom: 3px solid #3B7A99;">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial rounded shadow-xs" style="background-color: #3B7A99; color: #fff;">
+                        <i class="fa-solid fa-heart-pulse" style="font-size: 24px;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ort. Kan Basıncı</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 id="average-blood-pressure-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageBloodPressure</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Average Blood Pressure Card -->
+    <!-- Average Skin Thickness Card -->
+    <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="card h-100" style="border-bottom: 3px solid #3B7A99;">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="avatar">
+                    <div class="avatar-initial rounded shadow-xs" style="background-color: #3B7A99; color: #fff;">
+                        <i class="fa-solid fa-hand-holding-medical" style="font-size: 20px;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-1">Ort. Cilt Kalınlığı</h6>
+                <div class="d-flex flex-wrap mb-1 align-items-center">
+                    <h4 id="average-skin-thickness-value" class="mb-0 me-2">@Model.GeneralStatistics.AverageSkinThickness</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Average Skin Thickness Card -->
+    <!-- Risk Of Developing Diabetes Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Diyabete Yakalanma Riski</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="risk-of-developing-diabetes-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Risk Of Developing Diabetes Chart -->
+    <!-- Glucose Average By Age Chart -->
+    <div class="col-xl-6 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Yaşa Göre Glikoz Ortalaması</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="glucose-average-by-age-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Glucose Average By Age Chart -->
+    <!-- Body Mass Index Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Vücut Kitle İndeksi Dağılımı</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="body-mass-index-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Body Mass Index Chart -->
+    <!-- Diabetes Risk Percentage And Scaled Target Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Diyabet Riski % Hedef</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="diabetes-risk-percentage-and-scaled-target-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Diabetes Risk Percentage And Scaled Target Chart -->
+    <!-- Blood Pressure By Age and BMI Table -->
+    <div class="col-xl-6 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Yaş ve Vücut Kitle İndeksine Göre Kan Basıncı Dağılımı</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div class="table-responsive">
+                    <table id="blood-pressure-table" class="table table-sm table-hover" style="width:100%">
+                        <thead></thead>
+                        <tbody></tbody>
+                        <tfoot></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--/ Blood Pressure By Age and BMI Table -->
+    <!-- Blood Pressure By Age Chart -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Yaşa Göre Kan Basıncı</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="blood-pressure-by-age-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Blood Pressure By Age Chart -->
+    <!-- Glucose BMI Risk Target Chart Chart -->
+    <div class="col-12">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">Glikoz, Vücut Kitle İndeksi ve Risk Durumu Korelasyonu</h5>
+                </div>
+            </div>
+            <div class="card-body pt-lg-2">
+                <div id="glucose-bmi-risk-target-chart"></div>
+            </div>
+        </div>
+    </div>
+    <!--/ Glucose BMI Risk Target Chart Chart -->
+</div>

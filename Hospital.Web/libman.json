@@ -1,0 +1,42 @@
+{
+  "version": "3.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "apexcharts@4.5.0",
+      "destination": "wwwroot/lib/apexcharts/"
+    },
+    {
+      "library": "noUiSlider@15.8.1",
+      "destination": "wwwroot/lib/noUiSlider/"
+    },
+    {
+      "library": "datatables.net-bs5@2.2.2",
+      "destination": "wwwroot/lib/datatables.net-bs5/"
+    },
+    {
+      "library": "perfect-scrollbar@1.5.6",
+      "destination": "wwwroot/lib/perfect-scrollbar/"
+    },
+    {
+      "library": "datatables.net-dt@2.2.2",
+      "destination": "wwwroot/lib/datatables.net-dt/"
+    },
+    {
+      "library": "datatables.net@2.2.2",
+      "destination": "wwwroot/lib/datatables.net/"
+    },
+    {
+      "library": "popper.js@2.11.8",
+      "destination": "wwwroot/lib/popper.js/"
+    },
+    {
+      "library": "bootstrap@5.3.3",
+      "destination": "wwwroot/lib/bootstrap/"
+    },
+    {
+      "library": "font-awesome@6.7.2",
+      "destination": "wwwroot/lib/font-awesome/"
+    }
+  ]
+}

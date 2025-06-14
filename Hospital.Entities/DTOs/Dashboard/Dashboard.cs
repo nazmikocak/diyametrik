@@ -17,5 +17,7 @@
         public required IEnumerable<BloodPressureByAge> BloodPressureByAge { get; init; }
 
         public required IEnumerable<GlucoseBmiRiskTarget> GlucoseBmiRiskTarget { get; init; }
+
+        public required PregnancyRange PregnancyRange { get; init; }
     }
 }

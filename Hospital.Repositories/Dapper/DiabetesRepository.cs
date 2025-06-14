@@ -58,11 +58,11 @@ namespace Hospital.Repositories.Dapper
             var template = sqlBuilder.AddTemplate($@"
                 SELECT
                     COUNT(DISTINCT d.Id) AS TotalDiabetes,
-                    ROUND(AVG(CAST(REPLACE(d.BMI, ',', '.') AS FLOAT)), 2) AS AverageBMI,
-                    ROUND(AVG(CAST(d.Glucose AS FLOAT)), 2) AS AverageGlucose,
+                    ROUND(AVG(NULLIF(CAST(d.BMI AS FLOAT), 0)), 2) AS AverageBMI,
+                    ROUND(AVG(NULLIF(CAST(d.Glucose AS FLOAT), 0)), 2) AS AverageGlucose,
                     ROUND(AVG(CAST(d.Pregnancies AS FLOAT)), 2) AS AveragePregnancies,
-                    ROUND(AVG(CAST(d.BloodPressure AS FLOAT)), 2) AS AverageBloodPressure,
-                    ROUND(AVG(CAST(d.SkinThickness AS FLOAT)), 2) AS AverageSkinThickness
+                    ROUND(AVG(NULLIF(CAST(d.BloodPressure AS FLOAT), 0)), 2) AS AverageBloodPressure,
+                    ROUND(AVG(NULLIF(CAST(d.SkinThickness AS FLOAT), 0)), 2) AS AverageSkinThickness
                 FROM Diabetes d
                 LEFT JOIN Patient p ON d.PatientId = p.Id
                 /**where**/
@@ -79,54 +79,55 @@ namespace Hospital.Repositories.Dapper
             var sqlBuilder = new SqlBuilder();
             var parameters = new DynamicParameters();
 
-            var riskDataSourceQuery = new SqlBuilder();
-            var riskDataSourceTemplate = riskDataSourceQuery.AddTemplate($@"
-                SELECT
-                    d.Id, d.DateOfBirth, d.Pregnancies, d.Glucose, d.BloodPressure, d.SkinThickness, d.Insulin,
-                    CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) AS BMI_float, -- Virgül düzeltmesi ve alias
-                    CAST(REPLACE(d.DiabetesPedigreeFunction, ',', '.') AS FLOAT) AS DPF_float -- Virgül düzeltmesi ve alias
-                FROM Diabetes d
-                LEFT JOIN Patient p ON d.PatientId = p.Id
-                /**where**/
-            ");
-
-            QueryHelper.AddFiltersToQuery(riskDataSourceQuery, filters, parameters, "d", "p");
-
-            string query = $@"
+            var template = sqlBuilder.AddTemplate($@"
+                WITH FilteredDiabetes AS (
+                    SELECT
+                        d.DateOfBirth, d.Pregnancies, d.Glucose, d.BloodPressure, d.SkinThickness, d.Insulin,
+                        CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) AS BMI_float,
+                        CAST(REPLACE(d.DiabetesPedigreeFunction, ',', '.') AS FLOAT) AS DPF_float
+                    FROM Diabetes d
+                    LEFT JOIN Patient p ON d.PatientId = p.Id
+                    /**where**/
+                ),
+                RiskScores AS (
+                    SELECT
+                        ROUND(
+                            (0.2 * DATEDIFF(YEAR, fd.DateOfBirth, GETDATE())) +
+                            (0.3 * fd.Pregnancies) +
+                            (0.5 * fd.Glucose) +
+                            (0.2 * fd.BloodPressure) +
+                            (0.1 * fd.SkinThickness) +
+                            (0.05 * fd.Insulin) +
+                            (0.4 * fd.BMI_float) +
+                            (0.01 * fd.DPF_float) +
+                            5, 2
+                        ) AS RiskScore
+                    FROM FilteredDiabetes fd
+                )
                 SELECT
                   Categorized.Segment,
                   COUNT(*) AS Total
                 FROM (
                     SELECT
                         CASE
-                            WHEN RiskScore >= 100 THEN 'Yüksek'
-                            WHEN RiskScore BETWEEN 50 AND 99.99 THEN 'Orta'
+                            WHEN rs.RiskScore >= 100 THEN 'Yüksek'
+                            WHEN rs.RiskScore >= 50 AND rs.RiskScore < 100 THEN 'Orta'
                             ELSE 'Düşük'
                         END AS Segment
-                    FROM (
-                        SELECT
-                            ROUND(
-                                (0.2 * DATEDIFF(YEAR, Source.DateOfBirth, GETDATE())) +
-                                (0.3 * Source.Pregnancies) +
-                                (0.5 * Source.Glucose) +
-                                (0.2 * Source.BloodPressure) +
-                                (0.1 * Source.SkinThickness) +
-                                (0.05 * Source.Insulin) +
-                                (0.4 * Source.BMI_float) +       -- Alias kullanıldı
-                                (0.01 * Source.DPF_float) +      -- Alias kullanıldı
-                                5, 2
-                            ) AS RiskScore
-                        FROM ({riskDataSourceTemplate.RawSql}) AS Source -- Filtrelenmiş veri kaynağı
-                    ) AS RiskData
+                    FROM RiskScores rs
                 ) AS Categorized
                 GROUP BY Categorized.Segment
                 ORDER BY
                   CASE Categorized.Segment
-                    WHEN 'Düşük' THEN 1 WHEN 'Orta' THEN 2 WHEN 'Yüksek' THEN 3
+                    WHEN 'Düşük' THEN 1
+                    WHEN 'Orta' THEN 2
+                    WHEN 'Yüksek' THEN 3
                   END;
-            ";
+            ");
 
-            return await _connection.QueryAsync<RiskSegmentation>(query, parameters, transaction: _transaction);
+            QueryHelper.AddFiltersToQuery(sqlBuilder, filters, parameters, "d", "p");
+
+            return await _connection.QueryAsync<RiskSegmentation>(template.RawSql, parameters, transaction: _transaction);
         }
 
 
@@ -155,27 +156,36 @@ namespace Hospital.Repositories.Dapper
         {
             var sqlBuilder = new SqlBuilder();
             var parameters = new DynamicParameters();
+
+            string categoryCaseExpression = @"
+                CASE
+                    WHEN CAST(d.BMI AS FLOAT) < 18.5 THEN 'Zayıf'
+                    WHEN CAST(d.BMI AS FLOAT) >= 18.5 AND CAST(d.BMI AS FLOAT) < 25 THEN 'Sağlıklı'
+                    WHEN CAST(d.BMI AS FLOAT) >= 25 AND CAST(d.BMI AS FLOAT) < 30 THEN 'Şişman'
+                    WHEN CAST(d.BMI AS FLOAT) >= 30 AND CAST(d.BMI AS FLOAT) < 40 THEN 'Obez'
+                    WHEN CAST(d.BMI AS FLOAT) >= 40 THEN 'Aşırı Obez'
+                    ELSE 'Diğer'
+                END"
+            ;
+            
             var template = sqlBuilder.AddTemplate($@"
                 SELECT
-                  CASE
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 18.5 THEN 'Zayıf'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 18.5 AND CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 25 THEN 'Sağlıklı'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 25 AND CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 30 THEN 'Şişman'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 30 AND CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 40 THEN 'Obez'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 40 THEN 'Aşırı Obez'
-                  END AS Category,
+                  ({categoryCaseExpression}) AS Category,
                   COUNT(d.Id) AS Total
                 FROM Diabetes d
                 LEFT JOIN Patient p ON d.PatientId = p.Id
                 /**where**/
                 GROUP BY
-                  CASE
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 18.5 THEN 'Zayıf'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 18.5 AND CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 25 THEN 'Sağlıklı'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 25 AND CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 30 THEN 'Şişman'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 30 AND CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) < 40 THEN 'Obez'
-                    WHEN CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) >= 40 THEN 'Aşırı Obez'
-                  END
+                  ({categoryCaseExpression})
+                ORDER BY
+                  CASE ({categoryCaseExpression})
+                    WHEN 'Zayıf' THEN 1
+                    WHEN 'Sağlıklı' THEN 2
+                    WHEN 'Şişman' THEN 3
+                    WHEN 'Obez' THEN 4
+                    WHEN 'Aşırı Obez' THEN 5
+                    ELSE 6
+                  END ASC;
             ");
 
             QueryHelper.AddFiltersToQuery(sqlBuilder, filters, parameters, "d", "p");
@@ -189,47 +199,46 @@ namespace Hospital.Repositories.Dapper
             var sqlBuilder = new SqlBuilder();
             var parameters = new DynamicParameters();
 
-            var riskDataSourceQuery = new SqlBuilder();
-            var riskDataSourceTemplate = riskDataSourceQuery.AddTemplate($@"
-                SELECT
-                    d.DateOfBirth, d.Pregnancies, d.Glucose, d.BloodPressure, d.SkinThickness, d.Insulin,
-                    CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) AS BMI_float,
-                    CAST(REPLACE(d.DiabetesPedigreeFunction, ',', '.') AS FLOAT) AS DPF_float
-                FROM Diabetes d
-                LEFT JOIN Patient p ON d.PatientId = p.Id
-                /**where**/
-            ");
-
-            QueryHelper.AddFiltersToQuery(riskDataSourceQuery, filters, parameters, "d", "p");
-
-            string query = $@"
-                SELECT
-                    MIN(RiskScore) AS MinScore,
-                    MAX(RiskScore) AS MaxScore,
-                    ROUND(AVG(RiskScore), 2) AS AvgScore,
-                    CASE
-                        WHEN ROUND(AVG(RiskScore), 2) < 50 THEN 'Düşük'
-                        WHEN ROUND(AVG(RiskScore), 2) BETWEEN 50 AND 99.99 THEN 'Orta' -- Sınır düzeltmesi
-                        ELSE 'Yüksek'
-                    END AS Category
-                FROM (
+            var template = sqlBuilder.AddTemplate($@"
+                WITH FilteredDiabetes AS (
+                    SELECT
+                        d.DateOfBirth, d.Pregnancies, d.Glucose, d.BloodPressure, d.SkinThickness, d.Insulin,
+                        CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) AS BMI_float,
+                        CAST(REPLACE(d.DiabetesPedigreeFunction, ',', '.') AS FLOAT) AS DPF_float
+                    FROM Diabetes d
+                    LEFT JOIN Patient p ON d.PatientId = p.Id
+                    /**where**/
+                ),
+                RiskScores AS (
                     SELECT
                         ROUND(
-                            (0.2 * DATEDIFF(YEAR, Source.DateOfBirth, GETDATE())) +
-                            (0.3 * Source.Pregnancies) +
-                            (0.5 * Source.Glucose) +
-                            (0.2 * Source.BloodPressure) +
-                            (0.1 * Source.SkinThickness) +
-                            (0.05 * Source.Insulin) +
-                            (0.4 * Source.BMI_float) +
-                            (0.01 * Source.DPF_float) +
+                            (0.2 * DATEDIFF(YEAR, fd.DateOfBirth, GETDATE())) +
+                            (0.3 * fd.Pregnancies) +
+                            (0.5 * fd.Glucose) +
+                            (0.2 * fd.BloodPressure) +
+                            (0.1 * fd.SkinThickness) +
+                            (0.05 * fd.Insulin) +
+                            (0.4 * fd.BMI_float) +
+                            (0.01 * fd.DPF_float) +
                             5, 2
                         ) AS RiskScore
-                    FROM ({riskDataSourceTemplate.RawSql}) AS Source -- Filtrelenmiş veri kaynağı
-                ) AS RiskData;
-            ";
+                    FROM FilteredDiabetes fd
+                )
+                SELECT
+                    MIN(rs.RiskScore) AS MinScore,
+                    MAX(rs.RiskScore) AS MaxScore,
+                    ROUND(AVG(rs.RiskScore), 2) AS AvgScore,
+                    CASE
+                        WHEN ROUND(AVG(rs.RiskScore), 2) < 50 THEN 'Düşük'
+                        WHEN ROUND(AVG(rs.RiskScore), 2) >= 50 AND ROUND(AVG(rs.RiskScore), 2) < 100 THEN 'Orta'
+                        ELSE 'Yüksek'
+                    END AS Category
+                FROM RiskScores rs;
+            ");
 
-            return await _connection.QuerySingleOrDefaultAsync<RiskTarget>(query, parameters, transaction: _transaction);
+            QueryHelper.AddFiltersToQuery(sqlBuilder, filters, parameters, "d", "p");
+
+            return await _connection.QuerySingleOrDefaultAsync<RiskTarget>(template.RawSql, parameters, transaction: _transaction);
         }
 
 
@@ -238,53 +247,52 @@ namespace Hospital.Repositories.Dapper
             var sqlBuilder = new SqlBuilder();
             var parameters = new DynamicParameters();
 
-            var sourceDataQuery = new SqlBuilder();
-            var sourceDataTemplate = sourceDataQuery.AddTemplate($@"
+            var template = sqlBuilder.AddTemplate($@"
+                WITH FilteredDiabetes AS (
+                    SELECT
+                        d.DateOfBirth,
+                        CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) AS BMI_float,
+                        d.BloodPressure
+                    FROM Diabetes d
+                    LEFT JOIN Patient p ON d.PatientId = p.Id
+                    /**where**/
+                ),
+                SourceDataCategorized AS (
+                    SELECT
+                        CASE
+                          WHEN DATEDIFF(YEAR, fd.DateOfBirth, GETDATE()) < 30 THEN 'Genç'
+                          WHEN DATEDIFF(YEAR, fd.DateOfBirth, GETDATE()) BETWEEN 30 AND 50 THEN 'Orta Yaş'
+                          ELSE 'Yaşlı'
+                        END AS AgeGroup,
+                        CASE
+                          WHEN fd.BMI_float < 18.5 THEN 'Zayıf'
+                          WHEN fd.BMI_float >= 18.5 AND fd.BMI_float < 25 THEN 'Sağlıklı'
+                          WHEN fd.BMI_float >= 25 AND fd.BMI_float < 30 THEN 'Şişman'
+                          WHEN fd.BMI_float >= 30 AND fd.BMI_float < 40 THEN 'Obez'
+                          ELSE 'Aşırı Obez'
+                        END AS BMIGroup,
+                        fd.BloodPressure
+                    FROM FilteredDiabetes fd
+                )
                 SELECT
-                    d.DateOfBirth,
-                    CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) AS BMI_float, -- Virgül düzeltmesi
-                    d.BloodPressure
-                FROM Diabetes d
-                LEFT JOIN Patient p ON d.PatientId = p.Id
-                /**where**/
-            ");
-
-            QueryHelper.AddFiltersToQuery(sourceDataQuery, filters, parameters, "d", "p");
-
-            string query = $@"
-                SELECT
-                  ISNULL(AgeGroup, 'Toplam') AS AgeCategory,
-                  ISNULL(BMIGroup, 'Toplam') AS BMICategory,
-                  FORMAT(AVG(CAST(FilteredSource.BloodPressure AS FLOAT)), 'N2') AS AvgBloodPressure
-                FROM (
-                  SELECT
-                    CASE
-                      WHEN DATEDIFF(YEAR, FilteredSource.DateOfBirth, GETDATE()) < 30 THEN 'Genç'
-                      WHEN DATEDIFF(YEAR, FilteredSource.DateOfBirth, GETDATE()) BETWEEN 30 AND 50 THEN 'Orta Yaş'
-                      ELSE 'Yaşlı'
-                    END AS AgeGroup,
-                    CASE
-                      WHEN FilteredSource.BMI_float < 18.5 THEN 'Zayıf'
-                      WHEN FilteredSource.BMI_float >= 18.5 AND FilteredSource.BMI_float < 25 THEN 'Sağlıklı'
-                      WHEN FilteredSource.BMI_float >= 25 AND FilteredSource.BMI_float < 30 THEN 'Şişman'
-                      WHEN FilteredSource.BMI_float >= 30 AND FilteredSource.BMI_float < 40 THEN 'Obez'
-                      ELSE 'Aşırı Obez'
-                    END AS BMIGroup,
-                    FilteredSource.BloodPressure
-                  FROM ({sourceDataTemplate.RawSql}) AS FilteredSource
-                ) AS SourceDataCategorized
+                  ISNULL(sdc.AgeGroup, 'Toplam') AS AgeCategory,
+                  ISNULL(sdc.BMIGroup, 'Toplam') AS BMICategory,
+                  FORMAT(AVG(CAST(sdc.BloodPressure AS FLOAT)), 'N2') AS AvgBloodPressure
+                FROM SourceDataCategorized sdc
                 GROUP BY GROUPING SETS (
-                  (AgeGroup, BMIGroup),
-                  (AgeGroup),
-                  (BMIGroup),
+                  (sdc.AgeGroup, sdc.BMIGroup),
+                  (sdc.AgeGroup),
+                  (sdc.BMIGroup),
                   ()
                 )
                 ORDER BY
-                  GROUPING(AgeGroup), AgeGroup,
-                  GROUPING(BMIGroup), BMIGroup;
-            ";
+                  GROUPING(sdc.AgeGroup), sdc.AgeGroup,
+                  GROUPING(sdc.BMIGroup), sdc.BMIGroup;
+            ");
 
-            return await _connection.QueryAsync<BloodPressureByAgeAndBmi>(query, parameters, transaction: _transaction);
+            QueryHelper.AddFiltersToQuery(sqlBuilder, filters, parameters, "d", "p");
+
+            return await _connection.QueryAsync<BloodPressureByAgeAndBmi>(template.RawSql, parameters, transaction: _transaction);
         }
 
 
@@ -314,26 +322,18 @@ namespace Hospital.Repositories.Dapper
             var sqlBuilder = new SqlBuilder();
             var parameters = new DynamicParameters();
 
-            var mainQuery = new SqlBuilder();
-            var mainTemplate = mainQuery.AddTemplate($@"
-                FROM Diabetes d
-                LEFT JOIN Patient p ON d.PatientId = p.Id
-                /**where**/
-            ");
-
-            QueryHelper.AddFiltersToQuery(mainQuery, filters, parameters, "d", "p");
-
-            string query = $@"
+            var template = sqlBuilder.AddTemplate($@"
                 SELECT
                     d.Glucose,
                     CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) AS BMI,
                     rs.RiskScore,
                     CASE
                         WHEN rs.RiskScore < 50 THEN 'Düşük'
-                        WHEN rs.RiskScore >= 50 AND rs.RiskScore < 100 THEN 'Orta' -- Sınır düzeltmesi
+                        WHEN rs.RiskScore >= 50 AND rs.RiskScore < 100 THEN 'Orta'
                         ELSE 'Yüksek'
                     END AS RiskCategory
-                {mainTemplate.RawSql} -- Filtrelenmiş FROM ve JOIN kısmı
+                FROM Diabetes d
+                LEFT JOIN Patient p ON d.PatientId = p.Id
                 CROSS APPLY (
                     SELECT
                         ROUND(
@@ -348,10 +348,44 @@ namespace Hospital.Repositories.Dapper
                             5, 2
                         ) AS RiskScore
                 ) AS rs
-                WHERE CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) > 0 AND d.Glucose > 1;
+                /**where**/
+            ");
+
+            sqlBuilder.Where("CAST(REPLACE(d.BMI, ',', '.') AS FLOAT) > 0 AND d.Glucose > 1");
+
+            QueryHelper.AddFiltersToQuery(sqlBuilder, filters, parameters, "d", "p");
+
+            return await _connection.QueryAsync<GlucoseBmiRiskTarget>(template.RawSql, parameters, transaction: _transaction);
+        }
+
+
+        public async Task<PregnancyRange?> GetPregnancyRangeAsync()
+        {
+            string query = @"
+                SELECT
+                    COALESCE(MIN(Pregnancies), 0) AS MinPregnancies,
+                    COALESCE(MAX(Pregnancies), 0) AS MaxPregnancies
+                FROM Diabetes
+                WHERE Pregnancies >= 0;
             ";
 
-            return await _connection.QueryAsync<GlucoseBmiRiskTarget>(query, parameters, transaction: _transaction);
+            var range = await _connection.QuerySingleOrDefaultAsync<PregnancyRange>(query, transaction: _transaction);
+
+            if (range == null || range.MaxPregnancies < range.MinPregnancies)
+            {
+                return new PregnancyRange { MinPregnancies = 0, MaxPregnancies = 20 };
+            }
+
+            if (range.MinPregnancies == range.MaxPregnancies)
+            {
+                return new PregnancyRange
+                {
+                    MinPregnancies = Math.Max(0, range.MinPregnancies - 1),
+                    MaxPregnancies = range.MaxPregnancies + 1
+                };
+            }
+
+            return range;
         }
     }
 }

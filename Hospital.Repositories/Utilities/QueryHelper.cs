@@ -15,11 +15,13 @@ namespace Hospital.Repositories.Utilities
                 whereClauses.Add($"{diabetesTableAlias}.Pregnancies >= @MinPregnancies");
                 parameters.Add("MinPregnancies", filters.MinPregnancies.Value);
             }
+
             if (filters.MaxPregnancies.HasValue && (filters.MaxPregnancies.Value < 20 || (filters.MaxPregnancies.Value == 20 && filters.MinPregnancies.HasValue && filters.MinPregnancies.Value == 20)))
             {
                 whereClauses.Add($"{diabetesTableAlias}.Pregnancies <= @MaxPregnancies");
                 parameters.Add("MaxPregnancies", filters.MaxPregnancies.Value);
             }
+
             if (!string.IsNullOrEmpty(filters.AgeCategory))
             {
                 string ageCondition = filters.AgeCategory switch
@@ -31,6 +33,7 @@ namespace Hospital.Repositories.Utilities
                 };
                 if (!string.IsNullOrEmpty(ageCondition)) whereClauses.Add($"({ageCondition})");
             }
+
             if (!string.IsNullOrEmpty(filters.BmiCategory))
             {
                 string bmiBase = $"CAST(REPLACE({diabetesTableAlias}.BMI, ',', '.') AS FLOAT)";
@@ -45,11 +48,13 @@ namespace Hospital.Repositories.Utilities
                 };
                 if (!string.IsNullOrEmpty(bmiCondition)) whereClauses.Add($"({bmiCondition})");
             }
+
             if (filters.GenderId.HasValue)
             {
                 whereClauses.Add($"{patientTableAlias}.GenderId = @GenderId");
                 parameters.Add("GenderId", filters.GenderId.Value);
             }
+
             if (whereClauses.Any()) builder.Where(string.Join(" AND ", whereClauses));
         }
     }

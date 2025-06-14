@@ -30,5 +30,7 @@ namespace Hospital.Repositories.Contracts
         Task<RiskTarget?> GetRiskTargetAsync(DashboardFilters? filters = null);
 
         Task<IEnumerable<GlucoseBmiRiskTarget?>> GetGlucoseBmiRiskTargetAsync(DashboardFilters? filters = null);
+
+        Task<PregnancyRange?> GetPregnancyRangeAsync();
     }
 }

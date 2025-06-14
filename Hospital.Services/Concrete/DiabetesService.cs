@@ -36,6 +36,8 @@ namespace Hospital.Services.Concrete
 
             var glucoseBmiRiskTarget = await _repository.Diabetes.GetGlucoseBmiRiskTargetAsync(filters) ?? [];
 
+            var pregnancyRange = await _repository.Diabetes.GetPregnancyRangeAsync() ?? new PregnancyRange();
+
 
             var dashboard = new Dashboard
             {
@@ -46,7 +48,8 @@ namespace Hospital.Services.Concrete
                 RiskTarget = diabetesRiskTarget,
                 BloodPressureByAgeAndBmi = bloodPressureByAgeAndBmi,
                 BloodPressureByAge = bloodPressureByAge,
-                GlucoseBmiRiskTarget = glucoseBmiRiskTarget
+                GlucoseBmiRiskTarget = glucoseBmiRiskTarget,
+                PregnancyRange = pregnancyRange
             };
 
             return dashboard;
