@@ -720,7 +720,6 @@ $(function () {
                 title: {
                     text: 'Kan Basıncı (mmHg)'
                 },
-                // TODO: Sonradan Eklenmiş Kısım
                 labels: {
                     formatter: function (val) {
                         return parseFloat(val).toFixed(0);
@@ -731,7 +730,6 @@ $(function () {
                 title: {
                     text: 'Yaş Grubu'
                 },
-                // TODO: Değişiklik Yapılmış Kısım
                 labels: {
                     formatter: function (val) {
                         const numVal = parseFloat(val);
