@@ -1,0 +1,17 @@
+namespace Diyametrik.Service.Exceptions
+{
+    /// <summary>
+    /// The codes sent with every error. Standard codes use the HTTP status code; business rules use four digits.
+    /// </summary>
+    public static class ErrorCodes
+    {
+        public const string Prefix = "DM";
+
+        public const string BadRequest = "DM-400";
+        public const string Unauthorized = "DM-401";
+        public const string NotFound = "DM-404";
+        public const string TooManyRequests = "DM-429";
+        public const string Unexpected = "DM-500";
+        public const string ServiceUnavailable = "DM-503";
+    }
+}

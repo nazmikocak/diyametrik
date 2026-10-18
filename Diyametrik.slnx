@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Diyametrik.Entity/Diyametrik.Entity.csproj" />
+  <Project Path="Diyametrik.Infrastructure/Diyametrik.Infrastructure.csproj" />
+  <Project Path="Diyametrik.Repository/Diyametrik.Repository.csproj" />
+  <Project Path="Diyametrik.Service/Diyametrik.Service.csproj" />
+  <Project Path="Diyametrik.Web/Diyametrik.Web.csproj" />
+</Solution>

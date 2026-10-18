@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diyametrik.Infrastructure\Diyametrik.Infrastructure.csproj" />
+    <ProjectReference Include="..\Diyametrik.Repository\Diyametrik.Repository.csproj" />
+    <ProjectReference Include="..\Diyametrik.Service\Diyametrik.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Holds local passwords, so it must never reach the live server. -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+</Project>

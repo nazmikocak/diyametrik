@@ -1,0 +1,13 @@
+@model ApiResponseDto<object>
+@{
+    ViewData["Title"] = Context.Response.StatusCode is StatusCodes.Status404NotFound ? "Sayfa Bulunamadı" : "İşlem Tamamlanamadı";
+    var error = Model.Error!;
+}
+<h1>@ViewData["Title"]</h1>
+<p>@error.Message</p>
+<a href="/">Ana Sayfaya Dön</a>
+<small>@error.Code<br>@Model.Meta.TraceId</small>
+@if (error.Debug is not null)
+{
+    <pre tabindex="0">@error.Debug</pre>
+}

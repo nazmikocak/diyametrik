@@ -1,0 +1,147 @@
+using System.Globalization;
+using System.Text.Json.Serialization;
+using Dapper;
+using Diyametrik.Infrastructure.Security;
+using Diyametrik.Infrastructure.Settings;
+using Diyametrik.Repository.Abstract;
+using Diyametrik.Repository.Concrete;
+using Diyametrik.Repository.Utilities;
+using Diyametrik.Service.Exceptions;
+using Diyametrik.Service.Mappings;
+using Diyametrik.Web.Handlers;
+using Diyametrik.Web.Utilities;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Diyametrik.Web.Extensions
+{
+    public static class ServiceExtensions
+    {
+        public static void ConfigureSettings(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.Configure<AppSettings>(configuration.GetSection(AppSettings.SectionName));
+        }
+
+
+        public static void ConfigureDatabase(this IServiceCollection services)
+        {
+            DefaultTypeMap.MatchNamesWithUnderscores = true;
+            SqlMapper.AddTypeHandler(new UtcDateTimeHandler());
+
+            services.AddSingleton<ISqlConnectionFactory, SqlConnectionFactory>();
+        }
+
+
+        public static void ConfigureAuthentication(this IServiceCollection services)
+        {
+            services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.Cookie.Name = "Diyametrik.Auth";
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                    options.Cookie.SameSite = SameSiteMode.Lax;
+                    options.LoginPath = "/giris";
+                    options.LogoutPath = "/cikis";
+                    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+                    options.SlidingExpiration = true;
+
+                    // A redirect would give JavaScript the HTML of the sign-in page instead of an error.
+                    options.Events.OnRedirectToLogin = context =>
+                    {
+                        if (context.Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase))
+                        {
+                            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                            return Task.CompletedTask;
+                        }
+
+                        context.Response.Redirect(context.RedirectUri);
+                        return Task.CompletedTask;
+                    };
+                    options.Events.OnRedirectToAccessDenied = context =>
+                    {
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        return Task.CompletedTask;
+                    };
+                });
+
+            services.AddAuthorization();
+        }
+
+
+        public static void ConfigureDataProtection(this IServiceCollection services, IWebHostEnvironment environment)
+        {
+            // Without lasting keys every restart signs all users out.
+            services.AddDataProtection()
+                .SetApplicationName("Diyametrik")
+                .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(environment.ContentRootPath, "App_Data", "keys")));
+        }
+
+
+        public static void ConfigureCulture(this IServiceCollection services)
+        {
+            var culture = new CultureInfo("tr-TR");
+
+            services.Configure<RequestLocalizationOptions>(options =>
+            {
+                options.DefaultRequestCulture = new RequestCulture(culture);
+                options.SupportedCultures = [culture];
+                options.SupportedUICultures = [culture];
+            });
+        }
+
+
+        public static void ConfigureControllers(this IServiceCollection services)
+        {
+            services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add<AutoValidateAntiforgeryTokenAttribute>();
+            })
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
+        }
+
+
+        public static void ConfigureValidation(this IServiceCollection services)
+        {
+            services.Configure<ApiBehaviorOptions>(options =>
+            {
+                options.SuppressMapClientErrors = true;
+                options.InvalidModelStateResponseFactory = context => context.ToValidationResponse(ErrorCodes.BadRequest);
+            });
+        }
+
+
+        public static void ConfigureExceptionHandling(this IServiceCollection services)
+        {
+            services.AddProblemDetails();
+            services.AddExceptionHandler<GlobalExceptionHandler>();
+        }
+
+
+        public static void ConfigureRepositoryManager(this IServiceCollection services)
+        {
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+        }
+
+
+        public static void RegisterInfrastructures(this IServiceCollection services)
+        {
+            services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        }
+
+
+        public static void ConfigureMapping(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddAutoMapper(options =>
+            {
+                options.LicenseKey = configuration["AutoMapperSettings:LicenseKey"];
+                options.AddMaps(typeof(MappingProfile).Assembly);
+            });
+        }
+    }
+}
