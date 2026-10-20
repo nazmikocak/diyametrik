@@ -40,21 +40,41 @@ export function closePopup(returnFocus = false) {
 }
 
 
+/** Shows an element under a button; gives back false when it was open there and has been closed instead. */
+export function openPanel(button, panel) {
+    const isSame = anchor === button;
+    closePopup();
+    if (isSame) {
+        return false;
+    }
+
+    anchor = button;
+    popup = panel;
+    popup.setAttribute('popover', 'manual');
+    // Everything outside an open window is closed to the user, so the panel has to be inside it.
+    (button.closest('dialog') ?? document.fullscreenElement ?? document.body).append(popup);
+    popup.showPopover();
+    button.setAttribute('aria-expanded', 'true');
+    place();
+    return true;
+}
+
+
+/** Changes the small numbers of the list that is open under a button. */
+export function setNotes(button, notes) {
+    if (anchor === button) {
+        [...popup.children].forEach((row, index) => row.querySelector('small').textContent = notes[index]);
+    }
+}
+
+
 /**
  * Opens the list under a button, or closes it when it is already open there. Items are
  * { value, text, icon, note, isSelected, sound }; onPick gets the value. With isMultiple the list stays open.
  */
 export function openPopup(button, items, onPick, { isMenu = false, isMultiple = false, sound = null } = {}) {
-    const isSame = anchor === button;
-    closePopup();
-    if (isSame) {
-        return;
-    }
-
-    anchor = button;
-    popup = el('div', {
+    const list = el('div', {
         class: 'popup',
-        popover: 'manual',
         role: isMenu ? 'menu' : 'listbox',
         'aria-multiselectable': isMultiple ? 'true' : null,
         'aria-label': button.dataset.label ?? button.getAttribute('aria-label') ?? button.textContent.trim()
@@ -81,12 +101,9 @@ export function openPopup(button, items, onPick, { isMenu = false, isMultiple = 
         return row;
     }));
 
-    // Everything outside an open window is closed to the user, so the list has to be inside it.
-    (button.closest('dialog') ?? document.fullscreenElement ?? document.body).append(popup);
-    popup.showPopover();
-    button.setAttribute('aria-expanded', 'true');
-    place();
-    (popup.querySelector('[aria-selected="true"]') ?? popup.firstElementChild)?.focus({ preventScroll: true });
+    if (openPanel(button, list)) {
+        (list.querySelector('[aria-selected="true"]') ?? list.firstElementChild)?.focus({ preventScroll: true });
+    }
 }
 
 

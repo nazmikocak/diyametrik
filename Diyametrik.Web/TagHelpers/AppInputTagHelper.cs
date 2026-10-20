@@ -40,6 +40,25 @@ namespace Diyametrik.Web.TagHelpers
             output.Attributes.SetAttribute("data-field", string.Empty);
             output.Content.AppendHtml(label);
             output.Content.AppendHtml(control);
+
+            if (control.Attributes.TryGetValue("type", out var type) && string.Equals(type, "date", StringComparison.Ordinal))
+            {
+                // The calendar of the browser cannot be styled; date.js opens the one of the site.
+                control.Attributes["class"] = "visually-hidden";
+                control.Attributes["tabindex"] = "-1";
+                control.Attributes["aria-hidden"] = "true";
+                label.Attributes["id"] = $"{control.Attributes["id"]}-label";
+
+                var button = Markup.ListButton("field__control field__control--date", "Seçin");
+                button.Attributes["id"] = $"{control.Attributes["id"]}-button";
+                button.Attributes["aria-haspopup"] = "dialog";
+                button.Attributes["aria-labelledby"] = $"{control.Attributes["id"]}-label {control.Attributes["id"]}-button";
+                button.InnerHtml.AppendHtml(Markup.Icon("calendar"));
+                label.Attributes["for"] = button.Attributes["id"];
+                output.Attributes.SetAttribute("data-date", string.Empty);
+                output.Content.AppendHtml(button);
+            }
+
             AppendMessage(output, control);
 
             if (PasswordRules)

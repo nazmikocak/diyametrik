@@ -1,6 +1,7 @@
 // Loaded by every page; binds the shared components.
 
 import { initChartCards } from './chart.js';
+import { initDates } from './date.js';
 import { initFilters } from './filter.js';
 import { initModals } from './modal.js';
 import { initNavigation } from './navigation.js';
@@ -21,6 +22,7 @@ initValidation();
 initModals();
 initPopups();
 initSelects();
+initDates();
 initFilters();
 initRanges();
 initTooltips();

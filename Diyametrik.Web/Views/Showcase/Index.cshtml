@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Bileşenler";
     ViewData["Page"] = "showcase";
-    string[] icons = ["dashboard", "users", "compare", "database", "spark", "more", "chat", "send", "moon", "sun", "external", "line-chart", "bar-chart", "pie-chart", "scatter-chart", "trend-up", "trend-down", "close", "sound", "mute", "clear", "mail", "github", "check", "link", "search", "download", "chevron-left", "chevron-right", "chevron-up", "chevron-down", "side-menu", "edit", "plus", "key", "trash", "eye", "warning", "info", "expand", "risk-low", "risk-medium", "risk-high"];
+    string[] icons = ["calendar", "reset", "dashboard", "users", "compare", "database", "spark", "more", "chat", "send", "moon", "sun", "external", "line-chart", "bar-chart", "pie-chart", "scatter-chart", "trend-up", "trend-down", "close", "sound", "mute", "clear", "mail", "github", "check", "link", "search", "download", "chevron-left", "chevron-right", "chevron-up", "chevron-down", "side-menu", "edit", "plus", "key", "trash", "eye", "warning", "info", "expand", "risk-low", "risk-medium", "risk-high"];
     string[] colors = ["primary", "ink", "muted", "surface", "background", "danger", "risk-low", "risk-medium", "risk-high"];
     var risks = new SelectList(new Dictionary<RiskLevel, string> { [RiskLevel.Low] = "Düşük", [RiskLevel.Medium] = "Orta", [RiskLevel.High] = "Yüksek" }, "Key", "Value");
 }

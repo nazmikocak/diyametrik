@@ -34,6 +34,21 @@
 
 textarea.field__control { resize: vertical; }
 
+// The arrows of the browser would be the only such buttons on the site.
+input[type="number"].field__control {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button { display: none; }
+}
+
+.field__control--date {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .icon { color: $color-muted; }
+}
+
 .field__control--list, .filters__item[aria-haspopup] {
     display: flex;
     align-items: center;

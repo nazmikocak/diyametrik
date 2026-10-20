@@ -82,9 +82,9 @@ function validate(control) {
 }
 
 
-// The list of <app-select> is hidden; its button takes the focus.
+// The controls of <app-select> and of a date are hidden; their button takes the focus.
 function focusControl(control) {
-    (control?.closest('[data-select]')?.querySelector('button') ?? control)?.focus();
+    (control?.closest('[data-select], [data-date]')?.querySelector('button') ?? control)?.focus();
 }
 
 

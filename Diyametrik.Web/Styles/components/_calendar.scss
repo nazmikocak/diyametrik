@@ -1,0 +1,39 @@
+@use "../variables" as *;
+
+.calendar { width: $width-calendar; padding: $space-3; }
+
+.calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $space-1;
+}
+
+.calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    > span {
+        padding: $space-2 0;
+        color: $color-muted;
+        font-size: $text-xs;
+        text-align: center;
+    }
+}
+
+.calendar__grid--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: $space-1; }
+
+.calendar__cell {
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-sm;
+    background: none;
+    font-size: $text-md;
+
+    &:hover { background: $color-hover; }
+    &:focus-visible { outline: 2px solid $color-primary; outline-offset: -2px; }
+    &:disabled { background: none; opacity: .35; }
+    &[aria-current="date"] { color: $color-primary; font-weight: $weight-bold; }
+    &[aria-pressed="true"] { background: $color-primary; color: $color-on-primary; font-weight: $weight-semibold; }
+}
