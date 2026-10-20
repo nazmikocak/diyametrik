@@ -1,0 +1,346 @@
+// Draws every chart of the site with Apache ECharts. A page gives only the kind and the data; colors, type, axes,
+// tooltips and motion are decided here.
+
+import { init } from '/lib/echarts/echarts.js';
+import { el, icon } from './elements.js';
+import { openPopup } from './popup.js';
+import { createTip } from './tooltip.js';
+
+const RISKS = {
+    Low: { name: 'Düşük', color: 'risk-low', symbol: 'circle' },
+    Medium: { name: 'Orta', color: 'risk-medium', symbol: 'triangle' },
+    High: { name: 'Yüksek', color: 'risk-high', symbol: 'diamond' }
+};
+const FONT = 'Onest, system-ui, sans-serif';
+const format = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+const charts = new Map();
+const waiting = new Set();
+const isStill = matchMedia('(prefers-reduced-motion: reduce)');
+
+export const formatNumber = value => format.format(value);
+export const getRiskName = level => RISKS[level].name;
+
+
+function getColor(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+}
+
+
+// A hex color with an opacity; the canvas cannot read color-mix.
+function fade(color, opacity) {
+    return `${color}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`;
+}
+
+
+function createTooltip(lines, trigger = 'item') {
+    return {
+        trigger,
+        confine: true,
+        backgroundColor: getColor('surface'),
+        borderColor: getColor('line'),
+        borderWidth: 1,
+        padding: [9, 13],
+        extraCssText: 'border-radius: 12px; box-shadow: 0 20px 50px var(--color-shadow-float);',
+        textStyle: { color: getColor('ink'), fontFamily: FONT, fontSize: 14 },
+        axisPointer: { type: 'line', lineStyle: { color: getColor('control-line'), type: 'dashed' } },
+        formatter: parameters => {
+            const box = document.createElement('div');
+            box.className = 'chart-tip';
+            const first = Array.isArray(parameters) ? parameters[0] : parameters;
+            box.append(...createTip(lines(first).filter(Boolean).join('|')));
+            return box;
+        }
+    };
+}
+
+
+function createAxis(isCategory, options = {}) {
+    return {
+        type: isCategory ? 'category' : 'value',
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: !isCategory, lineStyle: { color: getColor('line') } },
+        axisLabel: { color: getColor('muted'), fontFamily: FONT, fontSize: 13, hideOverlap: true, formatter: isCategory ? undefined : formatNumber },
+        nameTextStyle: { color: getColor('muted'), fontFamily: FONT, fontSize: 13 },
+        ...options
+    };
+}
+
+
+// Half of the first and of the last label stands outside of the axis.
+const GRID = { left: 2, right: 22, top: 12, bottom: 2, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' };
+
+const KINDS = {
+    /** { labels, values, compare, unit, name, describe(index) } */
+    line(data) {
+        const color = getColor('primary');
+        const series = [{
+            type: 'line',
+            data: data.values,
+            connectNulls: false,
+            symbol: 'circle',
+            symbolSize: 9,
+            lineStyle: { width: 2.5, color },
+            itemStyle: { color, borderColor: getColor('surface'), borderWidth: 2 },
+            areaStyle: data.compare ? undefined : { color: fade(color, .12) },
+            emphasis: { scale: 1.4 },
+            z: 3
+        }];
+        if (data.compare) {
+            series.push({ type: 'line', data: data.compare, symbol: 'none', silent: true, lineStyle: { width: 1.5, type: 'dashed', color: getColor('muted') } });
+        }
+
+        return {
+            grid: GRID,
+            tooltip: createTooltip(item => data.describe(item.dataIndex), 'axis'),
+            xAxis: createAxis(true, { data: data.labels, boundaryGap: false }),
+            yAxis: createAxis(false, { scale: true, splitNumber: 4 }),
+            series
+        };
+    },
+
+    /** { labels, values, describe(index) } */
+    bar(data) {
+        return {
+            grid: GRID,
+            tooltip: createTooltip(item => data.describe(item.dataIndex)),
+            xAxis: createAxis(true, { data: data.labels }),
+            yAxis: createAxis(false, { splitNumber: 4 }),
+            series: [{ type: 'bar', data: data.values, barMaxWidth: 44, barCategoryGap: '28%', itemStyle: { color: getColor('primary'), borderRadius: [5, 5, 0, 0] } }]
+        };
+    },
+
+    /** { items: [{ level, count }], unit } */
+    risks(data) {
+        const total = data.items.reduce((sum, item) => sum + item.count, 0);
+        return {
+            tooltip: createTooltip(item => [`${item.name} risk`, `${formatNumber(item.value)} hasta, %${Math.round(item.percent)}`]),
+            series: [{
+                type: 'pie',
+                radius: ['76%', '92%'],
+                padAngle: 2,
+                startAngle: 90,
+                minAngle: 3,
+                itemStyle: { borderRadius: 3 },
+                emphasis: { scaleSize: 4 },
+                label: {
+                    show: true,
+                    position: 'center',
+                    formatter: `{value|${formatNumber(total)}}\n{name|hasta}`,
+                    rich: {
+                        value: { color: getColor('ink'), fontFamily: FONT, fontSize: 28, fontWeight: 700, lineHeight: 34 },
+                        name: { color: getColor('muted'), fontFamily: FONT, fontSize: 14 }
+                    }
+                },
+                data: data.items.map(item => ({ name: RISKS[item.level].name, value: item.count, level: item.level, itemStyle: { color: getColor(RISKS[item.level].color) } }))
+            }]
+        };
+    },
+
+    /** { points: [{ x, y, level }], xName, yName, describe(point) } */
+    scatter(data) {
+        return {
+            grid: { ...GRID, bottom: 26 },
+            tooltip: createTooltip(item => data.describe(item.data.point)),
+            xAxis: createAxis(false, { scale: true, name: data.xName, nameLocation: 'middle', nameGap: 30, splitLine: { show: false } }),
+            yAxis: createAxis(false, { scale: true, splitNumber: 4 }),
+            series: Object.entries(RISKS).map(([level, risk]) => ({
+                type: 'scatter',
+                symbol: risk.symbol,
+                symbolSize: 8,
+                itemStyle: { color: getColor(risk.color), opacity: .75 },
+                emphasis: { scale: 2, itemStyle: { opacity: 1, borderColor: getColor('ink'), borderWidth: 1 } },
+                data: data.points.filter(point => point.level === level).map(point => ({ value: [point.x, point.y], point }))
+            }))
+        };
+    },
+
+    /** { value, level }: the value is between 0 and 1 and the server decides the level. */
+    gauge(data) {
+        const risk = RISKS[data.level];
+        return {
+            tooltip: createTooltip(() => [`Diyabet riski: %${Math.round(data.value * 100)}`, '%20 altı düşük, %50 ve üstü yüksek']),
+            series: [{
+                type: 'gauge',
+                startAngle: 225,
+                endAngle: -45,
+                radius: '100%',
+                center: ['50%', '56%'],
+                progress: { show: true, roundCap: true, width: 16, itemStyle: { color: getColor(risk.color) } },
+                axisLine: { roundCap: true, lineStyle: { width: 16, color: [[1, getColor('line')]] } },
+                pointer: { show: false },
+                axisTick: { show: false },
+                splitLine: { show: false },
+                axisLabel: { show: false },
+                title: { offsetCenter: [0, '24%'], color: getColor('muted'), fontFamily: FONT, fontSize: 15, fontWeight: 500 },
+                detail: { valueAnimation: true, offsetCenter: [0, '-4%'], formatter: value => `%${Math.round(value)}`, color: getColor('ink'), fontFamily: FONT, fontSize: 48, fontWeight: 700 },
+                data: [{ value: data.value * 100, name: `${risk.name} risk` }]
+            }]
+        };
+    },
+
+    /** { columns, rows, cells: [[column, row, value]], describe(cell) } */
+    heatmap(data) {
+        const color = getColor('primary');
+        const values = data.cells.map(cell => cell[2]);
+        return {
+            grid: { ...GRID, right: 14, top: 2 },
+            tooltip: createTooltip(item => data.describe(item.value)),
+            xAxis: createAxis(true, { data: data.columns }),
+            yAxis: createAxis(true, { data: data.rows, inverse: true }),
+            visualMap: { show: false, min: Math.min(...values), max: Math.max(...values), inRange: { color: [fade(color, .1), fade(color, .85)] } },
+            series: [{ type: 'heatmap', data: data.cells, itemStyle: { borderColor: getColor('surface'), borderWidth: 3, borderRadius: 9 }, emphasis: { itemStyle: { borderColor: getColor('ink'), borderWidth: 2 } } }]
+        };
+    }
+};
+
+
+function getOption(chart) {
+    return { animation: !isStill.matches, animationDuration: 1000, animationEasing: 'cubicInOut', textStyle: { fontFamily: FONT }, ...KINDS[chart.kind](chart.data) };
+}
+
+
+// The ring has no names on it, so its card shows them with their numbers.
+function drawLegend(card, items) {
+    let legend = card.querySelector('.legend');
+    if (!legend) {
+        legend = el('ul', { class: 'legend' });
+        card.classList.add('chart-card--legend');
+        card.append(legend);
+    }
+
+    legend.replaceChildren(...items.map(item => el('li', {},
+        el('span', { class: `risk ${RISKS[item.level].color.replace('risk-', 'risk--')}` }, icon(RISKS[item.level].color), RISKS[item.level].name),
+        el('b', {}, formatNumber(item.count)))));
+}
+
+
+// One chart in each frame: drawing all of them at once would freeze the movement of the cards.
+function drawNext() {
+    const [card] = waiting;
+    waiting.delete(card);
+    if (card.isConnected) {
+        const chart = charts.get(card);
+        if (!chart.instance) {
+            const area = card.querySelector('.chart');
+            chart.instance = init(area);
+            chart.observer = new ResizeObserver(() => chart.instance.resize());
+            chart.observer.observe(area);
+            chart.instance.on('click', event => chart.onPick?.(event.data, event.dataIndex));
+        }
+
+        chart.instance.setOption(getOption(chart), { notMerge: true });
+    }
+
+    if (waiting.size) {
+        requestAnimationFrame(drawNext);
+    }
+}
+
+
+/**
+ * Draws a chart into its card, or changes the one that is already there. "table" is the first row with the names and
+ * then the rows, for the CSV file; onPick gets the pressed part.
+ */
+export function drawChart(card, { kind, data, table, onPick }) {
+    if (kind === 'risks') {
+        drawLegend(card, data.items);
+    }
+
+    charts.set(card, Object.assign(charts.get(card) ?? {}, { kind, data, table, onPick }));
+    if (!waiting.size) {
+        requestAnimationFrame(drawNext);
+    }
+
+    waiting.add(card);
+}
+
+
+function download(name, url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+}
+
+
+function saveImage(title, chart) {
+    const scale = 2;
+    const [padding, top] = [24 * scale, 64 * scale];
+    const image = chart.instance.renderToCanvas({ pixelRatio: scale });
+    const canvas = document.createElement('canvas');
+    // The names of the risk groups need this much, however narrow the chart is.
+    canvas.width = Math.max(image.width + 2 * padding, 380 * scale);
+    canvas.height = image.height + top + 2 * padding;
+    const context = canvas.getContext('2d');
+    context.fillStyle = getColor('surface');
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = getColor('ink');
+    context.font = `700 ${18 * scale}px ${FONT}`;
+    context.fillText(title, padding, 40 * scale, canvas.width - 2 * padding);
+    context.drawImage(image, (canvas.width - image.width) / 2, top);
+
+    // Charts with risk groups need the names of the colors in the file too.
+    if (chart.kind === 'risks' || chart.kind === 'scatter') {
+        context.font = `500 ${14 * scale}px ${FONT}`;
+        let left = padding;
+        for (const [level, risk] of Object.entries(RISKS)) {
+            const count = chart.data.items?.find(item => item.level === level)?.count;
+            const text = count === undefined ? risk.name : `${risk.name}: ${formatNumber(count)}`;
+            context.fillStyle = getColor(risk.color);
+            context.fillRect(left, top + image.height + 14 * scale, 10 * scale, 10 * scale);
+            context.fillStyle = getColor('ink');
+            context.fillText(text, left + 16 * scale, top + image.height + 24 * scale);
+            left += context.measureText(text).width + 36 * scale;
+        }
+    }
+
+    download(`${title}.png`, canvas.toDataURL('image/png'));
+}
+
+
+function saveTable(title, chart) {
+    // Excel in Turkish expects a semicolon, a decimal comma and the byte order mark.
+    const toCell = value => `"${String(typeof value === 'number' ? String(value).replace('.', ',') : value ?? '').replaceAll('"', '""')}"`;
+    const text = `\uFEFF${chart.table.map(row => row.map(toCell).join(';')).join('\r\n')}`;
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    download(`${title}.csv`, url);
+    URL.revokeObjectURL(url);
+}
+
+
+/** Binds the menu of every <app-chart> and repaints the charts when the theme changes. */
+export function initChartCards() {
+    document.addEventListener('theme:change', () => charts.forEach(chart => chart.instance?.setOption({ ...getOption(chart), animation: false }, { notMerge: true })));
+    document.addEventListener('page:open', () => {
+        for (const [card, chart] of charts) {
+            if (!card.isConnected) {
+                chart.observer?.disconnect();
+                chart.instance?.dispose();
+                charts.delete(card);
+            }
+        }
+    });
+
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-chart-menu]');
+        const card = button?.closest('[data-chart]');
+        const chart = charts.get(card);
+        if (!chart?.instance) {
+            return;
+        }
+
+        const title = card.querySelector('h2').textContent;
+        const isFull = document.fullscreenElement === card;
+        const actions = {
+            image: () => saveImage(title, chart),
+            table: () => saveTable(title, chart),
+            full: () => isFull ? document.exitFullscreen() : card.requestFullscreen()
+        };
+        openPopup(button, [
+            { value: 'image', text: 'Kaydet', icon: 'download', sound: 'tap' },
+            { value: 'table', text: 'CSV İndir', icon: 'database', sound: 'tap' },
+            { value: 'full', text: isFull ? 'Tam Ekrandan Çık' : 'Tam Ekran', icon: 'expand' }
+        ], value => actions[value](), { isMenu: true });
+    });
+}
