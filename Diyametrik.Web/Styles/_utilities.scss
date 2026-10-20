@@ -1,0 +1,55 @@
+@use "variables" as *;
+
+// Layout helpers. They only arrange; they never set a color or a font.
+.stack { display: grid; gap: $space-4; align-content: start; }
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+}
+
+.row--end { justify-content: flex-end; }
+
+// Twelve columns; the cards take their width with grid__3 to grid__12.
+.grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: $space-3;
+}
+
+@each $columns in 3, 4, 5, 6, 7, 8, 12 {
+    .grid__#{$columns} { grid-column: span $columns; }
+}
+
+@media (max-width: $screen-laptop) {
+    .grid > * { grid-column: 1 / -1; }
+    .grid > .grid__3 { grid-column: span 6; }
+}
+
+@media (max-width: $screen-phone) {
+    .grid { gap: 10px; }
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-4;
+}
+
+@media (max-width: $screen-phone) {
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.muted { color: $color-muted; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

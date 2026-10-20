@@ -1,0 +1,58 @@
+@use "../variables" as *;
+
+.popup {
+    position: fixed;
+    inset: auto;
+    z-index: $layer-popup;
+    width: $width-popup;
+    max-height: min(420px, calc(100dvh - 24px));
+    margin: 0;
+    padding: $space-1 + 2px;
+    overflow-y: auto;
+    border: 1px solid $color-line;
+    border-radius: $radius-lg;
+    background: $color-surface;
+    box-shadow: $shadow-float;
+    color: $color-ink;
+    animation: popup-in .2s $ease-out;
+}
+
+@keyframes popup-in {
+    from { opacity: 0; transform: translateY(-6px) scale(.98); }
+}
+
+.popup__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: $size-touch;
+    padding: 0 $space-3;
+    border: 0;
+    border-radius: 11px;
+    background: none;
+    font-size: $text-md;
+    text-align: left;
+
+    &:hover, &:focus-visible { background: $color-hover; outline: 0; }
+    > .icon { color: $color-muted; }
+    > small { margin-left: auto; color: $color-muted; font-size: $text-sm; }
+}
+
+.popup__check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid $color-control-line;
+    border-radius: $radius-xs;
+    color: transparent;
+
+    .icon { width: 14px; height: 14px; stroke-width: 3; }
+}
+
+[aria-selected="true"] {
+    &.popup__item { font-weight: $weight-semibold; }
+    .popup__check { border-color: $color-primary; background: $color-primary; color: $color-on-primary; }
+}

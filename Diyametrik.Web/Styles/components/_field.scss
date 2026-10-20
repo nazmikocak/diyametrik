@@ -1,0 +1,117 @@
+@use "../variables" as *;
+
+.field {
+    display: grid;
+    align-content: start;
+    gap: $space-1 + 2px;
+}
+
+.field__label {
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+}
+
+.field__control {
+    width: 100%;
+    min-height: $size-touch;
+    padding: 9px 14px;
+    border: 1px solid $color-control-line;
+    border-radius: $radius-md;
+    background: $color-surface;
+    font-size: $text-md;
+    text-align: left;
+
+    &::placeholder { color: $color-muted; opacity: 1; }
+
+    &:focus, &[aria-expanded="true"] {
+        border-color: $color-primary;
+        outline: 0;
+        box-shadow: 0 0 0 3px $color-selected;
+    }
+
+    &:disabled { opacity: .5; }
+}
+
+textarea.field__control { resize: vertical; }
+
+.field__control--list, .filters__item[aria-haspopup] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+
+    > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    &::after {
+        content: "";
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border: solid $color-muted;
+        border-width: 0 1.8px 1.8px 0;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform .25s;
+    }
+
+    &[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+}
+
+.field__message {
+    color: $color-muted;
+    font-size: $text-xs;
+
+    &:empty { display: none; }
+}
+
+.field--invalid {
+    .field__control { border-color: $color-danger; }
+    .field__message { color: $color-danger; font-weight: $weight-medium; }
+}
+
+.password-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px $space-3;
+    color: $color-muted;
+    font-size: $text-xs;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+
+        &::before {
+            content: "";
+            width: 13px;
+            height: 13px;
+            border: 2px solid $color-control-line;
+            border-radius: 50%;
+        }
+    }
+
+    .is-met {
+        color: $color-primary;
+        font-weight: $weight-semibold;
+
+        &::before { border-color: $color-primary; background: $color-primary; }
+    }
+}
+
+.search-field {
+    position: relative;
+    flex: 0 1 290px;
+
+    .icon {
+        position: absolute;
+        top: 13px;
+        left: 14px;
+        color: $color-muted;
+        pointer-events: none;
+    }
+
+    .field__control { padding-left: 42px; }
+}
+
+@media (max-width: $screen-phone) {
+    .search-field { flex: 1 1 100%; order: 3; }
+}

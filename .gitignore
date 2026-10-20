@@ -369,3 +369,6 @@ design/
 App_Data/
 appsettings.Development.json
 appsettings.Production.json
+
+# Compiled from Diyametrik.Web/Styles by the build
+Diyametrik.Web/wwwroot/css/

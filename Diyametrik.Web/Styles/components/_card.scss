@@ -1,0 +1,45 @@
+@use "../variables" as *;
+
+.card {
+    position: relative;
+    padding: $space-4 18px;
+    overflow: hidden;
+    border: 1px solid $color-panel-line;
+    border-radius: $radius-xl;
+    background: $color-panel;
+    box-shadow: $shadow-card;
+}
+
+.card--flush { padding: $space-2; }
+
+.card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-bottom: 10px;
+
+    > .button--icon { margin: -8px -10px 0 0; }
+}
+
+.card__actions { display: flex; gap: $space-2; }
+
+// The light that passes over a card after a page change
+.card--sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, $color-sweep 50%, transparent 65%);
+    transform: translateX(-100%);
+    animation: card-sweep .8s .18s ease-out both;
+    pointer-events: none;
+}
+
+@keyframes card-sweep {
+    to { transform: translateX(100%); }
+}
+
+@media (max-width: $screen-phone) {
+    .card { padding: 14px; }
+    .card--flush { padding: $space-1; }
+}

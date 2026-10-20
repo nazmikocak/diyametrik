@@ -1,0 +1,15 @@
+@use "../variables" as *;
+
+.badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: $radius-sm;
+    background: var(--tone-soft);
+    color: var(--tone-ink);
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    white-space: nowrap;
+}

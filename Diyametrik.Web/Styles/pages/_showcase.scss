@@ -1,0 +1,19 @@
+@use "../variables" as *;
+
+.swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: $space-3;
+    font-size: $text-sm;
+}
+
+.swatches__color {
+    height: 56px;
+    margin-bottom: $space-1;
+    border: 1px solid $color-line;
+    border-radius: $radius-md;
+
+    @each $name in primary, ink, muted, surface, background, danger, risk-low, risk-medium, risk-high {
+        &--#{$name} { background: var(--color-#{$name}); }
+    }
+}

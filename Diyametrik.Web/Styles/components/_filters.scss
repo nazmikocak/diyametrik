@@ -1,0 +1,76 @@
+@use "../variables" as *;
+
+.filters {
+    display: flex;
+    margin-bottom: $space-3;
+    padding: $space-1;
+    border: 1px solid $color-panel-line;
+    border-radius: $radius-lg;
+    background: $color-panel;
+    box-shadow: $shadow-card;
+}
+
+.filters__item {
+    position: relative;
+    flex: 1 1 auto;
+    height: $size-touch;
+    padding: 0 13px;
+    border: 0;
+    border-radius: $radius-md;
+    background: none;
+    font-size: $text-md;
+    font-weight: $weight-medium;
+    transition: background .2s;
+
+    &:hover:enabled, &[aria-expanded="true"] { background: $color-hover; }
+    &:has(.filters__count:not([hidden])) { background: $color-selected; font-weight: $weight-semibold; }
+
+    + .filters__item::before {
+        content: "";
+        position: absolute;
+        top: 13px;
+        bottom: 13px;
+        left: -1px;
+        width: 1px;
+        background: $color-line;
+    }
+}
+
+.filters__count {
+    min-width: 20px;
+    margin-left: auto;
+    border-radius: $radius-xs;
+    background: $color-primary;
+    color: $color-on-primary;
+    font-size: $text-xs;
+    font-style: normal;
+    font-weight: $weight-bold;
+    line-height: 20px;
+    text-align: center;
+}
+
+.filters__clear {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+
+    > span { display: none; }
+    &:disabled { opacity: .4; cursor: default; }
+}
+
+@media (max-width: $screen-laptop) {
+    .filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filters__item + .filters__item::before { display: none; }
+
+    .filters__clear {
+        grid-column: 1 / -1;
+
+        > span { display: inline; }
+    }
+}

@@ -1,0 +1,33 @@
+@use "../variables" as *;
+
+.table-scroll { overflow-x: auto; }
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: $text-md;
+
+    th {
+        height: $size-touch;
+        padding: 0 10px;
+        color: $color-muted;
+        font-size: $text-sm;
+        font-weight: $weight-medium;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    td {
+        height: 50px;
+        padding: 0 10px;
+        border-top: 1px solid $color-line;
+    }
+
+    tbody tr { transition: background .15s; }
+    tbody tr:hover { background: $color-hover; }
+    td:first-child { font-weight: $weight-semibold; }
+}
+
+@media (max-width: $screen-phone) {
+    .table__cell--wide { display: none; }
+}

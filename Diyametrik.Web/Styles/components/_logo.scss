@@ -1,0 +1,12 @@
+@use "../variables" as *;
+
+.logo {
+    --logo-mark: #{$color-primary};
+    --logo-line: #{$color-background};
+    display: flex;
+    align-items: center;
+    height: $size-touch;
+}
+
+.logo__mark { flex: none; width: 32px; height: 32px; }
+.logo__word { flex: none; width: 106px; height: 32px; }

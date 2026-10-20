@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <PackageReference Include="AspNetCore.SassCompiler" Version="1.109.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Diyametrik.Infrastructure\Diyametrik.Infrastructure.csproj" />
     <ProjectReference Include="..\Diyametrik.Repository\Diyametrik.Repository.csproj" />
     <ProjectReference Include="..\Diyametrik.Service\Diyametrik.Service.csproj" />

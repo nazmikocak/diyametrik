@@ -1,0 +1,54 @@
+@use "../variables" as *;
+
+.chart {
+    height: 240px;
+    transition: opacity .2s;
+}
+
+.chart--tall { height: 278px; }
+
+.chart-card:fullscreen {
+    display: flex;
+    flex-direction: column;
+    padding: $space-6;
+    border-radius: 0;
+    background: $color-surface;
+
+    .chart { flex: 1; height: auto; }
+}
+
+// The ring stands beside its legend.
+.chart-card--legend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0 $space-5;
+
+    .card__header { grid-column: 1 / -1; }
+}
+
+.legend {
+    display: grid;
+    gap: $space-4;
+    font-size: $text-md;
+    animation: legend-in .8s;
+
+    li { display: flex; align-items: center; justify-content: space-between; gap: $space-2; }
+}
+
+@keyframes legend-in {
+    0%, 45% { opacity: 0; filter: blur(6px); }
+}
+
+.risk {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    white-space: nowrap;
+
+    .icon { width: 14px; height: 14px; }
+}
+
+@each $level in low, medium, high {
+    .risk--#{$level} .icon { color: var(--color-risk-#{$level}); }
+}

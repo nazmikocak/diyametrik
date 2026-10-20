@@ -1,0 +1,41 @@
+@use "../variables" as *;
+
+.stat { display: grid; align-content: start; }
+
+.stat__label {
+    color: $color-muted;
+    font-size: $text-sm;
+}
+
+.stat__value {
+    font-size: $text-2xl;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+
+    small {
+        margin-left: 5px;
+        color: $color-muted;
+        font-size: $text-sm;
+        font-weight: $weight-medium;
+        letter-spacing: 0;
+    }
+}
+
+.stat__note {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    color: $color-muted;
+    font-size: $text-sm;
+    line-height: 1.3;
+
+    .icon { width: 16px; height: 16px; }
+}
+
+.stat__note--higher .icon { color: $color-risk-high; }
+.stat__note--lower .icon { color: $color-risk-low; }
+
+@media (max-width: $screen-phone) {
+    .stat__value { font-size: $text-xl; }
+}

@@ -1,0 +1,25 @@
+@use "../variables" as *;
+
+.tooltip {
+    position: fixed;
+    inset: auto;
+    z-index: $layer-tooltip;
+    max-width: $width-popup;
+    margin: 0;
+    padding: 9px 13px;
+    border: 1px solid $color-line;
+    border-radius: $radius-md;
+    background: $color-surface;
+    box-shadow: $shadow-float;
+    color: $color-ink;
+    font: #{$text-sm}/1.45 $font-family;
+    pointer-events: none;
+}
+
+.tooltip, .chart-tip {
+    line-height: 1.45;
+    white-space: normal;
+
+    b { display: block; }
+    span { display: block; color: $color-muted; }
+}

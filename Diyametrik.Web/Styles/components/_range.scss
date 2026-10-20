@@ -1,0 +1,44 @@
+@use "../variables" as *;
+
+.range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 0 $space-1;
+    font-weight: $weight-medium;
+
+    output { font-size: $text-lg + 2px; font-weight: $weight-bold; }
+    small { color: $color-muted; font-weight: $weight-regular; }
+}
+
+.range__control {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: $size-touch - 8px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    appearance: none;
+
+    // range.js writes how much of the track is filled.
+    &::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 3px;
+        background: linear-gradient($color-primary 0 0) 0 / var(--range-fill, 0) 100% no-repeat $color-line;
+    }
+
+    &::-moz-range-track { height: 6px; border-radius: 3px; background: $color-line; }
+    &::-moz-range-progress { height: 6px; border-radius: 3px; background: $color-primary; }
+
+    &::-webkit-slider-thumb {
+        width: 20px;
+        height: 20px;
+        margin-top: -7px;
+        border: 0;
+        border-radius: 50%;
+        background: $color-primary;
+        appearance: none;
+    }
+
+    &::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: $color-primary; }
+}
