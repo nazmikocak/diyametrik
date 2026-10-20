@@ -1,0 +1,75 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Razor.TagHelpers;
+
+namespace Diyametrik.Web.TagHelpers
+{
+    /// <summary>
+    /// The filter bar of a page; the button at the right end clears every <c>app-filter</c> inside it.
+    /// </summary>
+    /// <remarks><c>filter.js</c> keeps the choices in the address, so the same address opens the same view.</remarks>
+    [HtmlTargetElement("app-filters")]
+    public sealed class FiltersTagHelper : TagHelper
+    {
+        /// <summary>
+        /// Written before each name in the address, so one page can hold two bars.
+        /// </summary>
+        public string? Prefix { get; set; }
+
+
+        /// <inheritdoc />
+        public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+        {
+            var content = await output.GetChildContentAsync();
+
+            output.TagName = "div";
+            output.Attributes.SetAttribute("class", "filters");
+            output.Attributes.SetAttribute("role", "group");
+            output.Attributes.SetAttribute("aria-label", "Filtreler");
+            output.Attributes.SetAttribute("data-filters", Prefix ?? string.Empty);
+            output.Content.AppendHtml(content);
+
+            var clear = Markup.IconButton("clear", "Filtreleri Temizle", "filters__item filters__clear");
+            clear.Attributes["disabled"] = "disabled";
+            clear.Attributes["data-sound"] = "clear";
+            clear.InnerHtml.AppendHtml(Markup.Element("span", text: "Filtreleri Temizle"));
+            output.Content.AppendHtml(clear);
+        }
+    }
+
+
+    /// <summary>
+    /// One filter of the bar; more than one option can be chosen.
+    /// </summary>
+    [HtmlTargetElement("app-filter", ParentTag = "app-filters", Attributes = "name,label,items", TagStructure = TagStructure.WithoutEndTag)]
+    public sealed class FilterTagHelper : TagHelper
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+        public IEnumerable<SelectListItem> Items { get; set; } = [];
+
+
+        /// <inheritdoc />
+        public override void Process(TagHelperContext context, TagHelperOutput output)
+        {
+            var button = Markup.ListButton("filters__item", Label);
+            button.Attributes["data-filter"] = Name;
+            button.Attributes["data-label"] = Label;
+
+            var count = Markup.Element("em", "filters__count");
+            count.Attributes["hidden"] = "hidden";
+            button.InnerHtml.AppendHtml(count);
+
+            var options = Markup.Element("template");
+            foreach (var item in Items)
+            {
+                var option = Markup.Element("option", text: item.Text);
+                option.Attributes["value"] = item.Value ?? item.Text;
+                options.InnerHtml.AppendHtml(option);
+            }
+
+            button.InnerHtml.AppendHtml(options);
+            output.TagName = null;
+            output.Content.SetHtmlContent(button);
+        }
+    }
+}
