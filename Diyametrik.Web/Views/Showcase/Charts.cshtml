@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Grafikler";
+    ViewData["Page"] = "showcase-charts";
+    SelectListItem[] ages = [new("21-30", "From21To30"), new("31-40", "From31To40"), new("41-50", "From41To50"), new("51-60", "From51To60"), new("61 ve üstü", "From61")];
+    SelectListItem[] indexes = [new("25 altı", "Under25"), new("25-30", "From25To30"), new("30-35", "From30To35"), new("35-40", "From35To40"), new("40 ve üstü", "From40")];
+    SelectListItem[] glucoses = [new("100 altı", "Under100"), new("100-139", "From100To139"), new("140-169", "From140To169"), new("170 ve üstü", "From170")];
+    SelectListItem[] risks = [new("Düşük", "Low"), new("Orta", "Medium"), new("Yüksek", "High")];
+}
+@section Menu {
+    <partial name="_Menu" />
+}
+<app-page-header title="Grafikler">
+    <app-button variant="Secondary" class="button--share" icon="link" data-share data-sound="tap"><span>Paylaş</span></app-button>
+</app-page-header>
+
+<app-filters>
+    <app-filter name="ageGroups" label="Yaş" items="ages" />
+    <app-filter name="bmiGroups" label="Vücut Kitle İndeksi" items="indexes" />
+    <app-filter name="glucoseGroups" label="Glikoz" items="glucoses" />
+    <app-filter name="riskLevels" label="Risk" items="risks" />
+</app-filters>
+
+<div class="grid">
+    <app-stat label="Hasta" value="768" />
+    <app-stat label="Ortalama Glikoz" value="121,7" unit="mg/dL" note="Ortalamadan 4,2 yüksek" is-higher="true" />
+    <app-stat label="Ortalama Vücut Kitle İndeksi" value="32,5" unit="kg/m²" note="Ortalamadan 1,1 düşük" is-higher="false" />
+    <app-stat label="Diyabet Tanısı Olan" value="%35" note="268 hasta" />
+    <app-chart name="glucose" title="Yaşa Göre Glikoz" columns="8" />
+    <app-chart name="risks" title="Risk Dağılımı" columns="4" />
+    <app-chart name="risk" title="Diyabet Riski" columns="4" />
+    <app-chart name="relation" title="Glikoz ve Vücut Kitle İndeksi" columns="8" />
+    <app-chart name="ages" title="Yaş Dağılımı" columns="6" />
+    <app-chart name="heatmap" title="Yaş ve Vücut Kitle İndeksine Göre Risk" columns="6" />
+</div>

@@ -1,11 +1,34 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewData["Title"] | Diyametrik</title>
+    <partial name="_Head" />
 </head>
 <body>
-    @RenderBody()
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="app">
+        <aside class="side-menu">
+            <a class="side-menu__logo" href="/"><app-logo /></a>
+            <nav class="side-menu__nav" aria-label="Ana Menü">
+                <span class="side-menu__mark" hidden></span>
+                @if (IsSectionDefined("Menu"))
+                {
+                    @await RenderSectionAsync("Menu")
+                }
+                else
+                {
+                    <app-side-link icon="dashboard" href="/panel">Panel</app-side-link>
+                    <app-side-link icon="users" href="/hastalar">Hastalar</app-side-link>
+                    <app-side-link icon="compare" href="/karsilastir">Karşılaştır</app-side-link>
+                    <app-side-link icon="database" href="/veri-seti">Veri Seti</app-side-link>
+                }
+                <button type="button" class="side-menu__link side-menu__fold" data-side-menu-fold>
+                    <app-icon name="side-menu" /><span class="side-menu__label">Menüyü Daralt</span>
+                </button>
+            </nav>
+        </aside>
+        <main data-view data-page="@ViewData["Page"]">
+            @RenderBody()
+        </main>
+    </div>
 </body>
 </html>

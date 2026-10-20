@@ -1,0 +1,125 @@
+@model ShowcaseRequestDto
+@{
+    ViewData["Title"] = "Bileşenler";
+    ViewData["Page"] = "showcase";
+    string[] icons = ["dashboard", "users", "compare", "database", "spark", "more", "chat", "send", "moon", "sun", "external", "line-chart", "bar-chart", "pie-chart", "scatter-chart", "trend-up", "trend-down", "close", "sound", "mute", "clear", "mail", "github", "check", "link", "search", "download", "chevron-left", "chevron-right", "chevron-up", "chevron-down", "side-menu", "edit", "plus", "key", "trash", "eye", "warning", "info", "expand", "risk-low", "risk-medium", "risk-high"];
+    string[] colors = ["primary", "ink", "muted", "surface", "background", "danger", "risk-low", "risk-medium", "risk-high"];
+    var risks = new SelectList(new Dictionary<RiskLevel, string> { [RiskLevel.Low] = "Düşük", [RiskLevel.Medium] = "Orta", [RiskLevel.High] = "Yüksek" }, "Key", "Value");
+}
+@section Menu {
+    <partial name="_Menu" />
+}
+<app-page-header title="Bileşenler">
+    <app-button variant="Secondary" class="button--share" icon="link" data-share data-sound="tap"><span>Paylaş</span></app-button>
+</app-page-header>
+
+<div class="grid">
+    <app-card title="Düğmeler" columns="6">
+        <div class="row">
+            <app-button>Kaydet</app-button>
+            <app-button variant="Secondary">Vazgeç</app-button>
+            <app-button variant="Quiet">Kapat</app-button>
+            <app-button variant="Danger" icon="trash">Sil</app-button>
+            <app-button disabled="true">Kaydediliyor</app-button>
+            <app-button variant="Secondary" icon="download">CSV İndir</app-button>
+            <app-button variant="Secondary" icon="edit" label="Düzenle" />
+            <app-button variant="Quiet" icon="more" label="Diğer İşlemler" />
+        </div>
+    </app-card>
+
+    <app-card title="Rozet ve Bildirim" columns="6">
+        <div class="stack">
+            <div class="row">
+                <app-badge tone="Primary">Yönetici</app-badge>
+                <app-badge tone="Danger">Pasif</app-badge>
+                <app-badge>Taslak</app-badge>
+            </div>
+            <app-notice>Bugünkü soru hakkınız yarın yenilenir.</app-notice>
+            <app-notice tone="Danger">Bu kayıt silinirse geri alınamaz.</app-notice>
+        </div>
+    </app-card>
+
+    <app-card title="Form" columns="8">
+        <form class="stack" action="/tasarim/kaydet" method="post" data-showcase-form>
+            <div class="form-grid">
+                <app-input asp-for="FullName" autocomplete="off" />
+                <app-input asp-for="Email" autocomplete="off" />
+                <app-input asp-for="Glucose" hint="İsteğe bağlıdır." />
+                <app-input asp-for="BirthDate" />
+                <app-select asp-for="RiskLevel" items="risks" />
+                <app-input asp-for="Password" password-rules="true" autocomplete="new-password" />
+            </div>
+            <app-input asp-for="Description" rows="3" />
+            <app-checkbox asp-for="IsAccepted">Aydınlatma metnini okudum.</app-checkbox>
+            <app-switch name="IsActive" label="Hesap açık" checked="true" />
+            <div class="row row--end">
+                <app-button type="reset" variant="Secondary">Vazgeç</app-button>
+                <app-button type="submit" loading-text="Kaydediliyor">Kaydet</app-button>
+            </div>
+        </form>
+    </app-card>
+
+    <app-card title="Kaydırıcı ve Mesajlar" columns="4">
+        <div class="stack">
+            <app-range name="glucose" label="Glikoz" min="60" max="200" value="124" unit="mg/dL" />
+            <app-range name="bodyMassIndex" label="Vücut Kitle İndeksi" min="18" max="55" step="0.1M" value="32.4M" unit="kg/m²" />
+            <app-button variant="Secondary" data-toast-kind="success" data-toast-title="Kaydedildi" data-toast-text="Ölçüm güncellendi.">Başarı Mesajı</app-button>
+            <app-button variant="Secondary" data-toast-kind="error" data-toast-title="Kaydedilemedi" data-toast-text="Lütfen tekrar deneyin.">Hata Mesajı</app-button>
+            <app-button variant="Secondary" data-modal-open="showcase-modal">Pencere</app-button>
+        </div>
+    </app-card>
+
+    <app-card title="Tablo" columns="7">
+        <app-table label="Örnek hastalar">
+            <thead>
+                <tr><th>Ad Soyad</th><th>Yaş</th><th>Glikoz</th><th>Risk</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Ayşe Yılmaz</td><td>50</td><td>148</td><td><app-risk level="High" /></td></tr>
+                <tr><td>Zeynep Kaya</td><td>31</td><td>85</td><td><app-risk level="Low" /></td></tr>
+                <tr><td>Elif Şahin</td><td>32</td><td>137</td><td><app-risk level="Medium" /></td></tr>
+            </tbody>
+        </app-table>
+    </app-card>
+
+    <app-card columns="5">
+        <app-empty icon="search" title="Kayıt Bulunamadı" text="Filtreleri değiştirip yeniden deneyin." />
+    </app-card>
+
+    <app-card title="Renkler" columns="6">
+        <div class="swatches">
+            @foreach (var color in colors)
+            {
+                <div><div class="swatches__color swatches__color--@color"></div>@color</div>
+            }
+        </div>
+    </app-card>
+
+    <app-card title="Logo ve İkonlar" columns="6">
+        <div class="stack">
+            <app-logo />
+            <div class="row">
+                @foreach (var icon in icons)
+                {
+                    <span data-tip="@icon"><app-icon name="@icon" /></span>
+                }
+            </div>
+            <div class="row">
+                <app-icon name="spark" tone="Primary" />
+                <app-icon name="warning" tone="Danger" />
+                <app-icon name="info" tone="Neutral" />
+            </div>
+        </div>
+    </app-card>
+</div>
+
+<app-modal id="showcase-modal" title="Ölçümü Düzenle" icon="edit">
+    <div class="form-grid">
+        <app-input name="ModalGlucose" label="Glikoz" type="number" value="148" />
+        <app-select name="ModalRisk" label="Risk" items="risks" />
+    </div>
+    <app-modal-footer>
+        <app-button variant="Secondary" data-modal-close>Vazgeç</app-button>
+        <app-button data-modal-close>Kaydet</app-button>
+    </app-modal-footer>
+</app-modal>
