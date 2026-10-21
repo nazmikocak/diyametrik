@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Karşılaştır";
+    ViewData["Page"] = "comparison";
+}
+<app-page-header title="Karşılaştır">
+    <app-button variant="Secondary" class="button--share" icon="link" data-share data-sound="tap"><span>Paylaş</span></app-button>
+</app-page-header>
+
+<div class="grid">
+    <app-card columns="6">
+        <partial name="_Filters" model="@("first")" />
+    </app-card>
+    <app-card columns="6">
+        <partial name="_Filters" model="@("second")" />
+    </app-card>
+    <app-chart name="@nameof(ChartType.ComparisonAverages)" title="Ölçüm Ortalamaları" columns="7" tall="true" />
+    <app-chart name="@nameof(ChartType.ComparisonRisk)" title="Diyabet ve Risk" columns="5" tall="true" />
+    <app-chart name="@nameof(ChartType.ComparisonGlucose)" title="Glikoz Dağılımı" columns="12" />
+</div>

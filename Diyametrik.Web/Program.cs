@@ -11,7 +11,10 @@ builder.Services.ConfigureControllers();
 builder.Services.ConfigureValidation();
 builder.Services.ConfigureExceptionHandling();
 builder.Services.ConfigureRepositoryManager();
+builder.Services.ConfigureServiceManager();
 builder.Services.ConfigureMapping(builder.Configuration);
+builder.Services.RegisterRepositories();
+builder.Services.RegisterServices();
 builder.Services.RegisterInfrastructures();
 
 var app = builder.Build();

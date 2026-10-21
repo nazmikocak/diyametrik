@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Panel";
+    ViewData["Page"] = "dashboard";
+}
+<app-page-header title="Genel Bakış">
+    <app-button variant="Secondary" class="button--share" icon="link" data-share data-sound="tap"><span>Paylaş</span></app-button>
+</app-page-header>
+
+<partial name="_Filters" />
+
+<div class="grid" data-layout="dashboard">
+    <app-stat name="patients" label="Toplam Hasta" data-rows="6" />
+    <app-stat name="glucose" label="Ortalama Glikoz" unit="mg/dL" data-rows="6" />
+    <app-stat name="bmi" label="Ortalama Vücut Kitle İndeksi" data-rows="6" />
+    <app-stat name="bloodPressure" label="Ortalama Tansiyon" unit="mmHg" data-rows="6" />
+    <app-chart name="@nameof(ChartType.GlucoseByAge)" title="Yaş Grubuna Göre Ortalama Glikoz" columns="7" data-rows="14" />
+    <app-chart name="@nameof(ChartType.RiskDistribution)" title="Risk Gruplarına Göre Hasta Sayısı" columns="5" data-rows="14" />
+    <app-chart name="@nameof(ChartType.GlucoseAndBmi)" title="Glikoz ve Vücut Kitle İndeksine Göre Hastalar" columns="7" tall="true" data-rows="16" />
+    <app-chart name="@nameof(ChartType.AverageRisk)" title="Ortalama Diyabet Riski" columns="5" tall="true" data-rows="16" />
+</div>
+
+<app-card data-no-result hidden>
+    <app-empty icon="search" title="Bu Filtrelere Uyan Hasta Yok" />
+</app-card>

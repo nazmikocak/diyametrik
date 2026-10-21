@@ -6,6 +6,8 @@ using Diyametrik.Infrastructure.Settings;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Repository.Concrete;
 using Diyametrik.Repository.Utilities;
+using Diyametrik.Service.Abstract;
+using Diyametrik.Service.Concrete;
 using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Mappings;
 using Diyametrik.Web.Handlers;
@@ -126,6 +128,25 @@ namespace Diyametrik.Web.Extensions
         public static void ConfigureRepositoryManager(this IServiceCollection services)
         {
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IRepositoryManager, RepositoryManager>();
+        }
+
+
+        public static void ConfigureServiceManager(this IServiceCollection services)
+        {
+            services.AddScoped<IServiceManager, ServiceManager>();
+        }
+
+
+        public static void RegisterRepositories(this IServiceCollection services)
+        {
+            services.AddScoped<IMeasurementRepository, MeasurementRepository>();
+        }
+
+
+        public static void RegisterServices(this IServiceCollection services)
+        {
+            services.AddScoped<IDashboardService, DashboardService>();
         }
 
 
