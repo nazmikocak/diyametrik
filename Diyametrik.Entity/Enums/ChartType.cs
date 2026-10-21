@@ -1,0 +1,13 @@
+namespace Diyametrik.Entity.Enums
+{
+    public enum ChartType
+    {
+        GlucoseByAge,
+        RiskDistribution,
+        GlucoseAndBmi,
+        AverageRisk,
+        ComparisonAverages,
+        ComparisonRisk,
+        ComparisonGlucose
+    }
+}
