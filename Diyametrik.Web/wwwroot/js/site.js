@@ -3,6 +3,7 @@
 import { initChartCards } from './chart.js';
 import { initDates } from './date.js';
 import { initFilters } from './filter.js';
+import { initLayout } from './layout.js';
 import { initModals } from './modal.js';
 import { initNavigation } from './navigation.js';
 import { initPopups } from './popup.js';
@@ -30,5 +31,6 @@ initToasts();
 initShare();
 initChartCards();
 initSideMenu();
+initLayout();
 initSubmitButtons();
 initNavigation();

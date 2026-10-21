@@ -18,6 +18,8 @@ const waiting = new Set();
 const isStill = matchMedia('(prefers-reduced-motion: reduce)');
 
 export const formatNumber = value => format.format(value);
+/** 0.349 becomes %35; a group without patients has no share. */
+export const formatPercent = share => share === null ? 'Yok' : `%${Math.round(share * 100)}`;
 export const getRiskName = level => RISKS[level].name;
 
 
@@ -70,6 +72,22 @@ function createAxis(isCategory, options = {}) {
 // Half of the first and of the last label stands outside of the axis.
 const GRID = { left: 2, right: 22, top: 12, bottom: 2, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' };
 
+// The two groups of the comparison page
+const GROUP_COLORS = ['primary', 'second'];
+
+
+function createGroupBars(index, values, getText) {
+    return {
+        type: 'bar',
+        data: values,
+        barWidth: 13,
+        barGap: '100%',
+        itemStyle: { color: getColor(GROUP_COLORS[index]), borderRadius: [0, 4, 4, 0] },
+        label: { show: true, position: 'right', distance: 10, color: getColor('ink'), fontFamily: FONT, fontSize: 15, fontWeight: 600, formatter: item => getText(item.dataIndex) }
+    };
+}
+
+
 const KINDS = {
     /** { labels, values, compare, unit, name, describe(index) } */
     line(data) {
@@ -96,6 +114,77 @@ const KINDS = {
             xAxis: createAxis(true, { data: data.labels, boundaryGap: false }),
             yAxis: createAxis(false, { scale: true, splitNumber: 4 }),
             series
+        };
+    },
+
+    /** { labels, series: [shares, shares], describe(index) }: two groups on one axis */
+    lines(data) {
+        return {
+            grid: GRID,
+            tooltip: createTooltip(item => data.describe(item.dataIndex), 'axis'),
+            xAxis: createAxis(true, { data: data.labels, boundaryGap: false }),
+            yAxis: createAxis(false, { splitNumber: 3, axisLabel: { color: getColor('muted'), fontFamily: FONT, fontSize: 13, formatter: formatPercent } }),
+            series: data.series.map((values, index) => {
+                const color = getColor(GROUP_COLORS[index]);
+                return {
+                    type: 'line',
+                    data: values,
+                    symbol: 'circle',
+                    symbolSize: 9,
+                    lineStyle: { width: 2.5, color },
+                    itemStyle: { color, borderColor: getColor('surface'), borderWidth: 2 },
+                    areaStyle: { color: fade(color, .12) }
+                };
+            })
+        };
+    },
+
+    /** { groups, rows: [{ name, maximum, values: [a, b], texts: [a, b] }] }: every row has its own scale */
+    pairs(data) {
+        return {
+            // The names start at the left edge, so their place is fixed.
+            grid: { left: 148, right: 56, top: 2, bottom: 2, outerBoundsMode: 'none' },
+            tooltip: createTooltip(item => [data.groups[item.seriesIndex], `${data.rows[item.dataIndex].name}: ${data.rows[item.dataIndex].texts[item.seriesIndex]}`]),
+            xAxis: { type: 'value', show: false, max: 1 },
+            yAxis: createAxis(true, {
+                data: data.rows.map(row => row.name),
+                inverse: true,
+                splitLine: { show: true, lineStyle: { color: getColor('line') } },
+                axisLabel: { color: getColor('ink'), fontFamily: FONT, fontSize: 14, align: 'left', margin: 146 }
+            }),
+            series: data.groups.map((_, index) => createGroupBars(index, data.rows.map(row => row.values[index] === null ? 0 : row.values[index] / row.maximum), item => data.rows[item].texts[index]))
+        };
+    },
+
+    /** { groups, shares: [a, b], risks: [[{ level, count, share }], ...] }: the diabetic share over the risk groups */
+    groupRisks(data) {
+        const title = (text, top) => ({ text, top, left: 0, padding: [5, 0], textStyle: { color: getColor('muted'), fontFamily: FONT, fontSize: 14, fontWeight: 400 } });
+        const grids = [{ top: 28, height: 46 }, { top: 124, height: 24 }, { top: 196, height: 24 }];
+        const levels = Object.keys(RISKS);
+        return {
+            title: [title('Diyabetli Oranı', 0), ...data.groups.map((name, index) => title(`${name}, risk dağılımı`, grids[index + 1].top - 28))],
+            tooltip: createTooltip(item => item.seriesIndex < 2
+                ? [data.groups[item.seriesIndex], `Diyabetli oranı: ${formatPercent(data.shares[item.seriesIndex])}`]
+                : [`${item.seriesName} risk`, data.groups[item.data.group], `${formatNumber(item.data.count)} hasta, ${formatPercent(item.data.value)}`]),
+            grid: grids.map((grid, index) => ({ ...grid, left: 0, right: index ? 0 : 50 })),
+            xAxis: grids.map((_, index) => ({ type: 'value', show: false, max: 1, gridIndex: index })),
+            yAxis: grids.map((_, index) => ({ type: 'category', show: false, data: [''], gridIndex: index })),
+            series: [
+                ...data.groups.map((_, index) => createGroupBars(index, [data.shares[index] ?? 0], () => formatPercent(data.shares[index]))),
+                ...data.risks.flatMap((items, group) => levels.map(level => {
+                    const item = items.find(entry => entry.level === level);
+                    return {
+                        type: 'bar',
+                        name: RISKS[level].name,
+                        stack: `risks-${group}`,
+                        xAxisIndex: group + 1,
+                        yAxisIndex: group + 1,
+                        barWidth: 24,
+                        itemStyle: { color: getColor(RISKS[level].color), borderColor: getColor('surface'), borderWidth: 1, borderRadius: 4 },
+                        data: item.count ? [{ value: item.share, count: item.count, group }] : []
+                    };
+                }))
+            ]
         };
     },
 
@@ -200,6 +289,43 @@ function getOption(chart) {
 }
 
 
+const createRiskName = level => el('span', { class: `risk ${RISKS[level].color.replace('risk-', 'risk--')}` }, icon(RISKS[level].color), RISKS[level].name);
+
+
+// Names the two lines of a filtered chart over it, and the risk colors of the compared groups under it.
+function drawKey(card, { kind, data }) {
+    card.querySelector('.chart-key')?.remove();
+    if (kind === 'line' && data.compare) {
+        card.querySelector('.chart').before(el('ul', { class: 'chart-key' },
+            el('li', {}, el('i', { class: 'swatch' }), 'Seçiminiz'),
+            el('li', {}, el('i', { class: 'swatch swatch--all' }), 'Bütün hastalar')));
+    } else if (kind === 'groupRisks') {
+        card.querySelector('.chart').after(el('ul', { class: 'chart-key' }, ...Object.keys(RISKS).map(level => el('li', {}, createRiskName(level)))));
+    }
+}
+
+
+// The names of the colors that the saved picture needs: [color, text].
+function getNames({ kind, data }) {
+    if (kind === 'risks' || kind === 'scatter') {
+        return Object.entries(RISKS).map(([level, risk]) => {
+            const count = data.items?.find(item => item.level === level)?.count;
+            return [risk.color, count === undefined ? risk.name : `${risk.name}: ${formatNumber(count)}`];
+        });
+    }
+
+    if (kind === 'groupRisks') {
+        return Object.values(RISKS).map(risk => [risk.color, risk.name]);
+    }
+
+    if (kind === 'pairs' || kind === 'lines') {
+        return [['primary', 'Birinci Grup'], ['second', 'İkinci Grup']];
+    }
+
+    return data.compare ? [['primary', 'Seçiminiz'], ['muted', 'Bütün hastalar']] : [];
+}
+
+
 // The ring has no names on it, so its card shows them with their numbers.
 function drawLegend(card, items) {
     let legend = card.querySelector('.legend');
@@ -210,7 +336,7 @@ function drawLegend(card, items) {
     }
 
     legend.replaceChildren(...items.map(item => el('li', {},
-        el('span', { class: `risk ${RISKS[item.level].color.replace('risk-', 'risk--')}` }, icon(RISKS[item.level].color), RISKS[item.level].name),
+        createRiskName(item.level),
         el('b', {}, formatNumber(item.count)))));
 }
 
@@ -247,6 +373,7 @@ export function drawChart(card, { kind, data, table, onPick }) {
         drawLegend(card, data.items);
     }
 
+    drawKey(card, { kind, data });
     charts.set(card, Object.assign(charts.get(card) ?? {}, { kind, data, table, onPick }));
     if (!waiting.size) {
         requestAnimationFrame(drawNext);
@@ -269,7 +396,7 @@ function saveImage(title, chart) {
     const [padding, top] = [24 * scale, 64 * scale];
     const image = chart.instance.renderToCanvas({ pixelRatio: scale });
     const canvas = document.createElement('canvas');
-    // The names of the risk groups need this much, however narrow the chart is.
+    // The names of the colors need this much, however narrow the chart is.
     canvas.width = Math.max(image.width + 2 * padding, 380 * scale);
     canvas.height = image.height + top + 2 * padding;
     const context = canvas.getContext('2d');
@@ -280,19 +407,15 @@ function saveImage(title, chart) {
     context.fillText(title, padding, 40 * scale, canvas.width - 2 * padding);
     context.drawImage(image, (canvas.width - image.width) / 2, top);
 
-    // Charts with risk groups need the names of the colors in the file too.
-    if (chart.kind === 'risks' || chart.kind === 'scatter') {
-        context.font = `500 ${14 * scale}px ${FONT}`;
-        let left = padding;
-        for (const [level, risk] of Object.entries(RISKS)) {
-            const count = chart.data.items?.find(item => item.level === level)?.count;
-            const text = count === undefined ? risk.name : `${risk.name}: ${formatNumber(count)}`;
-            context.fillStyle = getColor(risk.color);
-            context.fillRect(left, top + image.height + 14 * scale, 10 * scale, 10 * scale);
-            context.fillStyle = getColor('ink');
-            context.fillText(text, left + 16 * scale, top + image.height + 24 * scale);
-            left += context.measureText(text).width + 36 * scale;
-        }
+    // The page shows the names of the colors outside of the chart, so the file needs them too.
+    context.font = `500 ${14 * scale}px ${FONT}`;
+    let left = padding;
+    for (const [color, text] of getNames(chart)) {
+        context.fillStyle = getColor(color);
+        context.fillRect(left, top + image.height + 14 * scale, 10 * scale, 10 * scale);
+        context.fillStyle = getColor('ink');
+        context.fillText(text, left + 16 * scale, top + image.height + 24 * scale);
+        left += context.measureText(text).width + 36 * scale;
     }
 
     download(`${title}.png`, canvas.toDataURL('image/png'));

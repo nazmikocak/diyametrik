@@ -14,6 +14,7 @@ namespace Diyametrik.Web.TagHelpers
         /// Written before each name in the address, so one page can hold two bars.
         /// </summary>
         public string? Prefix { get; set; }
+        public string? Swatch { get; set; }
 
 
         /// <inheritdoc />
@@ -22,17 +23,31 @@ namespace Diyametrik.Web.TagHelpers
             var content = await output.GetChildContentAsync();
 
             output.TagName = "div";
-            output.Attributes.SetAttribute("class", "filters");
+            output.Attributes.SetAttribute("class", string.IsNullOrEmpty(Swatch) ? "filters" : "filters filters--boxed");
             output.Attributes.SetAttribute("role", "group");
             output.Attributes.SetAttribute("aria-label", "Filtreler");
             output.Attributes.SetAttribute("data-filters", Prefix ?? string.Empty);
-            output.Content.AppendHtml(content);
 
             var clear = Markup.IconButton("clear", "Filtreleri Temizle", "filters__item filters__clear");
             clear.Attributes["disabled"] = "disabled";
             clear.Attributes["data-sound"] = "clear";
             clear.InnerHtml.AppendHtml(Markup.Element("span", text: "Filtreleri Temizle"));
-            output.Content.AppendHtml(clear);
+
+            if (string.IsNullOrEmpty(Swatch))
+            {
+                output.Content.AppendHtml(content);
+                output.Content.AppendHtml(clear);
+                return;
+            }
+
+            // filter.js writes the chosen options into the title.
+            var header = Markup.Element("div", "filters__header");
+            header.InnerHtml.AppendHtml(Markup.Element("i", Swatch));
+            header.InnerHtml.AppendHtml(Markup.Element("h2", text: "Bütün Hastalar"));
+            header.InnerHtml.AppendHtml(Markup.Element("span", $"badge {Markup.ToneClass(Tone.Neutral)}"));
+            header.InnerHtml.AppendHtml(clear);
+            output.Content.AppendHtml(header);
+            output.Content.AppendHtml(content);
         }
     }
 

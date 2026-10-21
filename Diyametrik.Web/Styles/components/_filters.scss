@@ -60,15 +60,45 @@
     &:disabled { opacity: .4; cursor: default; }
 }
 
+.filters__header {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: $space-3;
+    min-height: $size-touch;
+
+    h2 { flex: 1; }
+}
+
+// Two of them stand side by side on the comparison page, each inside its own card.
+.filters--boxed {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+
+    .filters__item {
+        border: 1px solid $color-line;
+        background: $color-surface;
+
+        &::before { display: none; }
+        &:has(.filters__count:not([hidden])) { border-color: $color-primary; background: $color-selected; }
+    }
+}
+
 @media (max-width: $screen-laptop) {
-    .filters {
+    .filters:not(.filters--boxed) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .filters__item + .filters__item::before { display: none; }
 
-    .filters__clear {
+    .filters:not(.filters--boxed) .filters__clear {
         grid-column: 1 / -1;
 
         > span { display: inline; }

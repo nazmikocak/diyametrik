@@ -5,10 +5,11 @@ namespace Diyametrik.Web.TagHelpers
     /// <summary>
     /// One number with its name; several stand together inside <c>&lt;div class="grid"&gt;</c>.
     /// </summary>
-    [HtmlTargetElement("app-stat", Attributes = "label,value", TagStructure = TagStructure.WithoutEndTag)]
+    [HtmlTargetElement("app-stat", Attributes = "label", TagStructure = TagStructure.WithoutEndTag)]
     public sealed class StatTagHelper : TagHelper
     {
         public string Label { get; set; } = string.Empty;
+        public string? Name { get; set; }
         public string Value { get; set; } = string.Empty;
         public string? Unit { get; set; }
         public string? Note { get; set; }
@@ -25,6 +26,11 @@ namespace Diyametrik.Web.TagHelpers
             output.TagName = "div";
             output.TagMode = TagMode.StartTagAndEndTag;
             output.Attributes.SetAttribute("class", "card stat grid__3");
+
+            if (Name is not null)
+            {
+                output.Attributes.SetAttribute("data-stat", Name);
+            }
 
             var value = Markup.Element("strong", "stat__value", Value);
             if (Unit is not null)

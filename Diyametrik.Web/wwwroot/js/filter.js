@@ -1,12 +1,13 @@
 // Keeps the choices of <app-filters> in the address and tells the page with "filters:change" on the bar.
 
-import { closePopup, openPopup } from './popup.js';
+import { closePopup, openPopup, setNotes } from './popup.js';
 
 
 function getKey(bar, button) {
     const { filters: prefix } = bar.dataset;
     const { filter: name } = button.dataset;
-    return prefix ? `${prefix}${name[0].toUpperCase()}${name.slice(1)}` : name;
+    // ASP.NET Core reads "first.ageGroups" into the "First" part of the request.
+    return prefix ? `${prefix}.${name}` : name;
 }
 
 
@@ -27,6 +28,7 @@ function writeChoices(entries) {
 
 
 function showState(bar) {
+    const chosen = [];
     let total = 0;
     for (const button of bar.querySelectorAll('[data-filter]')) {
         const values = readChoices(bar, button);
@@ -36,6 +38,7 @@ function showState(bar) {
         count.textContent = values.length;
         count.hidden = values.length === 0;
         if (names.length) {
+            chosen.push(`${button.dataset.label}: ${names.join(', ')}`);
             button.dataset.tip = [button.dataset.label, ...names].join('|');
         } else {
             delete button.dataset.tip;
@@ -43,6 +46,10 @@ function showState(bar) {
     }
 
     bar.querySelector('.filters__clear').disabled = total === 0;
+    const title = bar.querySelector('.filters__header h2');
+    if (title) {
+        title.textContent = chosen.join(', ') || 'Bütün Hastalar';
+    }
 }
 
 
@@ -55,8 +62,29 @@ function announce(bar) {
 /** The choices as { ageGroups: 'From21To30,From61' }, ready to be sent as a query. */
 export function getFilters(bar) {
     return Object.fromEntries([...bar.querySelectorAll('[data-filter]')]
-        .map(button => [button.dataset.filter, readChoices(bar, button).join(',')])
+        .map(button => [getKey(bar, button), readChoices(bar, button).join(',')])
         .filter(([, value]) => value));
+}
+
+
+/** Chooses the options of one filter without telling the page. */
+export function setFilter(bar, name, values) {
+    writeChoices([[getKey(bar, bar.querySelector(`[data-filter="${name}"]`)), values]]);
+    showState(bar);
+}
+
+
+/** Writes beside each option how many patients it would show; an option without a count shows nobody. */
+export function setCounts(bar, counts) {
+    for (const button of bar.querySelectorAll('[data-filter]')) {
+        const options = [...button.querySelector('template').content.children];
+        for (const option of options) {
+            option.dataset.note = counts.find(item => item.filterName.toLowerCase() === button.dataset.filter.toLowerCase()
+                && item.filterValue === option.value)?.patientCount ?? 0;
+        }
+
+        setNotes(button, options.map(option => option.dataset.note));
+    }
 }
 
 

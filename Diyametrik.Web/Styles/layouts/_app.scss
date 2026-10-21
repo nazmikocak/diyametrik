@@ -110,6 +110,12 @@
     h1 { margin-right: auto; }
 }
 
+.page-note {
+    margin: $space-4 0 $space-1;
+    color: $color-muted;
+    font-size: $text-xs;
+}
+
 @media (max-width: $screen-tablet) {
     .app, [data-side-menu="collapsed"] .app { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 10px; }
     .side-menu { position: static; height: auto; gap: $space-2; }

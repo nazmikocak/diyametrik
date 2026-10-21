@@ -2,6 +2,7 @@
 // A page names its script with data-page; pages/{name}.js exports open(view, signal).
 
 import { getPage } from './api.js';
+import { openLayout } from './layout.js';
 import { closePopup } from './popup.js';
 import { moveMark, selectLink } from './side-menu.js';
 
@@ -14,7 +15,7 @@ let order = 0;
 
 
 const getView = () => document.querySelector('[data-view]');
-const getCards = view => [...view.querySelectorAll('.grid > .card')];
+const getCards = view => [...view.querySelectorAll('.grid > .card, .grid-stack-item-content > .card')];
 
 
 async function startPage() {
@@ -74,6 +75,7 @@ async function openPage(url, isBack) {
 
     document.title = next.title;
     getView().replaceWith(document.adoptNode(view));
+    openLayout(view);
     moveMark(selectLink(location.pathname));
     document.dispatchEvent(new CustomEvent('page:open'));
     animate(view, oldBoxes);
@@ -91,6 +93,7 @@ async function openPage(url, isBack) {
 
 export function initNavigation() {
     let path = location.pathname;
+    openLayout(getView());
     document.addEventListener('click', event => {
         const link = event.target.closest('a[data-navigate]');
         if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {

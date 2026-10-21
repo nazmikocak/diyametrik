@@ -63,7 +63,7 @@ export function openPanel(button, panel) {
 /** Changes the small numbers of the list that is open under a button. */
 export function setNotes(button, notes) {
     if (anchor === button) {
-        [...popup.children].forEach((row, index) => row.querySelector('small').textContent = notes[index]);
+        [...popup.children].forEach((row, index) => row.querySelector('small')?.replaceChildren(notes[index]));
     }
 }
 

@@ -1,0 +1,62 @@
+@use "../variables" as *;
+
+// The cards that can be moved and resized. GridStack writes the --gs-* values; layout.js opens it on wide screens.
+.grid-stack {
+    position: relative;
+    // The cards keep their distance from the page, only the space between them comes from GridStack.
+    margin: -$space-1 - 2px;
+
+    > .grid-stack-item {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: var(--gs-column-width);
+        height: var(--gs-cell-height);
+    }
+
+    > .grid-stack-item > .grid-stack-item-content,
+    > .grid-stack-placeholder > .placeholder-content {
+        position: absolute;
+        inset: var(--gs-item-margin-top) var(--gs-item-margin-right) var(--gs-item-margin-bottom) var(--gs-item-margin-left);
+    }
+
+    .placeholder-content {
+        border: 2px dashed $color-control-line;
+        border-radius: $radius-xl;
+    }
+
+    .card { height: 100%; }
+    .card__header, .stat__label { cursor: grab; }
+    .ui-draggable-dragging, .ui-resizable-resizing { z-index: $layer-menu; }
+    .ui-draggable-dragging * { cursor: grabbing; }
+}
+
+.grid-stack-animate > .grid-stack-item:not(.ui-draggable-dragging, .ui-resizable-resizing, .grid-stack-placeholder) {
+    transition: left .3s, top .3s, width .3s, height .3s;
+}
+
+.ui-resizable-handle {
+    position: absolute;
+    right: var(--gs-item-margin-right);
+    bottom: var(--gs-item-margin-bottom);
+    width: 24px;
+    height: 24px;
+    cursor: nwse-resize;
+    opacity: 0;
+    transition: opacity .2s;
+    touch-action: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        right: 9px;
+        bottom: 9px;
+        width: 8px;
+        height: 8px;
+        border: solid $color-control-line;
+        border-width: 0 2px 2px 0;
+        border-bottom-right-radius: 5px;
+    }
+
+    .grid-stack-item:hover > & { opacity: 1; }
+}
