@@ -1,4 +1,5 @@
 using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Models;
 
 namespace Diyametrik.Repository.Abstract
 {
@@ -90,5 +91,25 @@ namespace Diyametrik.Repository.Abstract
         /// Returns the measured values in the age group of the patient, in ascending order.
         /// </summary>
         Task<IReadOnlyList<AgeGroupValueResponseDto>?> GetAgeGroupValuesAsync(Guid patientId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Returns the measurements of the patient, the oldest one first.
+        /// </summary>
+        Task<IReadOnlyList<Measurement>?> GetAllByPatientIdAsync(Guid patientId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Adds a measurement and returns it with its risk.
+        /// </summary>
+        Task<Measurement> CreateAsync(Measurement measurement, IUnitOfWork unitOfWork, CancellationToken ct = default);
+
+        /// <summary>
+        /// Changes the values of a measurement and returns it with its risk.
+        /// </summary>
+        Task<Measurement> UpdateAsync(Measurement measurement, IUnitOfWork unitOfWork, CancellationToken ct = default);
+
+        /// <summary>
+        /// Removes a measurement.
+        /// </summary>
+        Task DeleteAsync(Guid id, IUnitOfWork unitOfWork, CancellationToken ct = default);
     }
 }

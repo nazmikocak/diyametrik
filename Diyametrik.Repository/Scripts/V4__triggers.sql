@@ -21,11 +21,7 @@ BEGIN
     FROM measurements m
     INNER JOIN inserted i ON i.id = m.id
     INNER JOIN patients p ON p.id = m.patient_id
-    CROSS APPLY
-    (
-        SELECT DATEDIFF(YEAR, p.birth_date, m.measured_on)
-            - CASE WHEN DATEADD(YEAR, DATEDIFF(YEAR, p.birth_date, m.measured_on), p.birth_date) > m.measured_on THEN 1 ELSE 0 END AS age
-    ) a
+    CROSS APPLY dbo.fn_get_age(p.birth_date, m.measured_on) a
     CROSS APPLY
     (
         SELECT dbo.fn_get_risk_score(m.glucose, m.bmi, a.age, m.pregnancies, m.pedigree) AS risk_score

@@ -134,5 +134,53 @@ namespace Diyametrik.Repository.Concrete
 
             return items.Count > 0 ? items : null;
         }
+
+
+        /// <inheritdoc />
+        public async Task<Patient> CreateAsync(Patient patient, IUnitOfWork unitOfWork, CancellationToken ct = default)
+        {
+            return await unitOfWork.Connection.QuerySingleAsync<Patient>(new CommandDefinition(
+                "usp_insert_patient",
+                new
+                {
+                    p_id = patient.Id,
+                    p_first_name = patient.FirstName,
+                    p_last_name = patient.LastName,
+                    p_birth_date = patient.BirthDate
+                },
+                transaction: unitOfWork.Transaction,
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: ct));
+        }
+
+
+        /// <inheritdoc />
+        public async Task<Patient> UpdateAsync(Patient patient, IUnitOfWork unitOfWork, CancellationToken ct = default)
+        {
+            return await unitOfWork.Connection.QuerySingleAsync<Patient>(new CommandDefinition(
+                "usp_update_patient",
+                new
+                {
+                    p_id = patient.Id,
+                    p_first_name = patient.FirstName,
+                    p_last_name = patient.LastName,
+                    p_birth_date = patient.BirthDate
+                },
+                transaction: unitOfWork.Transaction,
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: ct));
+        }
+
+
+        /// <inheritdoc />
+        public async Task DeleteAsync(Guid id, IUnitOfWork unitOfWork, CancellationToken ct = default)
+        {
+            await unitOfWork.Connection.ExecuteAsync(new CommandDefinition(
+                "usp_delete_patient",
+                new { p_id = id },
+                transaction: unitOfWork.Transaction,
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: ct));
+        }
     }
 }

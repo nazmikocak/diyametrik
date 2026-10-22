@@ -499,3 +499,584 @@ BEGIN
         o.patient_id;
 END;
 GO
+
+-- ==============================================================================
+-- Method:      PatientRepository.CreateAsync
+-- Description: Adds a patient; the first measurement is added after it.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_insert_patient
+    @p_id UNIQUEIDENTIFIER,
+    @p_first_name NVARCHAR(50),
+    @p_last_name NVARCHAR(50),
+    @p_birth_date DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO patients (id, first_name, last_name, birth_date)
+    VALUES (@p_id, @p_first_name, @p_last_name, @p_birth_date);
+
+    SELECT id, first_name, last_name, birth_date, created_at, updated_at
+    FROM patients
+    WHERE id = @p_id;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      PatientRepository.UpdateAsync
+-- Description: Changes the name and the birth date of a patient.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_update_patient
+    @p_id UNIQUEIDENTIFIER,
+    @p_first_name NVARCHAR(50),
+    @p_last_name NVARCHAR(50),
+    @p_birth_date DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE patients
+    SET
+        first_name = @p_first_name,
+        last_name = @p_last_name,
+        birth_date = @p_birth_date,
+        updated_at = SYSUTCDATETIME()
+    WHERE id = @p_id AND deleted_at IS NULL;
+
+    SELECT id, first_name, last_name, birth_date, created_at, updated_at
+    FROM patients
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      PatientRepository.DeleteAsync
+-- Description: Removes a patient from every list and chart.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_delete_patient
+    @p_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE patients
+    SET deleted_at = SYSUTCDATETIME(), updated_at = SYSUTCDATETIME()
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      MeasurementRepository.GetAllByPatientIdAsync
+-- Description: Returns the measurements of a patient, the oldest one first.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_all_measurements_by_patient_id
+    @p_patient_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        m.id,
+        m.patient_id,
+        m.measured_on,
+        a.age,
+        m.pregnancies,
+        m.glucose,
+        m.blood_pressure,
+        m.skin_thickness,
+        m.insulin,
+        m.bmi,
+        m.pedigree,
+        m.has_diabetes,
+        m.risk_score,
+        m.risk_level
+    FROM measurements m
+    JOIN patients p ON p.id = m.patient_id
+    CROSS APPLY fn_get_age(p.birth_date, m.measured_on) a
+    WHERE m.patient_id = @p_patient_id AND m.deleted_at IS NULL AND p.deleted_at IS NULL
+    ORDER BY m.measured_on;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      MeasurementRepository.CreateAsync
+-- Description: Adds a measurement; trg_measurements_risk writes its risk.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_insert_measurement
+    @p_id UNIQUEIDENTIFIER,
+    @p_patient_id UNIQUEIDENTIFIER,
+    @p_measured_on DATE,
+    @p_pregnancies TINYINT,
+    @p_glucose SMALLINT,
+    @p_blood_pressure SMALLINT,
+    @p_skin_thickness SMALLINT,
+    @p_insulin SMALLINT,
+    @p_bmi DECIMAL(4, 1),
+    @p_pedigree DECIMAL(5, 3),
+    @p_has_diabetes BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO measurements (id, patient_id, measured_on, pregnancies, glucose, blood_pressure, skin_thickness, insulin, bmi, pedigree, has_diabetes)
+    VALUES (@p_id, @p_patient_id, @p_measured_on, @p_pregnancies, @p_glucose, @p_blood_pressure, @p_skin_thickness, @p_insulin, @p_bmi, @p_pedigree, @p_has_diabetes);
+
+    SELECT
+        m.id,
+        m.patient_id,
+        m.measured_on,
+        a.age,
+        m.pregnancies,
+        m.glucose,
+        m.blood_pressure,
+        m.skin_thickness,
+        m.insulin,
+        m.bmi,
+        m.pedigree,
+        m.has_diabetes,
+        m.risk_score,
+        m.risk_level
+    FROM measurements m
+    JOIN patients p ON p.id = m.patient_id
+    CROSS APPLY fn_get_age(p.birth_date, m.measured_on) a
+    WHERE m.id = @p_id;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      MeasurementRepository.UpdateAsync
+-- Description: Changes a measurement; trg_measurements_risk writes its risk.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_update_measurement
+    @p_id UNIQUEIDENTIFIER,
+    @p_measured_on DATE,
+    @p_pregnancies TINYINT,
+    @p_glucose SMALLINT,
+    @p_blood_pressure SMALLINT,
+    @p_skin_thickness SMALLINT,
+    @p_insulin SMALLINT,
+    @p_bmi DECIMAL(4, 1),
+    @p_pedigree DECIMAL(5, 3),
+    @p_has_diabetes BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE measurements
+    SET
+        measured_on = @p_measured_on,
+        pregnancies = @p_pregnancies,
+        glucose = @p_glucose,
+        blood_pressure = @p_blood_pressure,
+        skin_thickness = @p_skin_thickness,
+        insulin = @p_insulin,
+        bmi = @p_bmi,
+        pedigree = @p_pedigree,
+        has_diabetes = @p_has_diabetes,
+        updated_at = SYSUTCDATETIME()
+    WHERE id = @p_id AND deleted_at IS NULL;
+
+    SELECT
+        m.id,
+        m.patient_id,
+        m.measured_on,
+        a.age,
+        m.pregnancies,
+        m.glucose,
+        m.blood_pressure,
+        m.skin_thickness,
+        m.insulin,
+        m.bmi,
+        m.pedigree,
+        m.has_diabetes,
+        m.risk_score,
+        m.risk_level
+    FROM measurements m
+    JOIN patients p ON p.id = m.patient_id
+    CROSS APPLY fn_get_age(p.birth_date, m.measured_on) a
+    WHERE m.id = @p_id AND m.deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      MeasurementRepository.DeleteAsync
+-- Description: Removes a measurement.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_delete_measurement
+    @p_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE measurements
+    SET deleted_at = SYSUTCDATETIME(), updated_at = SYSUTCDATETIME()
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.GetAllAsync
+-- Description: Returns one page of the managers, the super admin first.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_all_users
+    @p_search NVARCHAR(100) = NULL,
+    @p_sort NVARCHAR(30) = NULL,
+    @p_direction NVARCHAR(4) = NULL,
+    @p_offset INT = 0,
+    @p_limit INT = 2147483647
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        id,
+        role,
+        first_name,
+        last_name,
+        email,
+        password_hash,
+        is_active,
+        last_login_at,
+        created_at,
+        updated_at
+    FROM users
+    WHERE deleted_at IS NULL
+        AND (@p_search IS NULL OR CHARINDEX(@p_search, first_name + N' ' + last_name) > 0 OR CHARINDEX(@p_search, email) > 0)
+    ORDER BY
+        CASE WHEN @p_sort = N'lastLoginAt' AND last_login_at IS NULL THEN 1 ELSE 0 END,
+        CASE WHEN @p_sort = N'lastLoginAt' AND @p_direction = N'desc' THEN last_login_at END DESC,
+        CASE WHEN @p_sort = N'lastLoginAt' THEN last_login_at END,
+        CASE WHEN @p_sort = N'email' AND @p_direction = N'desc' THEN email END DESC,
+        CASE WHEN @p_sort = N'email' THEN email END,
+        CASE WHEN @p_sort = N'name' AND @p_direction = N'desc' THEN first_name END DESC,
+        CASE WHEN @p_sort = N'name' AND @p_direction = N'desc' THEN last_name END DESC,
+        CASE WHEN @p_sort IS NULL AND role = N'SuperAdmin' THEN 0 ELSE 1 END,
+        first_name,
+        last_name,
+        id
+    OFFSET @p_offset ROWS FETCH NEXT @p_limit ROWS ONLY;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.GetCountAsync
+-- Description: Returns the number of managers that match the same search.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_user_count
+    @p_search NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT COUNT(*)
+    FROM users
+    WHERE deleted_at IS NULL
+        AND (@p_search IS NULL OR CHARINDEX(@p_search, first_name + N' ' + last_name) > 0 OR CHARINDEX(@p_search, email) > 0);
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.GetByIdAsync
+-- Description: Returns a manager by the id.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_user_by_id
+    @p_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        id,
+        role,
+        first_name,
+        last_name,
+        email,
+        password_hash,
+        is_active,
+        last_login_at,
+        created_at,
+        updated_at
+    FROM users
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.GetByEmailAsync
+-- Description: Returns a manager by the e-mail address.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_user_by_email
+    @p_email NVARCHAR(254)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        id,
+        role,
+        first_name,
+        last_name,
+        email,
+        password_hash,
+        is_active,
+        last_login_at,
+        created_at,
+        updated_at
+    FROM users
+    WHERE email = @p_email AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.CreateAsync
+-- Description: Adds a manager.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_insert_user
+    @p_id UNIQUEIDENTIFIER,
+    @p_role NVARCHAR(20),
+    @p_first_name NVARCHAR(50),
+    @p_last_name NVARCHAR(50),
+    @p_email NVARCHAR(254),
+    @p_password_hash NVARCHAR(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO users (id, role, first_name, last_name, email, password_hash)
+    OUTPUT
+        inserted.id,
+        inserted.role,
+        inserted.first_name,
+        inserted.last_name,
+        inserted.email,
+        inserted.password_hash,
+        inserted.is_active,
+        inserted.last_login_at,
+        inserted.created_at,
+        inserted.updated_at
+    VALUES (@p_id, @p_role, @p_first_name, @p_last_name, @p_email, @p_password_hash);
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.UpdatePasswordAsync
+-- Description: Changes the password; updated_at ends the open sessions.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_update_user_password
+    @p_id UNIQUEIDENTIFIER,
+    @p_password_hash NVARCHAR(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE users
+    SET password_hash = @p_password_hash, updated_at = SYSUTCDATETIME()
+    WHERE id = @p_id AND deleted_at IS NULL;
+
+    SELECT
+        id,
+        role,
+        first_name,
+        last_name,
+        email,
+        password_hash,
+        is_active,
+        last_login_at,
+        created_at,
+        updated_at
+    FROM users
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.UpdateLastLoginAsync
+-- Description: Writes the time of a sign-in; updated_at must stay the same.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_update_user_last_login
+    @p_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE users
+    SET last_login_at = SYSUTCDATETIME()
+    WHERE id = @p_id AND deleted_at IS NULL;
+
+    SELECT
+        id,
+        role,
+        first_name,
+        last_name,
+        email,
+        password_hash,
+        is_active,
+        last_login_at,
+        created_at,
+        updated_at
+    FROM users
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      UserRepository.DeleteAsync
+-- Description: Removes a manager; the super admin is protected.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_delete_user
+    @p_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE users
+    SET deleted_at = SYSUTCDATETIME(), updated_at = SYSUTCDATETIME()
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      VisitRepository.CreateAsync
+-- Description: Records one opened page.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_insert_visit
+    @p_id UNIQUEIDENTIFIER,
+    @p_visitor_hash NVARCHAR(64),
+    @p_path NVARCHAR(200),
+    @p_referrer_host NVARCHAR(100),
+    @p_device NVARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO visits (id, visitor_hash, path, referrer_host, device)
+    OUTPUT
+        inserted.id,
+        inserted.visitor_hash,
+        inserted.path,
+        inserted.referrer_host,
+        inserted.device,
+        inserted.created_at
+    VALUES (@p_id, @p_visitor_hash, @p_path, @p_referrer_host, @p_device);
+END;
+GO
+
+-- ==============================================================================
+-- Method:      VisitRepository.GetSummaryAsync
+-- Description: Returns the numbers of today next to those of yesterday.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_visit_summary
+    @p_today_start DATETIME2(3)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @yesterday_start DATETIME2(3) = DATEADD(DAY, -1, @p_today_start);
+
+    SELECT
+        v.today_visitor_count,
+        v.yesterday_visitor_count,
+        v.today_visit_count,
+        v.yesterday_visit_count,
+        v.today_patient_visit_count,
+        v.yesterday_patient_visit_count,
+        q.today_question_count,
+        q.yesterday_question_count
+    FROM
+    (
+        SELECT
+            COUNT(DISTINCT CASE WHEN created_at >= @p_today_start THEN visitor_hash END) AS today_visitor_count,
+            COUNT(DISTINCT CASE WHEN created_at < @p_today_start THEN visitor_hash END) AS yesterday_visitor_count,
+            COUNT(CASE WHEN created_at >= @p_today_start THEN 1 END) AS today_visit_count,
+            COUNT(CASE WHEN created_at < @p_today_start THEN 1 END) AS yesterday_visit_count,
+            COUNT(CASE WHEN created_at >= @p_today_start AND path LIKE N'/hastalar/%' THEN 1 END) AS today_patient_visit_count,
+            COUNT(CASE WHEN created_at < @p_today_start AND path LIKE N'/hastalar/%' THEN 1 END) AS yesterday_patient_visit_count
+        FROM visits
+        WHERE created_at >= @yesterday_start AND deleted_at IS NULL
+    ) v
+    CROSS JOIN
+    (
+        SELECT
+            COUNT(CASE WHEN created_at >= @p_today_start THEN 1 END) AS today_question_count,
+            COUNT(CASE WHEN created_at < @p_today_start THEN 1 END) AS yesterday_question_count
+        FROM chat_messages
+        WHERE created_at >= @yesterday_start AND deleted_at IS NULL
+    ) q;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      VisitRepository.GetVisitorsByDayAsync
+-- Description: Returns the visitors of each day, also of the empty days.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_visitors_by_day
+    @p_first_day DATE,
+    @p_start DATETIME2(3),
+    @p_day_count INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- @p_start is the UTC time at which @p_first_day begins in Turkey.
+    WITH days AS
+    (
+        SELECT 0 AS number
+        UNION ALL
+        SELECT number + 1 FROM days WHERE number + 1 < @p_day_count
+    )
+    SELECT
+        DATEADD(DAY, d.number, @p_first_day) AS day,
+        COUNT(DISTINCT v.visitor_hash) AS visitor_count,
+        COUNT(v.id) AS visit_count
+    FROM days d
+    LEFT JOIN visits v ON v.created_at >= DATEADD(DAY, d.number, @p_start)
+        AND v.created_at < DATEADD(DAY, d.number + 1, @p_start)
+        AND v.deleted_at IS NULL
+    GROUP BY d.number
+    ORDER BY d.number;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      VisitRepository.GetVisitsByPageAsync
+-- Description: Returns the most opened pages; patient pages count as one.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_visits_by_page
+    @p_start DATETIME2(3),
+    @p_limit INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT TOP (@p_limit)
+        g.page,
+        COUNT(*) AS visit_count
+    FROM visits v
+    CROSS APPLY
+    (
+        SELECT CASE WHEN v.path LIKE N'/hastalar/%' THEN N'/hastalar/{id}' ELSE v.path END AS page
+    ) g
+    WHERE v.created_at >= @p_start AND v.deleted_at IS NULL
+    GROUP BY g.page
+    ORDER BY visit_count DESC, g.page;
+END;
+GO

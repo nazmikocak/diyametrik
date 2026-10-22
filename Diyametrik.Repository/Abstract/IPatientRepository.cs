@@ -48,5 +48,22 @@ namespace Diyametrik.Repository.Abstract
         /// Returns the patients whose risk values are the closest to those of the patient, the closest one first.
         /// </summary>
         Task<IReadOnlyList<Patient>?> GetAllSimilarAsync(Guid id, int limit, CancellationToken ct = default);
+
+        /// <summary>
+        /// Adds a patient; the first measurement has to be added in the same transaction.
+        /// </summary>
+        /// <remarks>A patient without a measurement is not in any list.</remarks>
+        Task<Patient> CreateAsync(Patient patient, IUnitOfWork unitOfWork, CancellationToken ct = default);
+
+        /// <summary>
+        /// Changes the name and the birth date.
+        /// </summary>
+        /// <remarks>A new birth date recalculates the risk of every measurement.</remarks>
+        Task<Patient> UpdateAsync(Patient patient, IUnitOfWork unitOfWork, CancellationToken ct = default);
+
+        /// <summary>
+        /// Removes the patient from every list and chart.
+        /// </summary>
+        Task DeleteAsync(Guid id, IUnitOfWork unitOfWork, CancellationToken ct = default);
     }
 }

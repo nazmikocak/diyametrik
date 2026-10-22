@@ -3,6 +3,25 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 -- ==============================================================================
+-- Used by:     trg_measurements_risk, measurement procedures
+-- Description: Returns the age of a person on a day.
+-- ==============================================================================
+
+CREATE OR ALTER FUNCTION fn_get_age
+(
+    @p_birth_date DATE,
+    @p_day DATE
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT DATEDIFF(YEAR, @p_birth_date, @p_day)
+        - CASE WHEN DATEADD(YEAR, DATEDIFF(YEAR, @p_birth_date, @p_day), @p_birth_date) > @p_day THEN 1 ELSE 0 END AS age
+);
+GO
+
+-- ==============================================================================
 -- Used by:     fn_get_risk_score, usp_get_all_similar_patients, usp_get_risk_simulation
 -- Description: Returns how far each value is from the mean and its effect.
 -- ==============================================================================
