@@ -1,6 +1,7 @@
 using AutoMapper;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Models;
+using Diyametrik.Service.Utilities;
 
 namespace Diyametrik.Service.Mappings
 {
@@ -11,6 +12,9 @@ namespace Diyametrik.Service.Mappings
     {
         public MappingProfile()
         {
+            CreateMap<User, UserResponseDto>()
+                .ForMember(response => response.LastLoginAt, options => options.MapFrom(user => TurkeyTimeConverter.FromUtc(user.LastLoginAt)));
+            CreateMap<User, SessionResponseDto>();
             CreateMap<Patient, PatientResponseDto>();
             CreateMap<Measurement, MeasurementResponseDto>();
         }

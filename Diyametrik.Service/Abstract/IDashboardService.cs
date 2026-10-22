@@ -4,7 +4,7 @@ using Diyametrik.Entity.DTOs.Responses;
 namespace Diyametrik.Service.Abstract
 {
     /// <summary>
-    /// Collects the numbers of the dashboard and of the comparison page.
+    /// Collects the numbers of the dashboard, of the comparison page and of the management summary.
     /// </summary>
     public interface IDashboardService
     {
@@ -17,5 +17,11 @@ namespace Diyametrik.Service.Abstract
         /// Returns the same kind of numbers for two groups of patients.
         /// </summary>
         Task<ComparisonResponseDto> CompareAsync(ComparisonRequestDto request, CancellationToken ct = default);
+
+        /// <summary>
+        /// Returns how the site was used today and in the last days.
+        /// </summary>
+        /// <remarks>A day begins at midnight in Turkey.</remarks>
+        Task<ManagementResponseDto> GetManagementAsync(CancellationToken ct = default);
     }
 }

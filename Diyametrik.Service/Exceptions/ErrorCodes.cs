@@ -14,6 +14,16 @@ namespace Diyametrik.Service.Exceptions
         public const string Unexpected = "DM-500";
         public const string ServiceUnavailable = "DM-503";
 
+        public const string InvalidCredentials = "DM-1001";
+        public const string EmailInUse = "DM-1002";
+        public const string UserNotFound = "DM-1003";
+        public const string ProtectedAccount = "DM-1004";
+
         public const string PatientNotFound = "DM-2001";
+        public const string MeasurementNotFound = "DM-2002";
+        public const string MeasurementDateInFuture = "DM-2003";
+        public const string PatientAgeOutOfRange = "DM-2004";
+        public const string MeasurementDateInUse = "DM-2005";
+        public const string LastMeasurement = "DM-2006";
     }
 }

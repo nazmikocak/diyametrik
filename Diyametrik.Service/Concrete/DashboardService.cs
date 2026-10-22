@@ -2,11 +2,15 @@ using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Service.Abstract;
+using Diyametrik.Service.Utilities;
 
 namespace Diyametrik.Service.Concrete
 {
     public sealed class DashboardService : IDashboardService
     {
+        private const int DayCount = 14;
+        private const int PageCount = 6;
+
         private readonly IRepositoryManager _repository;
 
 
@@ -72,6 +76,26 @@ namespace Diyametrik.Service.Concrete
             }
 
             return new ComparisonResponseDto { First = groups[0], Second = groups[1] };
+        }
+
+
+        /// <inheritdoc />
+        public async Task<ManagementResponseDto> GetManagementAsync(CancellationToken ct = default)
+        {
+            var today = TurkeyTimeConverter.FromUtc(DateTime.UtcNow).Date;
+            var firstDay = today.AddDays(1 - DayCount);
+            var start = TurkeyTimeConverter.ToUtc(firstDay);
+
+            var summary = await _repository.Visit.GetSummaryAsync(TurkeyTimeConverter.ToUtc(today), ct);
+            var days = await _repository.Visit.GetVisitorsByDayAsync(DateOnly.FromDateTime(firstDay), start, DayCount, ct);
+            var pages = await _repository.Visit.GetVisitsByPageAsync(start, PageCount, ct);
+
+            return new ManagementResponseDto
+            {
+                Summary = summary!,
+                VisitorsByDay = days ?? [],
+                VisitsByPage = pages ?? []
+            };
         }
     }
 }

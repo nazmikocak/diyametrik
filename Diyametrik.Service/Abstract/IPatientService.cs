@@ -4,7 +4,7 @@ using Diyametrik.Entity.DTOs.Responses;
 namespace Diyametrik.Service.Abstract
 {
     /// <summary>
-    /// Lists the patients and explains the risk of one of them.
+    /// Lists and keeps the patients, and explains the risk of one of them.
     /// </summary>
     public interface IPatientService
     {
@@ -37,5 +37,20 @@ namespace Diyametrik.Service.Abstract
         /// Returns the measured values in the age group of the patient.
         /// </summary>
         Task<IReadOnlyList<AgeGroupValueResponseDto>> GetAgeGroupValuesAsync(Guid id, CancellationToken ct = default);
+
+        /// <summary>
+        /// Adds a patient with the first measurement.
+        /// </summary>
+        Task<PatientResponseDto> CreateAsync(CreatePatientRequestDto request, CancellationToken ct = default);
+
+        /// <summary>
+        /// Changes the patient and the latest measurement.
+        /// </summary>
+        Task<PatientResponseDto> UpdateAsync(Guid id, UpdatePatientRequestDto request, CancellationToken ct = default);
+
+        /// <summary>
+        /// Removes the patient from every list and chart.
+        /// </summary>
+        Task DeleteAsync(Guid id, CancellationToken ct = default);
     }
 }
