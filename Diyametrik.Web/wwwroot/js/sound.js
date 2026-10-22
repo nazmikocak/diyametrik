@@ -41,7 +41,9 @@ export function play(name) {
 
 function findSource(event) {
     const element = event.target.closest?.('[data-sound], [data-navigate]');
-    return element && !element.disabled && element.getAttribute('aria-current') !== 'page' ? element : null;
+    // The link of the open page is silent, but the menu also marks the link above it, which still leads somewhere.
+    const isOpen = element?.getAttribute('aria-current') === 'page' && element.pathname === location.pathname;
+    return element && !element.disabled && !isOpen ? element : null;
 }
 
 

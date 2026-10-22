@@ -23,12 +23,12 @@
     .grid__#{$columns} { grid-column: span $columns; }
 }
 
-@media (max-width: $screen-laptop) {
+@media screen and (max-width: $screen-laptop) {
     .grid > * { grid-column: 1 / -1; }
     .grid > .grid__3 { grid-column: span 6; }
 }
 
-@media (max-width: $screen-phone) {
+@media screen and (max-width: $screen-phone) {
     .grid { gap: 10px; }
 }
 
@@ -38,7 +38,7 @@
     gap: $space-4;
 }
 
-@media (max-width: $screen-phone) {
+@media screen and (max-width: $screen-phone) {
     .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

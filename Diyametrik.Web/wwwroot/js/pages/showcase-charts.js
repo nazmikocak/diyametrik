@@ -1,6 +1,7 @@
 // Sample numbers; the real pages get theirs from the server.
 
-import { drawChart, formatNumber, getRiskName } from '../chart.js';
+import { drawChart, formatNumber } from '../chart.js';
+import { getRiskName } from '../risk.js';
 import { toggleFilter } from '../filter.js';
 
 const AGES = ['21-25', '26-30', '31-35', '36-40', '41-45', '46-50', '51-55', '56-60', '61-65', '66 ve üstü'];

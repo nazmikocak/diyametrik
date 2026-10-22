@@ -1,0 +1,26 @@
+@use "../variables" as *;
+
+.person-list {
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-3;
+        min-height: 56px;
+        border-top: 1px solid $color-line;
+        color: $color-ink;
+        font-size: $text-md;
+
+        &:hover { color: $color-primary; }
+    }
+
+    // The shapes stand under each other.
+    .risk { min-width: 58px; }
+
+    small {
+        display: block;
+        color: $color-muted;
+        font-size: $text-sm;
+        font-weight: $weight-regular;
+    }
+}

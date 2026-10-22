@@ -1,6 +1,7 @@
 import { api, showError } from '../api.js';
-import { drawChart, formatNumber, formatPercent, getRiskName } from '../chart.js';
+import { drawChart, formatNumber } from '../chart.js';
 import { getFilters, setCounts, setFilter } from '../filter.js';
+import { formatPercent, getRiskName } from '../risk.js';
 
 const GROUPS = ['Birinci Grup', 'İkinci Grup'];
 const fixed = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

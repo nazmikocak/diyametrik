@@ -39,6 +39,6 @@
 .stat__note--higher .icon { color: $color-risk-high; }
 .stat__note--lower .icon { color: $color-risk-low; }
 
-@media (max-width: $screen-phone) {
+@media screen and (max-width: $screen-phone) {
     .stat__value { font-size: $text-xl; }
 }

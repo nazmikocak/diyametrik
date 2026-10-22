@@ -90,7 +90,7 @@
     }
 }
 
-@media (max-width: $screen-laptop) {
+@media screen and (max-width: $screen-laptop) {
     .filters:not(.filters--boxed) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));

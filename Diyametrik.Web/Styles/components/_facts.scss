@@ -1,0 +1,31 @@
+@use "../variables" as *;
+
+.facts {
+    display: flex;
+    justify-content: space-between;
+
+    > div {
+        flex: 1 1 auto;
+        padding: 2px $space-3;
+        border-left: 1px solid $color-line;
+
+        &:first-child { padding-left: 0; border-left: 0; }
+    }
+
+    dt { color: $color-muted; font-size: $text-sm; }
+    dd { font-size: $text-lg + 2px; font-weight: $weight-bold; letter-spacing: -.01em; }
+    small { margin-left: 3px; color: $color-muted; font-weight: $weight-regular; letter-spacing: 0; }
+}
+
+@mixin columns($count) {
+    .facts {
+        display: grid;
+        grid-template-columns: repeat($count, minmax(0, 1fr));
+        row-gap: 14px;
+
+        > div:nth-child(#{$count}n + 1) { padding-left: 0; border-left: 0; }
+    }
+}
+
+@media screen and (max-width: $screen-laptop) { @include columns(4); }
+@media screen and (max-width: $screen-phone) { @include columns(2); }

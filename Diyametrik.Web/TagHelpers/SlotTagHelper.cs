@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 namespace Diyametrik.Web.TagHelpers
 {
     /// <summary>
-    /// Moves its content to a fixed place of the surrounding component: the header of a card or the footer of a modal.
+    /// Moves its content to a fixed place of the surrounding component: the header of a card or of a page, or the footer of
+    /// a modal.
     /// </summary>
     [HtmlTargetElement("app-card-actions", ParentTag = "app-card")]
+    [HtmlTargetElement("app-page-tools", ParentTag = "app-page-header")]
     [HtmlTargetElement("app-modal-footer", ParentTag = "app-modal")]
     public sealed class SlotTagHelper : TagHelper
     {

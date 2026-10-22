@@ -1,0 +1,30 @@
+@use "../variables" as *;
+
+.risk {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    white-space: nowrap;
+
+    .icon { flex: none; width: 14px; height: 14px; }
+}
+
+// risk.js writes the width of the bar.
+.risk__bar {
+    width: 64px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(var(--risk-color) 0 0) 0 / var(--risk-score, 0) 100% no-repeat $color-line;
+}
+
+@each $level in low, medium, high {
+    .risk--#{$level} {
+        --risk-color: var(--color-risk-#{$level});
+
+        .icon { color: var(--risk-color); }
+    }
+}
+
+@media screen and (max-width: $screen-phone) {
+    .risk__bar { display: none; }
+}

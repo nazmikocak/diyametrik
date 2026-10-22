@@ -5,6 +5,7 @@ import { getPage } from './api.js';
 import { openLayout } from './layout.js';
 import { closePopup } from './popup.js';
 import { moveMark, selectLink } from './side-menu.js';
+import { play } from './sound.js';
 
 const DURATION = 560;
 const STEP = 22;
@@ -12,6 +13,7 @@ const EASING = 'cubic-bezier(.65, 0, .15, 1)';
 
 let controller = new AbortController();
 let order = 0;
+let path = location.pathname;
 
 
 const getView = () => document.querySelector('[data-view]');
@@ -91,8 +93,15 @@ async function openPage(url, isBack) {
 }
 
 
+/** Opens a page from a place that is not a link, such as a point of a chart. */
+export function navigateTo(url) {
+    play('navigate');
+    path = new URL(url, location.href).pathname;
+    openPage(url, false);
+}
+
+
 export function initNavigation() {
-    let path = location.pathname;
     openLayout(getView());
     document.addEventListener('click', event => {
         const link = event.target.closest('a[data-navigate]');

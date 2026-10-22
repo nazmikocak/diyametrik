@@ -107,7 +107,14 @@
     min-height: $size-touch;
     margin-bottom: $space-3;
 
-    h1 { margin-right: auto; }
+}
+
+.page-header__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-1 $space-3;
+    margin-right: auto;
 }
 
 .page-note {
@@ -116,7 +123,25 @@
     font-size: $text-xs;
 }
 
-@media (max-width: $screen-tablet) {
+// One landscape sheet: the wide layout, made smaller. The breakpoints are only for screens, so a sheet never gets the phone layout.
+.is-printing {
+    body { background: #fff; }
+    .app { display: block; min-height: 0; padding: 0; }
+    .lights, .side-menu, .page-header > :not(.page-header__title), .card__header .button, .toasts, .tooltip { display: none; }
+    .card { box-shadow: none; break-inside: avoid; border-color: $color-line; background: #fff; }
+
+    // A chart that was drawn for a phone still fits its card.
+    .chart > div, .chart canvas { width: 100% !important; height: 100% !important; object-fit: contain; }
+}
+
+// A phone draws its charts at their own size; only the sheet itself is wide there.
+@media print, (min-width: #{$screen-laptop + 1px}) {
+    .is-printing .app { width: 1300px; zoom: .78; }
+}
+
+@page { size: A4 landscape; margin: 10mm; }
+
+@media screen and (max-width: $screen-tablet) {
     .app, [data-side-menu="collapsed"] .app { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 10px; }
     .side-menu { position: static; height: auto; gap: $space-2; }
     .side-menu__nav { flex-direction: row; }
@@ -125,7 +150,8 @@
     [data-side-menu="collapsed"] .side-menu .logo__word { opacity: 1; }
 }
 
-@media (max-width: $screen-phone) {
+@media screen and (max-width: $screen-phone) {
+    .page-header__title { flex: 1 1 0; }
     .button--share { width: $size-touch; padding: 0; }
     .button--share span { display: none; }
 }

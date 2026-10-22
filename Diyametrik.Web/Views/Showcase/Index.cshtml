@@ -82,6 +82,21 @@
         </app-table>
     </app-card>
 
+    <app-card title="Kişi Listesi" columns="5">
+        <ul class="person-list">
+            <li><a href="#"><span>Ayşe Yılmaz<small>50 yaşında, glikoz 148</small></span><app-risk level="High" score="0.68M" /></a></li>
+            <li><a href="#"><span>Zeynep Kaya<small>31 yaşında, glikoz 85</small></span><app-risk level="Low" score="0.04M" /></a></li>
+        </ul>
+    </app-card>
+
+    <app-card title="Değerler" columns="7">
+        <app-facts>
+            <app-fact label="Glikoz" value="148" unit="mg/dL" />
+            <app-fact label="Vücut Kitle İndeksi" value="33,6" />
+            <app-fact label="İnsülin" />
+        </app-facts>
+    </app-card>
+
     <app-card columns="5">
         <app-empty icon="search" title="Kayıt Bulunamadı" text="Filtreleri değiştirip yeniden deneyin." />
     </app-card>

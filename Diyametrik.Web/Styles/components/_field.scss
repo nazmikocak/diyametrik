@@ -125,8 +125,9 @@ input[type="number"].field__control {
     }
 
     .field__control { padding-left: 42px; }
+    .field__control:not(:focus) { border-color: $color-line; }
 }
 
-@media (max-width: $screen-phone) {
+@media screen and (max-width: $screen-phone) {
     .search-field { flex: 1 1 100%; order: 3; }
 }

@@ -5,9 +5,10 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 namespace Diyametrik.Web.TagHelpers
 {
     /// <summary>
-    /// The card of every chart: title, menu and the drawing area that <c>chart.js</c> fills.
+    /// The card of every chart: title, menu and the drawing area that <c>chart.js</c> fills. Its own content, such as
+    /// the sliders of the simulator, stands beside the drawing.
     /// </summary>
-    [HtmlTargetElement("app-chart", Attributes = "name,title,columns", TagStructure = TagStructure.WithoutEndTag)]
+    [HtmlTargetElement("app-chart", Attributes = "name,title,columns")]
     public sealed class ChartTagHelper : TagHelper
     {
         public string Name { get; set; } = string.Empty;
@@ -17,8 +18,10 @@ namespace Diyametrik.Web.TagHelpers
 
 
         /// <inheritdoc />
-        public override void Process(TagHelperContext context, TagHelperOutput output)
+        public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
         {
+            var content = await output.GetChildContentAsync();
+
             output.TagName = "section";
             output.TagMode = TagMode.StartTagAndEndTag;
             output.AddClass("card", HtmlEncoder.Default);
@@ -41,6 +44,13 @@ namespace Diyametrik.Web.TagHelpers
 
             output.Content.AppendHtml(header);
             output.Content.AppendHtml(area);
+            if (!content.IsEmptyOrWhiteSpace)
+            {
+                output.AddClass("chart-card--split", HtmlEncoder.Default);
+                var side = Markup.Element("div", "chart-card__side");
+                side.InnerHtml.AppendHtml(content);
+                output.Content.AppendHtml(side);
+            }
         }
     }
 }

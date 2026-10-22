@@ -26,8 +26,48 @@
     tbody tr { transition: background .15s; }
     tbody tr:hover { background: $color-hover; }
     td:first-child { font-weight: $weight-semibold; }
+    td a { color: inherit; }
+    .risk { vertical-align: middle; }
 }
 
-@media (max-width: $screen-phone) {
+.table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+    height: $size-touch;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: inherit;
+
+    &:hover, [aria-sort] > & { color: $color-ink; }
+    .icon { width: 15px; height: 15px; }
+}
+
+.table__row--link { cursor: pointer; }
+
+.table .table__cell--empty {
+    height: 120px;
+    color: $color-muted;
+    font-weight: $weight-regular;
+    text-align: center;
+}
+
+.table-pages {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-2 $space-2 $space-1;
+    color: $color-muted;
+    font-size: $text-sm;
+
+    span { margin-right: auto; }
+}
+
+// Ten rows, so the page does not jump when the list arrives.
+[data-table]:not([data-is-ready]) { min-height: 620px; }
+
+@media screen and (max-width: $screen-phone) {
     .table__cell--wide { display: none; }
 }

@@ -39,7 +39,7 @@
     to { transform: translateX(100%); }
 }
 
-@media (max-width: $screen-phone) {
+@media screen and (max-width: $screen-phone) {
     .card { padding: 14px; }
     .card--flush { padding: $space-1; }
 }

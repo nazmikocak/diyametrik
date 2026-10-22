@@ -41,6 +41,23 @@
     background: $color-surface;
 }
 
+// The drawing stands beside the controls that change it.
+.chart-card--split {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0 $space-8;
+
+    .card__header { grid-column: 1 / -1; }
+}
+
+.chart-card__side { display: grid; align-content: space-evenly; }
+
+@media screen and (max-width: $screen-phone) {
+    .chart-card--split { grid-template-rows: none; grid-template-columns: minmax(0, 1fr); gap: $space-3 0; }
+    .chart-card__side { gap: $space-2; }
+}
+
 // The ring stands beside its legend.
 .chart-card--legend {
     display: grid;
@@ -64,17 +81,4 @@
 
 @keyframes legend-in {
     0%, 45% { opacity: 0; filter: blur(6px); }
-}
-
-.risk {
-    display: inline-flex;
-    align-items: center;
-    gap: $space-2;
-    white-space: nowrap;
-
-    .icon { width: 14px; height: 14px; }
-}
-
-@each $level in low, medium, high {
-    .risk--#{$level} .icon { color: var(--color-risk-#{$level}); }
 }

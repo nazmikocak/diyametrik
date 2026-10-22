@@ -2,15 +2,11 @@
 // tooltips and motion are decided here.
 
 import { init } from '/lib/echarts/echarts.js';
-import { el, icon } from './elements.js';
+import { el } from './elements.js';
 import { openPopup } from './popup.js';
+import { createRiskName, formatPercent, RISKS } from './risk.js';
 import { createTip } from './tooltip.js';
 
-const RISKS = {
-    Low: { name: 'Düşük', color: 'risk-low', symbol: 'circle' },
-    Medium: { name: 'Orta', color: 'risk-medium', symbol: 'triangle' },
-    High: { name: 'Yüksek', color: 'risk-high', symbol: 'diamond' }
-};
 const FONT = 'Onest, system-ui, sans-serif';
 const format = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 const charts = new Map();
@@ -18,9 +14,6 @@ const waiting = new Set();
 const isStill = matchMedia('(prefers-reduced-motion: reduce)');
 
 export const formatNumber = value => format.format(value);
-/** 0.349 becomes %35; a group without patients has no share. */
-export const formatPercent = share => share === null ? 'Yok' : `%${Math.round(share * 100)}`;
-export const getRiskName = level => RISKS[level].name;
 
 
 function getColor(name) {
@@ -71,6 +64,9 @@ function createAxis(isCategory, options = {}) {
 
 // Half of the first and of the last label stands outside of the axis.
 const GRID = { left: 2, right: 22, top: 12, bottom: 2, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' };
+
+// An effect stronger than this fills its half of the chart.
+const EFFECT_LIMIT = 2;
 
 // The two groups of the comparison page
 const GROUP_COLORS = ['primary', 'second'];
@@ -268,6 +264,71 @@ const KINDS = {
         };
     },
 
+    /** { items: [{ name, value }] }: how much each measurement moves the risk; a negative value lowers it */
+    effects(data) {
+        return {
+            grid: { left: 148, right: 8, top: 2, bottom: 26, outerBoundsMode: 'none' },
+            tooltip: createTooltip(({ dataIndex }) => {
+                const { name, value } = data.items[dataIndex];
+                return [name, Math.abs(value) < .03 ? 'Riski neredeyse etkilemiyor' : value > 0 ? 'Riski artırıyor' : 'Riski azaltıyor'];
+            }),
+            xAxis: createAxis(false, {
+                min: -EFFECT_LIMIT,
+                max: EFFECT_LIMIT,
+                interval: EFFECT_LIMIT,
+                splitLine: { show: false },
+                axisLabel: { ...createAxis(false).axisLabel, alignMinLabel: 'left', alignMaxLabel: 'right', formatter: value => value < 0 ? 'Azaltır' : value > 0 ? 'Artırır' : '' }
+            }),
+            yAxis: createAxis(true, {
+                data: data.items.map(item => item.name),
+                inverse: true,
+                axisLine: { show: true, onZero: true, lineStyle: { color: getColor('control-line') } },
+                axisLabel: { color: getColor('ink'), fontFamily: FONT, fontSize: 14, align: 'left', margin: 146 }
+            }),
+            series: [{
+                type: 'bar',
+                barWidth: 16,
+                data: data.items.map(({ value }) => ({
+                    value: Math.max(-EFFECT_LIMIT, Math.min(EFFECT_LIMIT, value)),
+                    itemStyle: { color: getColor(value < 0 ? 'risk-low' : 'risk-high'), borderRadius: value < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }
+                }))
+            }]
+        };
+    },
+
+    /** { rows: [{ name, note, values: [{ value, count }], own, level, describe(value, count) }] }: one mark for each value */
+    strips(data) {
+        const tops = data.rows.map((_, index) => 4 + index * 76);
+        const position = (index, more) => ({ xAxisIndex: index, yAxisIndex: index, type: 'scatter', ...more });
+        const title = (text, top, more) => ({ text, top, padding: 0, textStyle: { color: getColor('ink'), fontFamily: FONT, fontSize: 15, fontWeight: 600 }, ...more });
+        return {
+            title: data.rows.flatMap((row, index) => [
+                title(row.name, tops[index], { left: 0 }),
+                title(row.note, tops[index], { right: 0, textStyle: { color: getColor('muted'), fontFamily: FONT, fontSize: 14, fontWeight: 400 } })
+            ]),
+            tooltip: createTooltip(item => data.rows[item.data.row].describe(item.data.value[0], item.data.count)),
+            grid: tops.map(top => ({ left: 10, right: 10, top: top + 26, height: 30 })),
+            xAxis: data.rows.map((row, index) => ({ type: 'value', show: false, gridIndex: index, min: row.values[0].value, max: row.values.at(-1).value })),
+            yAxis: data.rows.map((_, index) => ({ type: 'value', show: false, gridIndex: index, min: -1, max: 1 })),
+            series: data.rows.flatMap((row, index) => [
+                position(index, {
+                    symbol: 'rect',
+                    symbolSize: [2.5, 20],
+                    itemStyle: { color: getColor('primary') },
+                    // A value that more people share is darker.
+                    data: row.values.map(({ value, count }) => ({ value: [value, 0], count, row: index, itemStyle: { opacity: 1 - .75 ** count } }))
+                }),
+                position(index, {
+                    symbol: row.level && RISKS[row.level].symbol,
+                    symbolSize: 18,
+                    z: 5,
+                    itemStyle: { opacity: 1, color: row.level && getColor(RISKS[row.level].color), borderColor: getColor('surface'), borderWidth: 2.5 },
+                    data: row.own === null ? [] : [{ value: [row.own, 0], row: index }]
+                })
+            ])
+        };
+    },
+
     /** { columns, rows, cells: [[column, row, value]], describe(cell) } */
     heatmap(data) {
         const color = getColor('primary');
@@ -287,9 +348,6 @@ const KINDS = {
 function getOption(chart) {
     return { animation: !isStill.matches, animationDuration: 1000, animationEasing: 'cubicInOut', textStyle: { fontFamily: FONT }, ...KINDS[chart.kind](chart.data) };
 }
-
-
-const createRiskName = level => el('span', { class: `risk ${RISKS[level].color.replace('risk-', 'risk--')}` }, icon(RISKS[level].color), RISKS[level].name);
 
 
 // Names the two lines of a filtered chart over it, and the risk colors of the compared groups under it.
@@ -355,7 +413,9 @@ function drawNext() {
             chart.instance.on('click', event => chart.onPick?.(event.data, event.dataIndex));
         }
 
-        chart.instance.setOption(getOption(chart), { notMerge: true });
+        // The simulator changes these two while a slider moves, so they go on from their last state.
+        chart.instance.setOption(getOption(chart), { notMerge: !(chart.isDrawn && (chart.kind === 'gauge' || chart.kind === 'effects')) });
+        chart.isDrawn = true;
     }
 
     if (waiting.size) {
@@ -434,7 +494,14 @@ function saveTable(title, chart) {
 
 /** Binds the menu of every <app-chart> and repaints the charts when the theme changes. */
 export function initChartCards() {
-    document.addEventListener('theme:change', () => charts.forEach(chart => chart.instance?.setOption({ ...getOption(chart), animation: false }, { notMerge: true })));
+    document.addEventListener('theme:change', event => charts.forEach(chart => {
+        // Printing does not wait for the observer of the size.
+        if (event.detail?.isPrinting) {
+            chart.instance?.resize();
+        }
+
+        chart.instance?.setOption({ ...getOption(chart), animation: false }, { notMerge: true });
+    }));
     document.addEventListener('page:open', () => {
         for (const [card, chart] of charts) {
             if (!card.isConnected) {
