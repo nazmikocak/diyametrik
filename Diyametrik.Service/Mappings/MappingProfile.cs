@@ -1,4 +1,6 @@
 using AutoMapper;
+using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Models;
 
 namespace Diyametrik.Service.Mappings
 {
@@ -9,6 +11,8 @@ namespace Diyametrik.Service.Mappings
     {
         public MappingProfile()
         {
+            CreateMap<Patient, PatientResponseDto>();
+            CreateMap<Measurement, MeasurementResponseDto>();
         }
     }
 }

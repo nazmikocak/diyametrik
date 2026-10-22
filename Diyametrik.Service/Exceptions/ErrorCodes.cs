@@ -13,5 +13,7 @@ namespace Diyametrik.Service.Exceptions
         public const string TooManyRequests = "DM-429";
         public const string Unexpected = "DM-500";
         public const string ServiceUnavailable = "DM-503";
+
+        public const string PatientNotFound = "DM-2001";
     }
 }

@@ -6,5 +6,6 @@ namespace Diyametrik.Service.Abstract
     public interface IServiceManager
     {
         IDashboardService Dashboard { get; }
+        IPatientService Patient { get; }
     }
 }
