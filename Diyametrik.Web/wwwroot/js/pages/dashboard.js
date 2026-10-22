@@ -1,6 +1,8 @@
 import { api, showError } from '../api.js';
-import { drawChart, formatNumber, formatPercent, getRiskName } from '../chart.js';
+import { drawChart, formatNumber } from '../chart.js';
 import { getFilters, setCounts, toggleFilter } from '../filter.js';
+import { navigateTo } from '../navigation.js';
+import { formatPercent, getRiskName } from '../risk.js';
 import { setStat } from '../stat.js';
 
 const fixed = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -56,11 +58,13 @@ function showCharts(view, bar, data, isFiltered) {
     drawChart(card('GlucoseAndBmi'), {
         kind: 'scatter',
         data: {
-            points: points.map(item => ({ x: item.glucose, y: item.bmi, level: item.riskLevel })),
+            points: points.map(item => ({ x: item.glucose, y: item.bmi, level: item.riskLevel, item })),
             xName: 'Yatayda glikoz, dikeyde vücut kitle indeksi',
-            describe: point => [`${getRiskName(point.level)} risk`, `Glikoz: ${point.x} mg/dL`, `Vücut Kitle İndeksi: ${fixed.format(point.y)}`]
+            describe: ({ x, y, level, item }) => [
+                `${item.firstName} ${item.lastName}`, `${item.age} yaşında, ${getRiskName(level).toLocaleLowerCase('tr')} risk`, `Glikoz: ${x} mg/dL`, `Vücut Kitle İndeksi: ${fixed.format(y)}`]
         },
-        table: [['Glikoz (mg/dL)', 'Vücut Kitle İndeksi', 'Risk Grubu'], ...points.map(item => [item.glucose, item.bmi, getRiskName(item.riskLevel)])]
+        table: [['Glikoz (mg/dL)', 'Vücut Kitle İndeksi', 'Risk Grubu'], ...points.map(item => [item.glucose, item.bmi, getRiskName(item.riskLevel)])],
+        onPick: ({ point }) => navigateTo(`/hastalar/${point.item.patientId}`)
     });
     drawChart(card('AverageRisk'), {
         kind: 'gauge',

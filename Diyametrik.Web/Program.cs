@@ -10,6 +10,7 @@ builder.Services.ConfigureCulture();
 builder.Services.ConfigureControllers();
 builder.Services.ConfigureValidation();
 builder.Services.ConfigureExceptionHandling();
+builder.Services.ConfigureRateLimiting();
 builder.Services.ConfigureRepositoryManager();
 builder.Services.ConfigureServiceManager();
 builder.Services.ConfigureMapping(builder.Configuration);
@@ -30,6 +31,7 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseRequestLocalization();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

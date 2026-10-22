@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Hastalar";
+    ViewData["Page"] = "patients";
+}
+<app-page-header title="Hastalar">
+    <app-page-tools>
+        <label class="search-field">
+            <app-icon name="search" />
+            <input class="field__control" type="search" placeholder="Ada göre ara" aria-label="Ada Göre Ara" maxlength="100" autocomplete="off" data-search>
+        </label>
+    </app-page-tools>
+    <app-button variant="Secondary" icon="download" href="/hastalar/csv" data-export data-sound="tap">CSV İndir</app-button>
+</app-page-header>
+
+<partial name="~/Views/Dashboard/_Filters.cshtml" />
+
+<div class="grid">
+    <app-card columns="12" flush="true" data-table="Hastalar"></app-card>
+</div>

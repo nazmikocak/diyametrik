@@ -1,0 +1,47 @@
+@model PatientDetailResponseDto
+@{
+    var measurement = Model.Patient.LatestMeasurement;
+    ViewData["Title"] = $"{Model.Patient.FirstName} {Model.Patient.LastName}";
+    ViewData["Page"] = "patient";
+}
+<app-page-header title="@ViewData["Title"]" badge="@(measurement.HasDiabetes ? "Diyabet tanısı var" : "Diyabet tanısı yok")" back-href="/hastalar" back-label="Hastalara Dön">
+    <app-button variant="Secondary" class="button--share" icon="download" aria-label="Kaydet" data-print data-sound="tap"><span>Kaydet</span></app-button>
+</app-page-header>
+
+<div class="grid" data-patient="@Model.Patient.Id" data-risk-level="@measurement.RiskLevel">
+    <app-card columns="12">
+        <app-facts>
+            <app-fact label="Glikoz" value="@measurement.Glucose" unit="mg/dL" />
+            <app-fact label="Vücut Kitle İndeksi" value="@measurement.Bmi?.ToString("0.0")" />
+            <app-fact label="Yaş" value="@measurement.Age" />
+            <app-fact label="Gebelik Sayısı" value="@measurement.Pregnancies" />
+            <app-fact label="Tansiyon" value="@measurement.BloodPressure" unit="mmHg" />
+            <app-fact label="Deri Kalınlığı" value="@measurement.SkinThickness" unit="mm" />
+            <app-fact label="İnsülin" value="@measurement.Insulin" />
+            <app-fact label="Soygeçmiş" value="@measurement.Pedigree.ToString("0.00")" />
+        </app-facts>
+    </app-card>
+
+    <app-chart name="@nameof(ChartType.PatientRisk)" title="Değerler Değişseydi Risk Ne Olurdu?" columns="8">
+        <app-range name="glucose" label="Glikoz" min="40" max="200" value="@Math.Round(Model.Risk.Glucose)" unit="mg/dL" />
+        <app-range name="bmi" label="Vücut Kitle İndeksi" min="15" max="70" step="0.1M" value="@Math.Round(Model.Risk.Bmi, 1)" />
+        <app-range name="age" label="Yaş" min="21" max="81" value="@Model.Risk.Age" />
+    </app-chart>
+    <app-chart name="@nameof(ChartType.PatientRiskEffects)" title="Riski Etkileyen Ölçümler" columns="4" />
+    <app-chart name="@nameof(ChartType.PatientAgeGroup)" title="Yaş Grubundaki Yeri" columns="7" />
+
+    <app-card title="Benzer Hastalar" columns="5">
+        <ul class="person-list">
+            @foreach (var patient in Model.SimilarPatients)
+            {
+                var glucose = patient.LatestMeasurement.Glucose;
+                <li>
+                    <a href="/hastalar/@patient.Id" data-navigate>
+                        <span>@patient.FirstName @patient.LastName<small>@patient.LatestMeasurement.Age yaşında, glikoz @(glucose is null ? "yok" : glucose)</small></span>
+                        <app-risk level="@patient.LatestMeasurement.RiskLevel" score="@patient.LatestMeasurement.RiskScore" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </app-card>
+</div>

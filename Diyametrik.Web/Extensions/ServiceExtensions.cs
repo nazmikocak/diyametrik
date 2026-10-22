@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Dapper;
 using Diyametrik.Infrastructure.Security;
 using Diyametrik.Infrastructure.Settings;
@@ -125,6 +126,20 @@ namespace Diyametrik.Web.Extensions
         }
 
 
+        public static void ConfigureRateLimiting(this IServiceCollection services)
+        {
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+                // The file holds every patient, so it costs more than a page of the list.
+                options.AddPolicy("export", context => RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+            });
+        }
+
+
         public static void ConfigureRepositoryManager(this IServiceCollection services)
         {
             services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -140,6 +155,7 @@ namespace Diyametrik.Web.Extensions
 
         public static void RegisterRepositories(this IServiceCollection services)
         {
+            services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IMeasurementRepository, MeasurementRepository>();
         }
 
@@ -147,6 +163,7 @@ namespace Diyametrik.Web.Extensions
         public static void RegisterServices(this IServiceCollection services)
         {
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IPatientService, PatientService>();
         }
 
 
