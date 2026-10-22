@@ -8,6 +8,9 @@ namespace Diyametrik.Entity.Enums
         AverageRisk,
         ComparisonAverages,
         ComparisonRisk,
-        ComparisonGlucose
+        ComparisonGlucose,
+        PatientRisk,
+        PatientRiskEffects,
+        PatientAgeGroup
     }
 }

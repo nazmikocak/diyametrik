@@ -6,6 +6,7 @@ namespace Diyametrik.Entity.Models
     {
         public required Guid PatientId { get; set; }
         public required DateOnly MeasuredOn { get; set; }
+        public int? Age { get; set; }
         public required int Pregnancies { get; set; }
         public int? Glucose { get; set; }
         public int? BloodPressure { get; set; }

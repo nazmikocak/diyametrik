@@ -4,7 +4,7 @@ namespace Diyametrik.Entity.DTOs.Requests
 {
     public abstract record PaginationRequestDto
     {
-        [Range(1, int.MaxValue, ErrorMessage = "Sayfa numarası 1 veya daha büyük olmalıdır.")]
+        [Range(1, 1_000_000, ErrorMessage = "Sayfa numarası geçerli değil.")]
         public int Page { get; init; } = 1;
 
         [Range(1, 200, ErrorMessage = "Sayfa boyutu 1 ile 200 arasında olmalıdır.")]
