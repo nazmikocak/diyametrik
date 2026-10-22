@@ -79,5 +79,16 @@ namespace Diyametrik.Repository.Abstract
             string? riskLevels,
             bool? hasDiabetes,
             CancellationToken ct = default);
+
+        /// <summary>
+        /// Returns the risk of the patient, or what it would be with the given values.
+        /// </summary>
+        /// <remarks>A <c>null</c> value keeps the patient's own; a missing measurement counts as the mean.</remarks>
+        Task<RiskSimulationResponseDto?> GetRiskSimulationAsync(Guid patientId, int? glucose, decimal? bmi, int? age, CancellationToken ct = default);
+
+        /// <summary>
+        /// Returns the measured values in the age group of the patient, in ascending order.
+        /// </summary>
+        Task<IReadOnlyList<AgeGroupValueResponseDto>?> GetAgeGroupValuesAsync(Guid patientId, CancellationToken ct = default);
     }
 }

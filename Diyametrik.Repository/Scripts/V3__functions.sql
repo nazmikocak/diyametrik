@@ -3,7 +3,55 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 -- ==============================================================================
--- Used by:     trg_measurements_risk
+-- Used by:     fn_get_risk_score, usp_get_all_similar_patients, usp_get_risk_simulation
+-- Description: Returns how far each value is from the mean and its effect.
+-- ==============================================================================
+
+CREATE OR ALTER FUNCTION fn_get_risk_effects
+(
+    @p_glucose FLOAT,
+    @p_bmi FLOAT,
+    @p_age FLOAT,
+    @p_pregnancies FLOAT,
+    @p_pedigree FLOAT
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT
+        v.glucose,
+        v.bmi,
+        d.glucose_deviation,
+        d.bmi_deviation,
+        d.age_deviation,
+        d.pregnancies_deviation,
+        d.pedigree_deviation,
+        1.082 * d.glucose_deviation AS glucose_effect,
+        0.612 * d.bmi_deviation AS bmi_effect,
+        0.131 * d.age_deviation AS age_effect,
+        0.408 * d.pregnancies_deviation AS pregnancies_effect,
+        0.286 * d.pedigree_deviation AS pedigree_effect
+    FROM
+    (
+        SELECT
+            COALESCE(@p_glucose, 121.656) AS glucose,
+            COALESCE(@p_bmi, 32.455) AS bmi
+    ) v
+    CROSS APPLY
+    (
+        SELECT
+            (v.glucose - 121.656) / 30.418 AS glucose_deviation,
+            (v.bmi - 32.455) / 6.871 AS bmi_deviation,
+            (COALESCE(@p_age, 33.241) - 33.241) / 11.753 AS age_deviation,
+            (COALESCE(@p_pregnancies, 3.845) - 3.845) / 3.367 AS pregnancies_deviation,
+            (COALESCE(@p_pedigree, 0.472) - 0.472) / 0.331 AS pedigree_deviation
+    ) d
+);
+GO
+
+-- ==============================================================================
+-- Used by:     trg_measurements_risk, usp_get_risk_simulation
 -- Description: Returns the diabetes risk between 0 and 1.
 -- ==============================================================================
 
@@ -18,12 +66,11 @@ CREATE OR ALTER FUNCTION fn_get_risk_score
 RETURNS DECIMAL(5, 4)
 AS
 BEGIN
-    RETURN 1 / (1 + EXP(-(-0.855
-        + 1.082 * (COALESCE(@p_glucose, 121.656) - 121.656) / 30.418
-        + 0.612 * (COALESCE(@p_bmi, 32.455) - 32.455) / 6.871
-        + 0.131 * (COALESCE(@p_age, 33.241) - 33.241) / 11.753
-        + 0.408 * (COALESCE(@p_pregnancies, 3.845) - 3.845) / 3.367
-        + 0.286 * (COALESCE(@p_pedigree, 0.472) - 0.472) / 0.331)));
+    RETURN
+    (
+        SELECT 1 / (1 + EXP(-(-0.855 + glucose_effect + bmi_effect + age_effect + pregnancies_effect + pedigree_effect)))
+        FROM fn_get_risk_effects(@p_glucose, @p_bmi, @p_age, @p_pregnancies, @p_pedigree)
+    );
 END;
 GO
 

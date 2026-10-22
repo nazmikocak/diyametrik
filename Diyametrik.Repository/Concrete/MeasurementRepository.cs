@@ -197,5 +197,40 @@ namespace Diyametrik.Repository.Concrete
 
             return items.Count > 0 ? items : null;
         }
+
+
+        /// <inheritdoc />
+        public async Task<RiskSimulationResponseDto?> GetRiskSimulationAsync(Guid patientId, int? glucose, decimal? bmi, int? age, CancellationToken ct = default)
+        {
+            await using var connection = await _connectionFactory.OpenAsync(ct);
+
+            return await connection.QuerySingleOrDefaultAsync<RiskSimulationResponseDto>(new CommandDefinition(
+                "usp_get_risk_simulation",
+                new
+                {
+                    p_patient_id = patientId,
+                    p_glucose = glucose,
+                    p_bmi = bmi,
+                    p_age = age
+                },
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: ct));
+        }
+
+
+        /// <inheritdoc />
+        public async Task<IReadOnlyList<AgeGroupValueResponseDto>?> GetAgeGroupValuesAsync(Guid patientId, CancellationToken ct = default)
+        {
+            await using var connection = await _connectionFactory.OpenAsync(ct);
+
+            var rows = await connection.QueryAsync<AgeGroupValueResponseDto>(new CommandDefinition(
+                "usp_get_age_group_values",
+                new { p_patient_id = patientId },
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: ct));
+            var items = rows.AsList();
+
+            return items.Count > 0 ? items : null;
+        }
     }
 }

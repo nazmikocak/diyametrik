@@ -5,6 +5,7 @@ namespace Diyametrik.Repository.Abstract
     /// </summary>
     public interface IRepositoryManager
     {
+        IPatientRepository Patient { get; }
         IMeasurementRepository Measurement { get; }
     }
 }
