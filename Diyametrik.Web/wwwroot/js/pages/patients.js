@@ -38,5 +38,5 @@ export async function open(view, signal) {
             { title: 'Risk', sort: 'riskScore', render: row => createRiskMeter(row.latestMeasurement.riskLevel, row.latestMeasurement.riskScore) },
             { title: 'Diyabet', sort: 'hasDiabetes', isWide: true, render: row => row.latestMeasurement.hasDiabetes ? 'Var' : 'Yok' }
         ]
-    })]);
+    }).ready]);
 }

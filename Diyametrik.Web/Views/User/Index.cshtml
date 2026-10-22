@@ -1,0 +1,21 @@
+@{
+    Layout = "_LayoutManagement";
+    ViewData["Title"] = "Yöneticiler";
+    ViewData["Page"] = "users";
+}
+<app-page-header title="Yöneticiler" silent="true">
+    <app-page-tools>
+        <label class="search-field">
+            <app-icon name="search" />
+            <input class="field__control" type="search" placeholder="Ada veya e-postaya göre ara" aria-label="Ada veya E-postaya Göre Ara" maxlength="100" autocomplete="off" data-search>
+        </label>
+    </app-page-tools>
+    <app-button class="button--share" icon="plus" aria-label="Yönetici Ekle" data-create><span>Yönetici Ekle</span></app-button>
+</app-page-header>
+
+<div class="grid">
+    <app-card columns="12" flush="true" data-table="Yöneticiler"></app-card>
+</div>
+
+<partial name="_CreateModal" />
+<partial name="_UpdatePasswordModal" />

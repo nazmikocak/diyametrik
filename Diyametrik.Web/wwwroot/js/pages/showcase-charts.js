@@ -9,6 +9,7 @@ const GLUCOSE = [110.7, 118.4, 121.4, 122.6, 124.1, 129.8, 141.8, 137.5, 138.4, 
 const COUNTS = [267, 150, 94, 62, 72, 41, 34, 20, 16, 12];
 const AGE_GROUPS = ['21-30', '31-40', '41-50', '51-60', '61 ve üstü'];
 const BMI_GROUPS = ['25 altı', '25-30', '30-35', '35-40', '40 ve üstü'];
+const PAGES = [{ name: 'Panel', value: 412 }, { name: 'Hastalar', value: 268 }, { name: 'Karşılaştırma', value: 97 }];
 const LEVELS = ['Low', 'Medium', 'High'];
 
 
@@ -50,5 +51,10 @@ export function open(view) {
         kind: 'heatmap',
         data: { columns: BMI_GROUPS, rows: AGE_GROUPS, cells, describe: ([column, row, value]) => [`${AGE_GROUPS[row]} yaş`, `Vücut Kitle İndeksi: ${BMI_GROUPS[column]}`, `Ortalama risk: %${value}`] },
         table: [['Yaş', 'Vücut Kitle İndeksi', 'Ortalama Risk'], ...cells.map(([column, row, value]) => [AGE_GROUPS[row], BMI_GROUPS[column], value])]
+    });
+    drawChart(card('pages'), {
+        kind: 'ranks',
+        data: { items: PAGES, describe: index => [PAGES[index].name, `${formatNumber(PAGES[index].value)} kez açıldı`] },
+        table: [['Sayfa', 'Açılma'], ...PAGES.map(item => [item.name, item.value])]
     });
 }

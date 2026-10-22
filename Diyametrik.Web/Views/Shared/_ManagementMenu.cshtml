@@ -1,0 +1,11 @@
+<app-side-link icon="dashboard" href="/yonetim">Özet</app-side-link>
+<app-side-link icon="users" href="/yonetim/hastalar">Hastalar</app-side-link>
+@if (User.IsInRole(nameof(UserRole.SuperAdmin)))
+{
+    <app-side-link icon="key" href="/yonetim/yoneticiler">Yöneticiler</app-side-link>
+}
+<form class="side-menu__form" action="/cikis" method="post" asp-antiforgery="true">
+    <button type="submit" class="side-menu__link side-menu__link--last" data-loading-text="Çıkılıyor">
+        <app-icon name="log-out" /><span class="side-menu__label">Çıkış Yap</span>
+    </button>
+</form>

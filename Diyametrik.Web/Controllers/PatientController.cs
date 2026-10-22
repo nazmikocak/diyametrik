@@ -77,5 +77,34 @@ namespace Diyametrik.Web.Controllers
             var response = await _service.Patient.GetAgeGroupValuesAsync(id, ct);
             return OkResponse(response);
         }
+
+
+        [HttpGet("/yonetim/hastalar")]
+        public IActionResult Management()
+            => View();
+
+
+        [HttpPost("/yonetim/hastalar")]
+        public async Task<IActionResult> Create([FromBody] CreatePatientRequestDto request, CancellationToken ct)
+        {
+            var response = await _service.Patient.CreateAsync(request, ct);
+            return CreatedResponse(response, "Hasta eklendi.");
+        }
+
+
+        [HttpPut("/yonetim/hastalar/{id:guid}")]
+        public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] UpdatePatientRequestDto request, CancellationToken ct)
+        {
+            var response = await _service.Patient.UpdateAsync(id, request, ct);
+            return OkResponse(response, "Hasta güncellendi.");
+        }
+
+
+        [HttpDelete("/yonetim/hastalar/{id:guid}")]
+        public async Task<IActionResult> Delete([FromRoute] Guid id, CancellationToken ct)
+        {
+            await _service.Patient.DeleteAsync(id, ct);
+            return OkResponse("Hasta silindi.");
+        }
     }
 }

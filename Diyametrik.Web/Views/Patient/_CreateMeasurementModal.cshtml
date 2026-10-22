@@ -1,0 +1,9 @@
+<app-modal id="measurement-create" title="Ölçüm Ekle" icon="plus">
+    <form id="measurement-create-form" class="stack">
+        <partial name="_MeasurementFields" model="@(new CreateMeasurementRequestDto())" />
+    </form>
+    <app-modal-footer>
+        <app-button variant="Secondary" data-modal-close>Vazgeç</app-button>
+        <app-button type="submit" form="measurement-create-form" loading-text="Kaydediliyor">Kaydet</app-button>
+    </app-modal-footer>
+</app-modal>

@@ -1,0 +1,11 @@
+<app-modal id="patient-update" title="Hastayı Düzenle" icon="edit">
+    <form id="patient-update-form" class="stack">
+        <partial name="_PatientFields" model="@(new UpdatePatientRequestDto())" />
+        <partial name="_MeasurementFields" model="@(new UpdatePatientRequestDto())" />
+    </form>
+    <app-modal-footer>
+        <app-button variant="Quiet" class="modal__footer-start" icon="trash" data-delete-measurement hidden>Son Ölçümü Sil</app-button>
+        <app-button variant="Secondary" data-modal-close>Vazgeç</app-button>
+        <app-button type="submit" form="patient-update-form" loading-text="Kaydediliyor">Kaydet</app-button>
+    </app-modal-footer>
+</app-modal>

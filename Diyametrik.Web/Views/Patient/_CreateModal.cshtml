@@ -1,0 +1,10 @@
+<app-modal id="patient-create" title="Hasta Ekle" icon="plus">
+    <form id="patient-create-form" class="stack">
+        <partial name="_PatientFields" model="@(new CreatePatientRequestDto())" />
+        <partial name="_MeasurementFields" model="@(new CreatePatientRequestDto())" />
+    </form>
+    <app-modal-footer>
+        <app-button variant="Secondary" data-modal-close>Vazgeç</app-button>
+        <app-button type="submit" form="patient-create-form" loading-text="Kaydediliyor">Kaydet</app-button>
+    </app-modal-footer>
+</app-modal>

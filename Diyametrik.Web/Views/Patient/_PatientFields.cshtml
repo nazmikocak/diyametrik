@@ -1,0 +1,10 @@
+@model CreatePatientRequestDto
+@{
+    // The same fields stand in more than one window of the page.
+    var id = Model.GetType().Name;
+}
+<div class="form-grid">
+    <app-input asp-for="FirstName" id="@id-FirstName" autocomplete="off" />
+    <app-input asp-for="LastName" id="@id-LastName" autocomplete="off" />
+</div>
+<app-input asp-for="BirthDate" id="@id-BirthDate" max="@DateTime.UtcNow.AddYears(-21).ToString("yyyy-MM-dd")" />

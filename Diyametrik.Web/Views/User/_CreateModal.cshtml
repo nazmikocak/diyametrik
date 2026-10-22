@@ -1,0 +1,15 @@
+@model CreateUserRequestDto
+<app-modal id="user-create" title="Yönetici Ekle" icon="plus">
+    <form id="user-create-form" class="stack">
+        <div class="form-grid">
+            <app-input asp-for="FirstName" autocomplete="off" />
+            <app-input asp-for="LastName" autocomplete="off" />
+        </div>
+        <app-input asp-for="Email" autocomplete="off" />
+        <app-input asp-for="Password" id="create-Password" password-rules="true" autocomplete="new-password" />
+    </form>
+    <app-modal-footer>
+        <app-button variant="Secondary" data-modal-close>Vazgeç</app-button>
+        <app-button type="submit" form="user-create-form" loading-text="Kaydediliyor">Kaydet</app-button>
+    </app-modal-footer>
+</app-modal>

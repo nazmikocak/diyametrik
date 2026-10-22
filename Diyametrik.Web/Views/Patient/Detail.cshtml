@@ -44,4 +44,9 @@
             }
         </ul>
     </app-card>
+
+    @if (Model.MeasurementCount > 1)
+    {
+        <app-chart name="@nameof(ChartType.PatientHistory)" title="Zaman İçinde Diyabet Riski" columns="12" />
+    }
 </div>

@@ -1,0 +1,22 @@
+@{
+    Layout = "_LayoutManagement";
+    ViewData["Title"] = "Hastaları Yönet";
+    ViewData["Page"] = "patient-management";
+}
+<app-page-header title="Hastalar" silent="true">
+    <app-page-tools>
+        <label class="search-field">
+            <app-icon name="search" />
+            <input class="field__control" type="search" placeholder="Ada göre ara" aria-label="Ada Göre Ara" maxlength="100" autocomplete="off" data-search>
+        </label>
+    </app-page-tools>
+    <app-button class="button--share" icon="plus" aria-label="Hasta Ekle" data-create><span>Hasta Ekle</span></app-button>
+</app-page-header>
+
+<div class="grid">
+    <app-card columns="12" flush="true" data-table="Hastalar"></app-card>
+</div>
+
+<partial name="_CreateModal" />
+<partial name="_UpdateModal" />
+<partial name="_CreateMeasurementModal" />

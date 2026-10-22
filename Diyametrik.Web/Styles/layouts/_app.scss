@@ -79,7 +79,9 @@
     &[aria-current="page"] { color: $color-on-primary; }
 }
 
-.side-menu__fold { margin-top: auto; }
+.side-menu__form { display: contents; }
+.side-menu__fold, .side-menu__link--last { margin-top: auto; }
+.side-menu__form ~ .side-menu__fold { margin-top: 0; }
 
 .side-menu__label, .side-menu .logo__word {
     transition: opacity .25s;
@@ -146,7 +148,11 @@
     .side-menu { position: static; height: auto; gap: $space-2; }
     .side-menu__nav { flex-direction: row; }
     .side-menu__link { flex: 1; justify-content: center; }
-    .side-menu__label, .side-menu__fold { display: none; }
+    .side-menu__fold { display: none; }
+    .side-menu__link--last { margin-top: 0; }
+
+    // The icons stand alone here, but a screen reader still needs the names.
+    .side-menu__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     [data-side-menu="collapsed"] .side-menu .logo__word { opacity: 1; }
 }
 

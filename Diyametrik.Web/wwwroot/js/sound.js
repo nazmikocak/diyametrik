@@ -24,7 +24,8 @@ async function prepare() {
 
 
 export function play(name) {
-    if (!isOn || !buffers[name]) {
+    // The pages without the sound button, such as the management, are silent.
+    if (!isOn || !buffers[name] || !document.querySelector('[data-sound-toggle]')) {
         return;
     }
 

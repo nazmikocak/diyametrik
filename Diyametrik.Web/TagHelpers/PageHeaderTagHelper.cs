@@ -14,6 +14,11 @@ namespace Diyametrik.Web.TagHelpers
         public string? BackHref { get; set; }
         public string? BackLabel { get; set; }
 
+        /// <summary>
+        /// Leaves the sound button out; <c>sound.js</c> plays nothing on a page without it.
+        /// </summary>
+        public bool Silent { get; set; }
+
 
         /// <inheritdoc />
         public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
@@ -57,7 +62,11 @@ namespace Diyametrik.Web.TagHelpers
             }
 
             output.Content.AppendHtml(theme);
-            output.Content.AppendHtml(sound);
+            if (!Silent)
+            {
+                output.Content.AppendHtml(sound);
+            }
+
             output.Content.AppendHtml(actions);
         }
     }

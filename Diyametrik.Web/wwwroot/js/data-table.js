@@ -8,6 +8,9 @@
 //       columns: [{ title: 'Yaş', sort: 'age', render: row => row.age }]
 //   });
 //
+// getActions(row) gives the buttons at the end of a row. The filters and the search box may be missing. The result has
+// "ready", which waits for the first page, and "reload", which reads the open page again.
+//
 // The search, the sorting and the page number stand in the address beside the filters, so going back shows the same list;
 // getListSearch gives them to a link that leads back.
 
@@ -39,7 +42,7 @@ function writeState(changes) {
 export const getListSearch = path => sessionStorage.getItem(getKey(path)) ?? '';
 
 
-export function createTable(view, signal, { url, unit, columns, getHref }) {
+export function createTable(view, signal, { url, unit, columns, getHref, getActions }) {
     const card = view.querySelector('[data-table]');
     const bar = view.querySelector('[data-filters]');
     const search = view.querySelector('[data-search]');
@@ -47,6 +50,7 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
 
     const heads = columns.map(({ title, sort, isWide }) => el('th', { scope: 'col', class: isWide ? 'table__cell--wide' : null },
         sort ? el('button', { type: 'button', class: 'table__sort', onclick: () => changeSort(sort) }, title) : title));
+    const actionHead = getActions && el('th', { scope: 'col' }, el('span', { class: 'visually-hidden' }, 'İşlemler'));
     const body = el('tbody');
     const count = el('span', { 'aria-live': 'polite' });
     const previous = iconButton('chevron-left', 'Önceki Sayfa', () => changePage(-1));
@@ -56,7 +60,7 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
     }
 
     card.replaceChildren(
-        el('div', { class: 'table-scroll' }, el('table', { class: 'table', 'aria-label': card.dataset.table }, el('thead', {}, el('tr', {}, ...heads)), body)),
+        el('div', { class: 'table-scroll' }, el('table', { class: 'table', 'aria-label': card.dataset.table }, el('thead', {}, el('tr', {}, ...heads, actionHead)), body)),
         el('div', { class: 'table-pages' }, count, previous, next));
 
 
@@ -79,7 +83,8 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
             const content = render(row) ?? 'Yok';
             return el('td', { class: isWide ? 'table__cell--wide' : null }, index === 0 && getHref ? el('a', { href: getHref(row), 'data-navigate': true }, content) : content);
         });
-        return el('tr', { class: getHref ? 'table__row--link' : null }, ...cells);
+        const actions = getActions && el('td', {}, el('div', { class: 'table__actions' }, ...getActions(row)));
+        return el('tr', { class: getHref ? 'table__row--link' : null }, ...cells, actions);
     }
 
 
@@ -88,7 +93,7 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
         const state = readState();
         sessionStorage.setItem(getKey(location.pathname), location.search);
         try {
-            const { data, pagination } = await api.get(url, { ...getFilters(bar), ...state, pageSize: PAGE_SIZE });
+            const { data, pagination } = await api.get(url, { ...(bar && getFilters(bar)), ...state, pageSize: PAGE_SIZE });
             // A slower answer to an older question must not replace a newer one.
             if (current !== order || signal.aborted) {
                 return;
@@ -113,7 +118,7 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
                 }
             });
             body.replaceChildren(...data.length ? data.map(drawRow)
-                : [el('tr', {}, el('td', { class: 'table__cell--empty', colspan: columns.length }, `Uyan ${unit} bulunamadı`))]);
+                : [el('tr', {}, el('td', { class: 'table__cell--empty', colspan: columns.length + (getActions ? 1 : 0) }, `Uyan ${unit} bulunamadı`))]);
             count.textContent = `${formatNumber(pagination.totalCount)} ${unit}, sayfa ${pagination.page} / ${pageCount}`;
             previous.disabled = pagination.page === 1;
             next.disabled = pagination.page === pageCount;
@@ -125,8 +130,11 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
 
 
     let timer = 0;
-    search.value = readState().search ?? '';
-    search.addEventListener('input', () => {
+    if (search) {
+        search.value = readState().search ?? '';
+    }
+
+    search?.addEventListener('input', () => {
         clearTimeout(timer);
         timer = setTimeout(() => {
             writeState({ search: search.value.trim(), page: null });
@@ -134,7 +142,7 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
         }, SEARCH_DELAY);
     });
     signal.addEventListener('abort', () => clearTimeout(timer));
-    bar.addEventListener('filters:change', () => {
+    bar?.addEventListener('filters:change', () => {
         writeState({ page: null });
         load();
     }, { signal });
@@ -145,5 +153,5 @@ export function createTable(view, signal, { url, unit, columns, getHref }) {
         }
     });
 
-    return load();
+    return { ready: load(), reload: load };
 }

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Diyametrik.Web.Controllers
 {
-    [AllowAnonymous]
     [Route("")]
     public sealed class DashboardController : BaseController
     {
@@ -19,11 +18,13 @@ namespace Diyametrik.Web.Controllers
 
 
         [HttpGet("panel")]
+        [AllowAnonymous]
         public IActionResult Index()
             => View();
 
 
         [HttpGet("panel/veri")]
+        [AllowAnonymous]
         public async Task<IActionResult> Get([FromQuery] MeasurementFilterRequestDto request, CancellationToken ct)
         {
             var response = await _service.Dashboard.GetAsync(request, ct);
@@ -32,14 +33,29 @@ namespace Diyametrik.Web.Controllers
 
 
         [HttpGet("karsilastir")]
+        [AllowAnonymous]
         public IActionResult Comparison()
             => View();
 
 
         [HttpGet("karsilastir/veri")]
+        [AllowAnonymous]
         public async Task<IActionResult> Compare([FromQuery] ComparisonRequestDto request, CancellationToken ct)
         {
             var response = await _service.Dashboard.CompareAsync(request, ct);
+            return OkResponse(response);
+        }
+
+
+        [HttpGet("yonetim")]
+        public IActionResult Management()
+            => View();
+
+
+        [HttpGet("yonetim/veri")]
+        public async Task<IActionResult> GetManagement(CancellationToken ct)
+        {
+            var response = await _service.Dashboard.GetManagementAsync(ct);
             return OkResponse(response);
         }
     }

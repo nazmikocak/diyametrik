@@ -1,0 +1,15 @@
+@{
+    Layout = "_LayoutManagement";
+    ViewData["Title"] = "Yönetim";
+    ViewData["Page"] = "management";
+}
+<app-page-header title="Yönetim Özeti" silent="true" />
+
+<div class="grid">
+    <app-stat name="visitor" label="Bugünkü Ziyaretçi" />
+    <app-stat name="visit" label="Görüntülenen Sayfa" />
+    <app-stat name="patientVisit" label="Açılan Hasta Sayfası" />
+    <app-stat name="question" label="Yapay Zekaya Sorulan Soru" />
+    <app-chart name="@nameof(ChartType.VisitorsByDay)" title="Son 14 Günde Ziyaretçi" columns="7" />
+    <app-chart name="@nameof(ChartType.VisitsByPage)" title="En Çok Açılan Sayfalar" columns="5" />
+</div>

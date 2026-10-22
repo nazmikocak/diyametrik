@@ -45,6 +45,8 @@
     .icon { width: 15px; height: 15px; }
 }
 
+.table__actions { display: flex; justify-content: flex-end; }
+
 .table__row--link { cursor: pointer; }
 
 .table .table__cell--empty {

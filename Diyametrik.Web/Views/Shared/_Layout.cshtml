@@ -2,6 +2,10 @@
 <html lang="tr">
 <head>
     <partial name="_Head" />
+    @if (IsSectionDefined("Menu"))
+    {
+        <meta name="robots" content="noindex">
+    }
 </head>
 <body>
     <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>

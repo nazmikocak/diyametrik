@@ -1,0 +1,17 @@
+@using Diyametrik.Service.Utilities
+@model CreateMeasurementRequestDto
+@{
+    // The same fields stand in more than one window of the page.
+    var id = Model.GetType().Name;
+}
+<app-input asp-for="MeasuredOn" id="@id-MeasuredOn" max="@TurkeyTimeConverter.FromUtc(DateTime.UtcNow).ToString("yyyy-MM-dd")" />
+<div class="form-grid">
+    <app-input asp-for="Glucose" id="@id-Glucose" />
+    <app-input asp-for="Bmi" id="@id-Bmi" step="0.1" />
+    <app-input asp-for="BloodPressure" id="@id-BloodPressure" />
+    <app-input asp-for="SkinThickness" id="@id-SkinThickness" />
+    <app-input asp-for="Insulin" id="@id-Insulin" />
+    <app-input asp-for="Pregnancies" id="@id-Pregnancies" />
+    <app-input asp-for="Pedigree" id="@id-Pedigree" step="0.001" />
+</div>
+<app-switch asp-for="HasDiabetes" id="@id-HasDiabetes" />

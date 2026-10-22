@@ -85,7 +85,7 @@ function createGroupBars(index, values, getText) {
 
 
 const KINDS = {
-    /** { labels, values, compare, unit, name, describe(index) } */
+    /** { labels, values, compare, isCount, isShare, describe(index) } */
     line(data) {
         const color = getColor('primary');
         const series = [{
@@ -108,7 +108,9 @@ const KINDS = {
             grid: GRID,
             tooltip: createTooltip(item => data.describe(item.dataIndex), 'axis'),
             xAxis: createAxis(true, { data: data.labels, boundaryGap: false }),
-            yAxis: createAxis(false, { scale: true, splitNumber: 4 }),
+            yAxis: createAxis(false, data.isShare
+                ? { min: 0, max: 1, interval: .25, axisLabel: { ...createAxis(false).axisLabel, formatter: formatPercent } }
+                : { scale: !data.isCount, minInterval: data.isCount ? 1 : 0, splitNumber: 4 }),
             series
         };
     },
@@ -192,6 +194,21 @@ const KINDS = {
             xAxis: createAxis(true, { data: data.labels }),
             yAxis: createAxis(false, { splitNumber: 4 }),
             series: [{ type: 'bar', data: data.values, barMaxWidth: 44, barCategoryGap: '28%', itemStyle: { color: getColor('primary'), borderRadius: [5, 5, 0, 0] } }]
+        };
+    },
+
+    /** { items: [{ name, value }], describe(index) }: the biggest one first */
+    ranks(data) {
+        return {
+            grid: { left: 148, right: 50, top: 2, bottom: 2, outerBoundsMode: 'none' },
+            tooltip: createTooltip(item => data.describe(item.dataIndex)),
+            xAxis: { type: 'value', show: false },
+            yAxis: createAxis(true, {
+                data: data.items.map(item => item.name),
+                inverse: true,
+                axisLabel: { color: getColor('ink'), fontFamily: FONT, fontSize: 14, align: 'left', margin: 146 }
+            }),
+            series: [createGroupBars(0, data.items.map(item => item.value), index => formatNumber(data.items[index].value))]
         };
     },
 

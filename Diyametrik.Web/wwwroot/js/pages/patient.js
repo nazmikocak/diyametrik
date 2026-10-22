@@ -1,7 +1,7 @@
 import { api, showError } from '../api.js';
 import { drawChart, formatNumber } from '../chart.js';
 import { getListSearch } from '../data-table.js';
-import { getRiskName } from '../risk.js';
+import { formatPercent, getRiskName } from '../risk.js';
 
 const EFFECTS = [
     ['Glikoz', 'glucoseEffect'],
@@ -16,6 +16,7 @@ const PLACES = [
     { name: 'Tansiyon', type: 'BloodPressure', unit: ' mmHg' }
 ];
 const ONES = ['', 'inden', 'sinden', 'ünden', 'ünden', 'inden', 'sından', 'sinden', 'inden', 'undan'];
+const date = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const TENS = ['ından', 'undan', 'sinden', 'undan', 'ından', 'sinden', 'ından', 'inden', 'inden', 'ından', 'ünden'];
 
 
@@ -66,6 +67,27 @@ function showPlaces(view, values, level) {
 }
 
 
+function showHistory(card, measurements) {
+    const names = measurements.map(item => date.format(new Date(item.measuredOn)));
+    drawChart(card, {
+        kind: 'line',
+        data: {
+            labels: names,
+            values: measurements.map(item => item.riskScore),
+            isShare: true,
+            describe: index => {
+                const { riskScore, glucose, bmi } = measurements[index];
+                return [names[index], `Diyabet riski: ${formatPercent(riskScore)}`, glucose !== null && `Glikoz: ${glucose} mg/dL`, bmi !== null && `Vücut Kitle İndeksi: ${formatNumber(bmi)}`];
+            }
+        },
+        table: [
+            ['Ölçüm Tarihi', 'Diyabet Riski (%)', 'Glikoz (mg/dL)', 'Vücut Kitle İndeksi'],
+            ...measurements.map((item, index) => [names[index], Math.round(item.riskScore * 100), item.glucose ?? 'Yok', item.bmi ?? 'Yok'])
+        ]
+    });
+}
+
+
 export async function open(view, signal) {
     const root = view.querySelector('[data-patient]');
     const address = `/hastalar/${root.dataset.patient}`;
@@ -112,10 +134,26 @@ export async function open(view, signal) {
         }
     };
 
+    const loadHistory = async () => {
+        const card = view.querySelector('[data-chart="PatientHistory"]');
+        if (!card) {
+            return;
+        }
+
+        try {
+            const { data } = await api.get(`${address}/olcumler`);
+            if (!signal.aborted) {
+                showHistory(card, data);
+            }
+        } catch (error) {
+            showError(error);
+        }
+    };
+
     // Only a moved slider is sent; the others keep the patient's own values, also the missing ones.
     root.addEventListener('input', event => {
         changes[event.target.name] = event.target.value;
         loadRisk();
     });
-    await Promise.all([loadRisk(), loadPlaces()]);
+    await Promise.all([loadRisk(), loadPlaces(), loadHistory()]);
 }
