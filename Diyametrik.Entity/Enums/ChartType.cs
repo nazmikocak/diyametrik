@@ -11,6 +11,9 @@ namespace Diyametrik.Entity.Enums
         ComparisonGlucose,
         PatientRisk,
         PatientRiskEffects,
-        PatientAgeGroup
+        PatientAgeGroup,
+        PatientHistory,
+        VisitorsByDay,
+        VisitsByPage
     }
 }
