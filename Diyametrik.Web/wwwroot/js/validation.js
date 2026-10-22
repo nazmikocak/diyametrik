@@ -151,7 +151,9 @@ export function initValidation() {
     // A value the server has rejected is checked on every key from the start.
     document.querySelectorAll('[data-field] [aria-invalid="true"]').forEach(control => control.dataset.checked = 'true');
     // The browser would show its own bubbles in its own language.
-    document.querySelectorAll('form').forEach(form => form.noValidate = true);
+    const quiet = () => document.querySelectorAll('form').forEach(form => form.noValidate = true);
+    quiet();
+    document.addEventListener('page:open', quiet);
 
     document.addEventListener('focusout', event => {
         const control = event.target;

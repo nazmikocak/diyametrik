@@ -2,6 +2,8 @@ using System.Security.Claims;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Enums;
 using Diyametrik.Web.Utilities;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,5 +38,28 @@ namespace Diyametrik.Web.Controllers
 
         protected IActionResult CreatedResponse<T>(T data, string? message = null)
             => StatusCode(StatusCodes.Status201Created, ApiResponseDto<T>.Success(data, HttpContext.GetTraceId(), message));
+
+
+        /// <summary>
+        /// Writes the session cookie; its version ends the session when the account changes.
+        /// </summary>
+        protected async Task RefreshUserCookieAsync(SessionResponseDto session)
+        {
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, session.Id.ToString()),
+                new(ClaimTypes.Name, $"{session.FirstName} {session.LastName}"),
+                new(ClaimTypes.Role, session.Role.ToString())
+            };
+            if (session.UpdatedAt is not null)
+            {
+                claims.Add(new Claim(ClaimTypes.Version, session.UpdatedAt.Value.ToString("O")));
+            }
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)),
+                new AuthenticationProperties { IsPersistent = true });
+        }
     }
 }

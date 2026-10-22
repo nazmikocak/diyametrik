@@ -1,0 +1,16 @@
+@model LogInRequestDto
+@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = "Yönetici Girişi";
+    ViewData["Page"] = "log-in";
+}
+<div class="log-in">
+    <form class="log-in__form stack" action="/giris" method="post" data-next="@Model.ReturnUrl">
+        <a class="log-in__logo" href="/"><app-logo /></a>
+        <h1>Yönetici Girişi</h1>
+        <app-input asp-for="Email" autocomplete="username" autofocus />
+        <app-input asp-for="Password" autocomplete="current-password" />
+        <app-button type="submit" wide="true" loading-text="Giriş Yapılıyor">Giriş Yap</app-button>
+    </form>
+    <div class="log-in__art"><canvas data-hexagon aria-hidden="true"></canvas></div>
+</div>

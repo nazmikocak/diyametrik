@@ -39,9 +39,23 @@ namespace Diyametrik.Web.TagHelpers
             output.AddClass("field", HtmlEncoder.Default);
             output.Attributes.SetAttribute("data-field", string.Empty);
             output.Content.AppendHtml(label);
-            output.Content.AppendHtml(control);
 
-            if (control.Attributes.TryGetValue("type", out var type) && string.Equals(type, "date", StringComparison.Ordinal))
+            control.Attributes.TryGetValue("type", out var type);
+            if (string.Equals(type, "password", StringComparison.Ordinal))
+            {
+                var show = Markup.IconButton("eye", "Şifreyi Göster");
+                show.Attributes["data-password-toggle"] = string.Empty;
+                var box = Markup.Element("div", "field__password");
+                box.InnerHtml.AppendHtml(control);
+                box.InnerHtml.AppendHtml(show);
+                output.Content.AppendHtml(box);
+            }
+            else
+            {
+                output.Content.AppendHtml(control);
+            }
+
+            if (string.Equals(type, "date", StringComparison.Ordinal))
             {
                 // The calendar of the browser cannot be styled; date.js opens the one of the site.
                 control.Attributes["class"] = "visually-hidden";

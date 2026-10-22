@@ -83,6 +83,17 @@ input[type="number"].field__control {
     .field__message { color: $color-danger; font-weight: $weight-medium; }
 }
 
+.field__password {
+    position: relative;
+
+    .field__control { padding-right: $size-touch + $space-1; }
+
+    // The browser would draw a second button for the same thing.
+    .field__control::-ms-reveal { display: none; }
+
+    .button { position: absolute; top: 0; right: 0; }
+}
+
 .password-rules {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,0 +1,38 @@
+@use "sass:map";
+@use "../variables" as *;
+
+.log-in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 560px;
+    overflow: hidden;
+    border: 1px solid $color-panel-line;
+    border-radius: $radius-xl;
+    background: $color-panel;
+    box-shadow: $shadow-card;
+}
+
+.log-in__form {
+    align-content: center;
+    padding: clamp(#{$space-6}, 5vw, 64px);
+
+    h1 { margin: $space-4 0 $space-1; }
+}
+
+.log-in__logo { justify-self: start; border-radius: $radius-md; color: $color-ink; }
+
+// A dark band in both themes, so the dots always take the colors of the dark one.
+.log-in__art {
+    --color-primary: #{map.get($theme-dark, primary)};
+    --color-risk-high: #{map.get($theme-dark, risk-high)};
+    display: grid;
+    place-items: center;
+    background: $color-band;
+
+    canvas { width: 80%; height: 80%; }
+}
+
+@media screen and (max-width: $screen-tablet) {
+    .log-in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .log-in__art { order: -1; height: 260px; }
+}

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Dapper;
@@ -13,10 +14,12 @@ using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Mappings;
 using Diyametrik.Web.Handlers;
 using Diyametrik.Web.Utilities;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 
 namespace Diyametrik.Web.Extensions
 {
@@ -25,6 +28,15 @@ namespace Diyametrik.Web.Extensions
         public static void ConfigureSettings(this IServiceCollection services, IConfiguration configuration)
         {
             services.Configure<AppSettings>(configuration.GetSection(AppSettings.SectionName));
+            services.Configure<AuthSettings>(configuration.GetSection(AuthSettings.SectionName));
+
+            // Without its own key the hash of a visitor could be calculated again from an address.
+            services.AddOptions<VisitorSettings>()
+                .Bind(configuration.GetSection(VisitorSettings.SectionName))
+                .Validate(
+                    settings => Convert.TryFromBase64String(settings.HashKey, new byte[settings.HashKey.Length], out var length) && length >= 32,
+                    "VisitorSettings:HashKey must be a Base64 text of at least 32 bytes.")
+                .ValidateOnStart();
         }
 
 
@@ -62,6 +74,27 @@ namespace Diyametrik.Web.Extensions
 
                         context.Response.Redirect(context.RedirectUri);
                         return Task.CompletedTask;
+                    };
+                    options.Events.OnValidatePrincipal = async context =>
+                    {
+                        // Files are asked for with the same cookie; only the pages need the check.
+                        if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is null)
+                        {
+                            return;
+                        }
+
+                        var service = context.HttpContext.RequestServices.GetRequiredService<IServiceManager>();
+                        var userId = Guid.Parse(context.Principal!.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                        var session = await service.Auth.GetSessionAsync(userId, context.HttpContext.RequestAborted);
+
+                        // A renewed password changes the stamp, so every older session ends.
+                        if (session is null
+                            || !context.Principal!.IsInRole(session.Role.ToString())
+                            || !string.Equals(context.Principal!.FindFirstValue(ClaimTypes.Version), session.UpdatedAt?.ToString("O"), StringComparison.Ordinal))
+                        {
+                            context.RejectPrincipal();
+                            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        }
                     };
                     options.Events.OnRedirectToAccessDenied = context =>
                     {
@@ -132,6 +165,10 @@ namespace Diyametrik.Web.Extensions
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+                options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+
                 // The file holds every patient, so it costs more than a page of the list.
                 options.AddPolicy("export", context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
@@ -155,21 +192,28 @@ namespace Diyametrik.Web.Extensions
 
         public static void RegisterRepositories(this IServiceCollection services)
         {
+            services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IMeasurementRepository, MeasurementRepository>();
+            services.AddScoped<IVisitRepository, VisitRepository>();
         }
 
 
         public static void RegisterServices(this IServiceCollection services)
         {
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IUserService, UserService>();
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IPatientService, PatientService>();
+            services.AddScoped<IMeasurementService, MeasurementService>();
+            services.AddScoped<IVisitService, VisitService>();
         }
 
 
         public static void RegisterInfrastructures(this IServiceCollection services)
         {
             services.AddSingleton<IPasswordHasher, PasswordHasher>();
+            services.AddSingleton<IVisitorHasher, VisitorHasher>();
         }
 
 

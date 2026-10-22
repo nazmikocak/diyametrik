@@ -1,4 +1,5 @@
 using Diyametrik.Web.Extensions;
+using Diyametrik.Web.Handlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,7 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<VisitorMiddleware>();
 
 app.MapStaticAssets();
 app.MapControllers();

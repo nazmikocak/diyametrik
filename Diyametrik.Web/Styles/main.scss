@@ -27,5 +27,7 @@
 @use "components/toast";
 
 @use "layouts/app";
+@use "layouts/auth";
 
+@use "pages/log-in";
 @use "pages/showcase";
