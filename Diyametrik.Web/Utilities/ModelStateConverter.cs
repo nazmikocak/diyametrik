@@ -24,9 +24,11 @@ namespace Diyametrik.Web.Utilities
 
         private static Dictionary<string, string[]> ToErrorDetails(this ActionContext context)
         {
-            // A value of the wrong type is reported under a JSON path with an English text of the JSON reader.
+            // A value of the wrong type is reported under a JSON path with an English text of the JSON reader. The whole
+            // request is then reported as missing too, which says nothing to the user.
+            var isUnreadable = context.ModelState.Keys.Any(key => key.StartsWith('$'));
             return context.ModelState
-                .Where(entry => entry.Value is { Errors.Count: > 0 })
+                .Where(entry => entry.Value is { Errors.Count: > 0 } && (!isUnreadable || entry.Key.StartsWith('$')))
                 .ToDictionary(
                     entry => ToFieldName(entry.Key),
                     entry => entry.Key.StartsWith('$')
