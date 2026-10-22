@@ -903,6 +903,45 @@ END;
 GO
 
 -- ==============================================================================
+-- Method:      UserRepository.ActivateSuperAdminAsync
+-- Description: Gives the super admin the first address and password, once.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_activate_super_admin
+    @p_email NVARCHAR(254),
+    @p_password_hash NVARCHAR(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @id UNIQUEIDENTIFIER =
+    (
+        SELECT id
+        FROM users WITH (UPDLOCK)
+        WHERE role = N'SuperAdmin' AND password_hash IS NULL AND deleted_at IS NULL
+    );
+
+    UPDATE users
+    SET email = @p_email, password_hash = @p_password_hash, updated_at = SYSUTCDATETIME()
+    WHERE id = @id;
+
+    SELECT
+        id,
+        role,
+        first_name,
+        last_name,
+        email,
+        password_hash,
+        is_active,
+        last_login_at,
+        created_at,
+        updated_at
+    FROM users
+    WHERE id = @id;
+END;
+GO
+
+-- ==============================================================================
 -- Method:      UserRepository.UpdateLastLoginAsync
 -- Description: Writes the time of a sign-in; updated_at must stay the same.
 -- ==============================================================================

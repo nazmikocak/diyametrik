@@ -28,7 +28,7 @@ namespace Diyametrik.Web.Extensions
         public static void ConfigureSettings(this IServiceCollection services, IConfiguration configuration)
         {
             services.Configure<AppSettings>(configuration.GetSection(AppSettings.SectionName));
-            services.Configure<AuthSettings>(configuration.GetSection(AuthSettings.SectionName));
+            services.Configure<AdminSettings>(configuration.GetSection(AdminSettings.SectionName));
 
             // Without its own key the hash of a visitor could be calculated again from an address.
             services.AddOptions<VisitorSettings>()

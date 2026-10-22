@@ -40,6 +40,11 @@ namespace Diyametrik.Repository.Abstract
         Task<User> UpdatePasswordAsync(Guid id, string passwordHash, IUnitOfWork unitOfWork, CancellationToken ct = default);
 
         /// <summary>
+        /// Gives the super admin the first e-mail address and password; <c>null</c> when the account already has a password.
+        /// </summary>
+        Task<User?> ActivateSuperAdminAsync(string email, string passwordHash, IUnitOfWork unitOfWork, CancellationToken ct = default);
+
+        /// <summary>
         /// Writes the time of a sign-in without touching <c>UpdatedAt</c>.
         /// </summary>
         Task<User> UpdateLastLoginAsync(Guid id, IUnitOfWork unitOfWork, CancellationToken ct = default);

@@ -111,6 +111,18 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
+        public async Task<User?> ActivateSuperAdminAsync(string email, string passwordHash, IUnitOfWork unitOfWork, CancellationToken ct = default)
+        {
+            return await unitOfWork.Connection.QuerySingleOrDefaultAsync<User>(new CommandDefinition(
+                "usp_activate_super_admin",
+                new { p_email = email, p_password_hash = passwordHash },
+                transaction: unitOfWork.Transaction,
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: ct));
+        }
+
+
+        /// <inheritdoc />
         public async Task<User> UpdateLastLoginAsync(Guid id, IUnitOfWork unitOfWork, CancellationToken ct = default)
         {
             return await unitOfWork.Connection.QuerySingleAsync<User>(new CommandDefinition(

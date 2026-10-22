@@ -3,7 +3,6 @@ using System.Text;
 using AutoMapper;
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
-using Diyametrik.Entity.Enums;
 using Diyametrik.Infrastructure.Security;
 using Diyametrik.Infrastructure.Settings;
 using Diyametrik.Repository.Abstract;
@@ -20,7 +19,7 @@ namespace Diyametrik.Service.Concrete
         private readonly IUnitOfWork _unitOfWork;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IMapper _mapper;
-        private readonly AuthSettings _settings;
+        private readonly AdminSettings _settings;
 
 
         public AuthService(
@@ -28,7 +27,7 @@ namespace Diyametrik.Service.Concrete
             IUnitOfWork unitOfWork,
             IPasswordHasher passwordHasher,
             IMapper mapper,
-            IOptions<AuthSettings> settings)
+            IOptions<AdminSettings> settings)
         {
             _repository = repository;
             _unitOfWork = unitOfWork;
@@ -43,14 +42,15 @@ namespace Diyametrik.Service.Concrete
         {
             var user = await _repository.User.GetByEmailAsync(request.Email.Trim(), ct);
 
-            // The super admin comes from the seed script without a password.
-            var isFirstLogin = user is { Role: UserRole.SuperAdmin, PasswordHash: null }
-                && _settings.InitialPassword.Length > 0
-                && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(request.Password), Encoding.UTF8.GetBytes(_settings.InitialPassword));
+            // The super admin comes from the seed script without a password and takes both values from the settings.
+            var isFirstLogin = user?.PasswordHash is null
+                && _settings.Password.Length > 0
+                && string.Equals(request.Email.Trim(), _settings.Email.Trim(), StringComparison.OrdinalIgnoreCase)
+                && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(request.Password), Encoding.UTF8.GetBytes(_settings.Password));
 
             // Always verified, so the answer takes the same time for an unknown address.
             var isPasswordCorrect = _passwordHasher.VerifyPassword(request.Password, user?.PasswordHash);
-            if (user is not { IsActive: true } || (!isFirstLogin && !isPasswordCorrect))
+            if (!isFirstLogin && (user is not { IsActive: true } || !isPasswordCorrect))
             {
                 throw new BadRequestException("E-posta adresi veya şifre hatalı.", ErrorCodes.InvalidCredentials);
             }
@@ -60,10 +60,11 @@ namespace Diyametrik.Service.Concrete
             {
                 if (isFirstLogin)
                 {
-                    await _repository.User.UpdatePasswordAsync(user.Id, _passwordHasher.HashPassword(request.Password), _unitOfWork, ct);
+                    user = await _repository.User.ActivateSuperAdminAsync(_settings.Email.Trim().ToLowerInvariant(), _passwordHasher.HashPassword(request.Password), _unitOfWork, ct)
+                        ?? throw new BadRequestException("E-posta adresi veya şifre hatalı.", ErrorCodes.InvalidCredentials);
                 }
 
-                user = await _repository.User.UpdateLastLoginAsync(user.Id, _unitOfWork, ct);
+                user = await _repository.User.UpdateLastLoginAsync(user!.Id, _unitOfWork, ct);
 
                 await _unitOfWork.CommitAsync(ct);
             }
