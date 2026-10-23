@@ -27,16 +27,9 @@ namespace Diyametrik.Web.Extensions
     {
         public static void ConfigureSettings(this IServiceCollection services, IConfiguration configuration)
         {
-            services.Configure<AppSettings>(configuration.GetSection(AppSettings.SectionName));
-            services.Configure<AdminSettings>(configuration.GetSection(AdminSettings.SectionName));
-
-            // Without its own key the hash of a visitor could be calculated again from an address.
-            services.AddOptions<VisitorSettings>()
-                .Bind(configuration.GetSection(VisitorSettings.SectionName))
-                .Validate(
-                    settings => Convert.TryFromBase64String(settings.HashKey, new byte[settings.HashKey.Length], out var length) && length >= 32,
-                    "VisitorSettings:HashKey must be a Base64 text of at least 32 bytes.")
-                .ValidateOnStart();
+            services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
+            services.Configure<AdminSettings>(configuration.GetSection("AdminSettings"));
+            services.Configure<VisitorSettings>(configuration.GetSection("VisitorSettings"));
         }
 
 

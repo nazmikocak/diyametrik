@@ -8,12 +8,19 @@ namespace Diyametrik.Infrastructure.Security
 {
     public sealed class VisitorHasher : IVisitorHasher
     {
+        private const int MinKeyLength = 32;
+
         private readonly byte[] _key;
 
 
         public VisitorHasher(IOptions<VisitorSettings> settings)
         {
             _key = Convert.FromBase64String(settings.Value.HashKey);
+
+            if (_key.Length < MinKeyLength)
+            {
+                throw new InvalidOperationException("VisitorSettings:HashKey must be a Base64 text of at least 32 bytes.");
+            }
         }
 
 

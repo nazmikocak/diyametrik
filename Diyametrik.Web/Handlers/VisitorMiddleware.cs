@@ -22,15 +22,17 @@ namespace Diyametrik.Web.Handlers
         private static readonly string[] Robots = ["bot", "crawl", "spider", "slurp", "headless", "lighthouse", "preview", "facebookexternalhit"];
 
         private readonly RequestDelegate _next;
+        private readonly IVisitorHasher _visitorHasher;
 
 
-        public VisitorMiddleware(RequestDelegate next)
+        public VisitorMiddleware(RequestDelegate next, IVisitorHasher visitorHasher)
         {
             _next = next;
+            _visitorHasher = visitorHasher;
         }
 
 
-        public async Task InvokeAsync(HttpContext context, IServiceManager service, IVisitorHasher hasher)
+        public async Task InvokeAsync(HttpContext context, IServiceManager service)
         {
             await _next(context);
 
@@ -43,7 +45,7 @@ namespace Diyametrik.Web.Handlers
             var path = context.Request.Path.Value!.ToLowerInvariant();
             path = path.Length > 1 ? path.TrimEnd('/') : path;
             var day = DateOnly.FromDateTime(TurkeyTimeConverter.FromUtc(DateTime.UtcNow));
-            var hash = hasher.Hash(context.Connection.RemoteIpAddress?.ToString() ?? string.Empty, userAgent, day);
+            var hash = _visitorHasher.Hash(context.Connection.RemoteIpAddress?.ToString() ?? string.Empty, userAgent, day);
 
             try
             {
