@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Infrastructure.Agents;
 using Diyametrik.Infrastructure.Settings;
@@ -14,6 +15,7 @@ namespace Diyametrik.Infrastructure.Clients
     public sealed class LlmClient : ILlmClient, IDisposable
     {
         private const int MaxToolRounds = 5;
+        private const string LastRoundMessage = "These are the numbers for my question. Write the answer now, without another chart or query:";
 
         private readonly LlmSettings _llmSettings;
         private readonly IAnalysisAgents _analysisAgents;
@@ -117,7 +119,25 @@ namespace Diyametrik.Infrastructure.Clients
             return new FallbackChatClient(_chatClients.Value)
                 .AsBuilder()
                 .UseFunctionInvocation(configure: functionInvokingChatClient => functionInvokingChatClient.MaximumIterationsPerRequest = MaxToolRounds)
+                .Use(getResponseFunc: null, getStreamingResponseFunc: StreamRound)
                 .Build();
+        }
+
+
+        // After the last round the tools are taken away, but Gemini still tries to call one and writes no answer, even when
+        // calls are forbidden. It writes when it sees the results as text and no earlier call.
+        private static IAsyncEnumerable<ChatResponseUpdate> StreamRound(IEnumerable<AiChatMessage> messages, ChatOptions? options, IChatClient chatClient, CancellationToken ct)
+        {
+            List<AiChatMessage> chatMessages = [.. messages];
+            var results = chatMessages.SelectMany(chatMessage => chatMessage.Contents).OfType<FunctionResultContent>().Select(content => JsonSerializer.Serialize(content.Result)).ToList();
+
+            if (options?.Tools is not { Count: > 0 } && results.Count > 0)
+            {
+                chatMessages.RemoveAll(chatMessage => chatMessage.Contents.Any(content => content is FunctionCallContent or FunctionResultContent));
+                chatMessages.Add(new AiChatMessage(ChatRole.User, $"{LastRoundMessage}\n{string.Join('\n', results)}"));
+            }
+
+            return chatClient.GetStreamingResponseAsync(chatMessages, options, ct);
         }
     }
 }
