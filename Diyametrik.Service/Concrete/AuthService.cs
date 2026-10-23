@@ -42,7 +42,6 @@ namespace Diyametrik.Service.Concrete
         {
             var user = await _repository.User.GetByEmailAsync(request.Email.Trim(), ct);
 
-            // The super admin comes from the seed script without a password and takes both values from the settings.
             var isFirstLogin = user?.PasswordHash is null
                 && _settings.Password.Length > 0
                 && string.Equals(request.Email.Trim(), _settings.Email.Trim(), StringComparison.OrdinalIgnoreCase)

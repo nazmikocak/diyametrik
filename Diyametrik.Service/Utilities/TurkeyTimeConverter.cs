@@ -9,14 +9,20 @@ namespace Diyametrik.Service.Utilities
 
 
         public static DateTime FromUtc(DateTime utc)
-            => TimeZoneInfo.ConvertTimeFromUtc(utc, Zone);
+        {
+            return TimeZoneInfo.ConvertTimeFromUtc(utc, Zone);
+        }
 
 
         public static DateTime? FromUtc(DateTime? utc)
-            => utc is null ? null : FromUtc(utc.Value);
+        {
+            return utc is null ? null : FromUtc(utc.Value);
+        }
 
 
         public static DateTime ToUtc(DateTime local)
-            => TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Zone);
+        {
+            return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Zone);
+        }
     }
 }

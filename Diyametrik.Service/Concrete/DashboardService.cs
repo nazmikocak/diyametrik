@@ -23,7 +23,6 @@ namespace Diyametrik.Service.Concrete
         /// <inheritdoc />
         public async Task<DashboardResponseDto> GetAsync(MeasurementFilterRequestDto request, CancellationToken ct = default)
         {
-            // "true,false" is not a bool: both answers together filter nothing.
             bool? hasDiabetes = bool.TryParse(request.HasDiabetes, out var value) ? value : null;
 
             var summary = await _repository.Measurement.GetSummaryAsync(
@@ -54,7 +53,6 @@ namespace Diyametrik.Service.Concrete
             var groups = new List<ComparisonGroupResponseDto>();
             foreach (var filter in new[] { request.First, request.Second })
             {
-                // "true,false" is not a bool: both answers together filter nothing.
                 bool? hasDiabetes = bool.TryParse(filter.HasDiabetes, out var value) ? value : null;
 
                 var summary = await _repository.Measurement.GetSummaryAsync(

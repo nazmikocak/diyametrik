@@ -33,7 +33,6 @@ namespace Diyametrik.Service.Concrete
         /// <inheritdoc />
         public async Task<PaginationResponseDto<PatientResponseDto>> GetAllAsync(PatientFilterRequestDto request, MeasurementFilterRequestDto filter, CancellationToken ct = default)
         {
-            // "true,false" is not a bool: both answers together filter nothing.
             bool? hasDiabetes = bool.TryParse(filter.HasDiabetes, out var value) ? value : null;
 
             var patients = await _repository.Patient.GetAllAsync(
@@ -54,7 +53,6 @@ namespace Diyametrik.Service.Concrete
         /// <inheritdoc />
         public async Task<byte[]> ExportAsync(PatientFilterRequestDto request, MeasurementFilterRequestDto filter, CancellationToken ct = default)
         {
-            // "true,false" is not a bool: both answers together filter nothing.
             bool? hasDiabetes = bool.TryParse(filter.HasDiabetes, out var value) ? value : null;
 
             var patients = await _repository.Patient.GetAllAsync(
@@ -104,7 +102,6 @@ namespace Diyametrik.Service.Concrete
         /// <inheritdoc />
         public async Task<List<FilterCountResponseDto>> GetFilterCountsAsync(MeasurementFilterRequestDto filter, CancellationToken ct = default)
         {
-            // "true,false" is not a bool: both answers together filter nothing.
             bool? hasDiabetes = bool.TryParse(filter.HasDiabetes, out var value) ? value : null;
 
             return await _repository.Measurement.GetFilterCountsAsync(
@@ -136,14 +133,18 @@ namespace Diyametrik.Service.Concrete
 
         /// <inheritdoc />
         public async Task<RiskSimulationResponseDto> SimulateRiskAsync(Guid id, RiskSimulationRequestDto request, CancellationToken ct = default)
-            => await _repository.Measurement.GetRiskSimulationAsync(id, request.Glucose, request.Bmi, request.Age, ct)
+        {
+            return await _repository.Measurement.GetRiskSimulationAsync(id, request.Glucose, request.Bmi, request.Age, ct)
                 ?? throw new NotFoundException("Aradığınız hasta bulunamadı.", ErrorCodes.PatientNotFound);
+        }
 
 
         /// <inheritdoc />
         public async Task<List<AgeGroupValueResponseDto>> GetAgeGroupValuesAsync(Guid id, CancellationToken ct = default)
-            => await _repository.Measurement.GetAgeGroupValuesAsync(id, ct)
+        {
+            return await _repository.Measurement.GetAgeGroupValuesAsync(id, ct)
                 ?? [];
+        }
 
 
         /// <inheritdoc />
@@ -198,7 +199,6 @@ namespace Diyametrik.Service.Concrete
             var measurements = await _repository.Measurement.GetAllByPatientIdAsync(id, ct)
                 ?? throw new NotFoundException("Aradığınız hasta bulunamadı.", ErrorCodes.PatientNotFound);
 
-            // The new birth date has to fit the older measurements too.
             var measurement = measurements[^1];
             MeasurementDateValidator.EnsureValid(request.BirthDate!.Value, request.MeasuredOn!.Value);
             foreach (var older in measurements.SkipLast(1))
@@ -243,7 +243,6 @@ namespace Diyametrik.Service.Concrete
                 throw;
             }
 
-            // A new day can make another measurement the latest one.
             patient = await _repository.Patient.GetByIdAsync(id, ct)
                 ?? throw new NotFoundException("Aradığınız hasta bulunamadı.", ErrorCodes.PatientNotFound);
             return _mapper.Map<PatientResponseDto>(patient);

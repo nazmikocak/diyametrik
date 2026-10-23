@@ -64,11 +64,9 @@ namespace Diyametrik.Service.Concrete
                 return _mapper.Map<ChartCommentResponseDto>(chartComment);
             }
 
-            // Read the same data that the chart shows, without names.
             var groups = new List<object?>();
             foreach (var filter in isPatientChart ? [] : isComparison ? new[] { request.First, request.Second } : [request.First])
             {
-                // "true,false" is not a bool: both answers together filter nothing.
                 bool? hasDiabetes = bool.TryParse(filter.HasDiabetes, out var value) ? value : null;
 
                 groups.Add(chartType switch
@@ -137,7 +135,6 @@ namespace Diyametrik.Service.Concrete
             }
             catch (SqlException ex) when (ex.Number is 2601 or 2627 && ex.Message.Contains("uq_chart_comments_chart_type_filter_key_patient_id"))
             {
-                // Another visitor asked for the same comment at the same time and theirs was saved first; both are right.
                 await _unitOfWork.RollbackAsync(ct);
             }
             catch

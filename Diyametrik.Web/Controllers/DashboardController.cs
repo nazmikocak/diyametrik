@@ -20,7 +20,9 @@ namespace Diyametrik.Web.Controllers
         [HttpGet("panel")]
         [AllowAnonymous]
         public IActionResult Index()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpGet("panel/veri")]
@@ -35,7 +37,9 @@ namespace Diyametrik.Web.Controllers
         [HttpGet("karsilastir")]
         [AllowAnonymous]
         public IActionResult Comparison()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpGet("karsilastir/veri")]
@@ -49,7 +53,9 @@ namespace Diyametrik.Web.Controllers
 
         [HttpGet("yonetim")]
         public IActionResult Management()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpGet("yonetim/veri")]

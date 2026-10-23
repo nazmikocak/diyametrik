@@ -30,19 +30,27 @@ namespace Diyametrik.Web.Controllers
 
 
         protected IActionResult OkResponse<T>(T data, string? message = null)
-            => Ok(ApiResponseDto<T>.Success(data, HttpContext.GetTraceId(), message));
+        {
+            return Ok(ApiResponseDto<T>.Success(data, HttpContext.GetTraceId(), message));
+        }
 
 
         protected IActionResult OkResponse<T>(PaginationResponseDto<T> page, string? message = null)
-            => Ok(ApiResponseDto<List<T>>.Success(page.Items, page.Pagination, HttpContext.GetTraceId(), message));
+        {
+            return Ok(ApiResponseDto<List<T>>.Success(page.Items, page.Pagination, HttpContext.GetTraceId(), message));
+        }
 
 
         protected IActionResult OkResponse(string? message = null)
-            => Ok(ApiResponseDto<object>.Success(HttpContext.GetTraceId(), message));
+        {
+            return Ok(ApiResponseDto<object>.Success(HttpContext.GetTraceId(), message));
+        }
 
 
         protected IActionResult CreatedResponse<T>(T data, string? message = null)
-            => StatusCode(StatusCodes.Status201Created, ApiResponseDto<T>.Success(data, HttpContext.GetTraceId(), message));
+        {
+            return StatusCode(StatusCodes.Status201Created, ApiResponseDto<T>.Success(data, HttpContext.GetTraceId(), message));
+        }
 
 
         /// <summary>

@@ -18,6 +18,8 @@ namespace Diyametrik.Repository.Utilities
 
         /// <inheritdoc />
         public override DateTime Parse(object value)
-            => DateTime.SpecifyKind((DateTime)value, DateTimeKind.Utc);
+        {
+            return DateTime.SpecifyKind((DateTime)value, DateTimeKind.Utc);
+        }
     }
 }

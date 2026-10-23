@@ -40,7 +40,9 @@ namespace Diyametrik.Web.Controllers
 
         [HttpGet("/yonetim/sorular")]
         public IActionResult Management()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpGet("/yonetim/sorular/liste")]

@@ -60,7 +60,6 @@ namespace Diyametrik.Web.Extensions
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);
                     options.SlidingExpiration = true;
 
-                    // A redirect would give JavaScript the HTML of the sign-in page instead of an error.
                     options.Events.OnRedirectToLogin = context =>
                     {
                         if (context.Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase))
@@ -74,7 +73,6 @@ namespace Diyametrik.Web.Extensions
                     };
                     options.Events.OnValidatePrincipal = async context =>
                     {
-                        // Files are asked for with the same cookie; only the pages need the check.
                         if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is null)
                         {
                             return;
@@ -84,7 +82,6 @@ namespace Diyametrik.Web.Extensions
                         var userId = Guid.Parse(context.Principal!.FindFirstValue(ClaimTypes.NameIdentifier)!);
                         var session = await service.Auth.GetSessionAsync(userId, context.HttpContext.RequestAborted);
 
-                        // A renewed password changes the stamp, so every older session ends.
                         if (session is null
                             || !context.Principal!.IsInRole(session.Role.ToString())
                             || !string.Equals(context.Principal!.FindFirstValue(ClaimTypes.Version), session.UpdatedAt?.ToString("O"), StringComparison.Ordinal))
@@ -106,7 +103,6 @@ namespace Diyametrik.Web.Extensions
 
         public static void ConfigureDataProtection(this IServiceCollection services, IWebHostEnvironment environment)
         {
-            // Without lasting keys every restart signs all users out.
             services.AddDataProtection()
                 .SetApplicationName("Diyametrik")
                 .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(environment.ContentRootPath, "App_Data", "keys")));
@@ -137,7 +133,6 @@ namespace Diyametrik.Web.Extensions
                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
 
-            // The events of the chat are not written by the controllers, so they have their own settings.
             services.ConfigureHttpJsonOptions(options =>
             {
                 options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -172,12 +167,10 @@ namespace Diyametrik.Web.Extensions
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 
-                // Every request can cost an answer of the model; a visitor cannot get around this by changing the browser name.
                 options.AddPolicy("ai", context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 
-                // The file holds every patient, so it costs more than a page of the list.
                 options.AddPolicy("export", context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));

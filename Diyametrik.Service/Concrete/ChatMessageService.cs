@@ -95,7 +95,6 @@ namespace Diyametrik.Service.Concrete
                 throw;
             }
 
-            // Takes no request token: the answer is saved even if the visitor leaves.
             return async channelWriter =>
             {
                 try
@@ -130,7 +129,6 @@ namespace Diyametrik.Service.Concrete
                         isFinished = isFinished || chunk.IsFinal;
                     }
 
-                    // The model can close the stream early without an error; such an answer is only half of one.
                     if (!isFinished || string.IsNullOrWhiteSpace(answer.ToString()))
                     {
                         throw new InvalidOperationException("The model returned an empty or unfinished answer.");
@@ -175,7 +173,6 @@ namespace Diyametrik.Service.Concrete
                     }
                     catch (Exception)
                     {
-                        // The question stays pending and stops counting for the daily limit after five minutes.
                         await _unitOfWork.RollbackAsync();
                     }
 

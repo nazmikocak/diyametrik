@@ -9,7 +9,9 @@ namespace Diyametrik.Web.TagHelpers
     public static class Markup
     {
         public static string ToneClass(Tone tone)
-            => $"tone-{tone.ToString().ToLowerInvariant()}";
+        {
+            return $"tone-{tone.ToString().ToLowerInvariant()}";
+        }
 
 
         /// <summary>

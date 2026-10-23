@@ -10,7 +10,9 @@ namespace Diyametrik.Infrastructure.Security
 
         /// <inheritdoc />
         public string HashPassword(string password)
-            => BCrypt.Net.BCrypt.HashPassword(password, WorkFactor);
+        {
+            return BCrypt.Net.BCrypt.HashPassword(password, WorkFactor);
+        }
 
 
         /// <inheritdoc />

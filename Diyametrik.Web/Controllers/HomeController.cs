@@ -15,7 +15,9 @@ namespace Diyametrik.Web.Controllers
     {
         [HttpGet]
         public IActionResult Index()
-            => View();
+        {
+            return View();
+        }
 
 
         // A failed request of any method is run again here, so the action has no HTTP method.

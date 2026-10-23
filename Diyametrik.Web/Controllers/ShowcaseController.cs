@@ -33,16 +33,22 @@ namespace Diyametrik.Web.Controllers
 
         [HttpGet]
         public IActionResult Index()
-            => View(new ShowcaseRequestDto());
+        {
+            return View(new ShowcaseRequestDto());
+        }
 
 
         [HttpGet("grafikler")]
         public IActionResult Charts()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpPost("kaydet")]
         public IActionResult Save([FromBody] ShowcaseRequestDto request)
-            => OkResponse($"{request.FullName} için örnek kayıt alındı.");
+        {
+            return OkResponse($"{request.FullName} için örnek kayıt alındı.");
+        }
     }
 }

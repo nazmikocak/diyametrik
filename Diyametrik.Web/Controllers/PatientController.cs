@@ -21,7 +21,9 @@ namespace Diyametrik.Web.Controllers
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Index()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpGet("liste")]
@@ -81,7 +83,9 @@ namespace Diyametrik.Web.Controllers
 
         [HttpGet("/yonetim/hastalar")]
         public IActionResult Management()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpPost("/yonetim/hastalar")]

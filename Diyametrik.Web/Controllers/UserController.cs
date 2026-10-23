@@ -24,7 +24,9 @@ namespace Diyametrik.Web.Controllers
 
         [HttpGet]
         public IActionResult Index()
-            => View();
+        {
+            return View();
+        }
 
 
         [HttpGet("liste")]
