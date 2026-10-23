@@ -8,6 +8,8 @@ namespace Diyametrik.Repository.Abstract
         IUserRepository User { get; }
         IPatientRepository Patient { get; }
         IMeasurementRepository Measurement { get; }
+        IChatMessageRepository ChatMessage { get; }
+        IChartCommentRepository ChartComment { get; }
         IVisitRepository Visit { get; }
     }
 }

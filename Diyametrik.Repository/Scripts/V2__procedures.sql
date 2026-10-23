@@ -1119,3 +1119,277 @@ BEGIN
     ORDER BY visit_count DESC, g.page;
 END;
 GO
+
+-- ==============================================================================
+-- Method:      ChatMessageRepository.GetAllAsync
+-- Description: Returns one page of the questions, the newest one first.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_all_chat_messages
+    @p_search NVARCHAR(100) = NULL,
+    @p_sort NVARCHAR(30) = NULL,
+    @p_direction NVARCHAR(4) = NULL,
+    @p_offset INT = 0,
+    @p_limit INT = 2147483647
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        id,
+        visitor_hash,
+        conversation_id,
+        question,
+        answer,
+        chart,
+        status,
+        created_at,
+        updated_at
+    FROM chat_messages
+    WHERE deleted_at IS NULL
+        AND (@p_search IS NULL OR CHARINDEX(@p_search, question) > 0)
+    ORDER BY
+        CASE WHEN @p_sort = N'question' AND @p_direction = N'desc' THEN question END DESC,
+        CASE WHEN @p_sort = N'question' THEN question END,
+        CASE WHEN @p_sort = N'createdAt' AND @p_direction = N'asc' THEN created_at END,
+        created_at DESC,
+        id
+    OFFSET @p_offset ROWS FETCH NEXT @p_limit ROWS ONLY;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChatMessageRepository.GetCountAsync
+-- Description: Returns the number of questions that match the same search.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_chat_message_count
+    @p_search NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT COUNT(*)
+    FROM chat_messages
+    WHERE deleted_at IS NULL
+        AND (@p_search IS NULL OR CHARINDEX(@p_search, question) > 0);
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChatMessageRepository.GetAllByConversationIdAsync
+-- Description: Returns the last answered questions, the oldest one first.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_all_chat_messages_by_conversation_id
+    @p_conversation_id UNIQUEIDENTIFIER,
+    @p_visitor_hash NVARCHAR(64),
+    @p_limit INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        id,
+        visitor_hash,
+        conversation_id,
+        question,
+        answer,
+        chart,
+        status,
+        created_at,
+        updated_at
+    FROM
+    (
+        SELECT TOP (@p_limit)
+            id,
+            visitor_hash,
+            conversation_id,
+            question,
+            answer,
+            chart,
+            status,
+            created_at,
+            updated_at
+        FROM chat_messages
+        WHERE conversation_id = @p_conversation_id
+            AND visitor_hash = @p_visitor_hash
+            AND status = N'Completed'
+            AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    ) m
+    ORDER BY created_at;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChatMessageRepository.GetByIdAsync
+-- Description: Returns a question with its answer.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_chat_message_by_id
+    @p_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        id,
+        visitor_hash,
+        conversation_id,
+        question,
+        answer,
+        chart,
+        status,
+        created_at,
+        updated_at
+    FROM chat_messages
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChatMessageRepository.CreateAsync
+-- Description: Saves a question unless the visitor has used up the day.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_insert_chat_message
+    @p_id UNIQUEIDENTIFIER,
+    @p_visitor_hash NVARCHAR(64),
+    @p_conversation_id UNIQUEIDENTIFIER,
+    @p_question NVARCHAR(500),
+    @p_status NVARCHAR(20),
+    @p_day_start DATETIME2(3),
+    @p_daily_limit INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @question_count INT;
+
+    SELECT @question_count = COUNT(*)
+    FROM chat_messages WITH (UPDLOCK, HOLDLOCK)
+    WHERE visitor_hash = @p_visitor_hash
+        AND created_at >= @p_day_start
+        AND deleted_at IS NULL
+        AND (status = N'Completed' OR (status = N'Pending' AND created_at > DATEADD(MINUTE, -5, SYSUTCDATETIME())));
+
+    IF @question_count >= @p_daily_limit
+    BEGIN
+        THROW 51000, N'usp_insert_chat_message_daily_limit', 1;
+    END;
+
+    INSERT INTO chat_messages (id, visitor_hash, conversation_id, question, status)
+    OUTPUT
+        inserted.id,
+        inserted.visitor_hash,
+        inserted.conversation_id,
+        inserted.question,
+        inserted.answer,
+        inserted.chart,
+        inserted.status,
+        inserted.created_at,
+        inserted.updated_at
+    VALUES (@p_id, @p_visitor_hash, @p_conversation_id, @p_question, @p_status);
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChatMessageRepository.UpdateAsync
+-- Description: Writes the answer of a question.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_update_chat_message
+    @p_id UNIQUEIDENTIFIER,
+    @p_answer NVARCHAR(MAX),
+    @p_chart NVARCHAR(MAX),
+    @p_status NVARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE chat_messages
+    SET
+        answer = @p_answer,
+        chart = @p_chart,
+        status = @p_status,
+        updated_at = SYSUTCDATETIME()
+    OUTPUT
+        inserted.id,
+        inserted.visitor_hash,
+        inserted.conversation_id,
+        inserted.question,
+        inserted.answer,
+        inserted.chart,
+        inserted.status,
+        inserted.created_at,
+        inserted.updated_at
+    WHERE id = @p_id AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChartCommentRepository.GetAsync
+-- Description: Returns the comment of a chart with the same filters.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_get_chart_comment
+    @p_chart_type NVARCHAR(40),
+    @p_filter_key NVARCHAR(400),
+    @p_patient_id UNIQUEIDENTIFIER = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT id, patient_id, chart_type, filter_key, content, created_at, updated_at
+    FROM chart_comments
+    WHERE chart_type = @p_chart_type
+        AND filter_key = @p_filter_key
+        AND (patient_id = @p_patient_id OR (patient_id IS NULL AND @p_patient_id IS NULL))
+        AND deleted_at IS NULL;
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChartCommentRepository.CreateAsync
+-- Description: Saves the comment of a chart.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_insert_chart_comment
+    @p_id UNIQUEIDENTIFIER,
+    @p_patient_id UNIQUEIDENTIFIER,
+    @p_chart_type NVARCHAR(40),
+    @p_filter_key NVARCHAR(400),
+    @p_content NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO chart_comments (id, patient_id, chart_type, filter_key, content)
+    OUTPUT
+        inserted.id,
+        inserted.patient_id,
+        inserted.chart_type,
+        inserted.filter_key,
+        inserted.content,
+        inserted.created_at,
+        inserted.updated_at
+    VALUES (@p_id, @p_patient_id, @p_chart_type, @p_filter_key, @p_content);
+END;
+GO
+
+-- ==============================================================================
+-- Method:      ChartCommentRepository.DeleteAllAsync
+-- Description: Removes every comment, because the data has changed.
+-- ==============================================================================
+
+CREATE OR ALTER PROCEDURE usp_delete_all_chart_comments
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE chart_comments
+    SET deleted_at = SYSUTCDATETIME(), updated_at = SYSUTCDATETIME()
+    WHERE deleted_at IS NULL;
+END;
+GO
