@@ -10,7 +10,7 @@ $theme-light: (
 );
 $theme-dark: (
     primary: #5AD1D3, on-primary: #062428, ink: #EAFAFA, muted: #A5C3C7,
-    surface: #0E262A, background: #07191D, panel: rgba(255, 255, 255, .065), panel-line: rgba(255, 255, 255, .13),
+    surface: #0E262A, background: #07191D, panel: rgba(18, 47, 52, .8), panel-line: rgba(255, 255, 255, .13),
     line: rgba(255, 255, 255, .13), control-line: #64858B, hover: rgba(90, 209, 211, .09), selected: rgba(90, 209, 211, .16),
     danger: #FF8DB8, danger-soft: #43182B,
     glow-1: #0C5F66, glow-2: #123A66, glow-3: #0F4A70, glow-4: rgba(224, 80, 138, .24),
