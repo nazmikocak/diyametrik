@@ -10,7 +10,7 @@ using Microsoft.Extensions.AI;
 namespace Diyametrik.Infrastructure.Tools
 {
     /// <summary>
-    /// The tools of the chat agent: reading the data and showing a chart.
+    /// The tools of the chat agent: reading the data and showing a chart or a stat card.
     /// </summary>
     public sealed class ChatTools
     {
@@ -20,6 +20,7 @@ namespace Diyametrik.Infrastructure.Tools
 
         private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
         private static readonly ChartType[] PanelCharts = [ChartType.GlucoseByAge, ChartType.RiskDistribution, ChartType.GlucoseAndBmi, ChartType.AverageRisk];
+        private static readonly ChartType[] PanelStats = [ChartType.PatientCount, ChartType.AverageGlucose, ChartType.AverageBmi, ChartType.AverageBloodPressure];
 
         private readonly IQueryClient _queryClient;
 
@@ -55,9 +56,18 @@ namespace Diyametrik.Infrastructure.Tools
                     "Draws a new chart under the answer from the rows of a query, in the order of the rows. Returns the first rows."),
 
                 AIFunctionFactory.Create(
-                    ([Description("The name of the chart in the list of the panel charts.")] ChartType chart) => ShowPanelChart(chart, onChart),
+                    ([Description("Short Turkish title that names the number, first letters of the words in upper case.")] string title,
+                     [Description("Short unit such as mg/dL, mmHg or yaş; empty when the title already says it or the value is a percentage.")] string unit,
+                     [Description("Whether the value is a percentage between 0 and 100.")] bool isPercent,
+                     [Description("One T-SQL SELECT statement that returns one row without rounding. First column: the number. Second column, only for an average or a rate of all patients: the same number for the patients with diabetes.")] string query,
+                     CancellationToken ct) => ShowStatAsync(title, unit, isPercent, query, onChart, ct),
+                    "show_stat",
+                    "Shows one number as a stat card under the answer. Returns the number."),
+
+                AIFunctionFactory.Create(
+                    ([Description("The name in the list of the panel charts and stat cards.")] ChartType chart) => ShowPanelChart(chart, onChart),
                     "show_panel_chart",
-                    "Leads the visitor to a chart that is already on the panel, instead of drawing it again.")
+                    "Leads the visitor to a chart or a stat card that is already on the panel, instead of making it again.")
             ];
         }
 
@@ -133,14 +143,48 @@ namespace Diyametrik.Infrastructure.Tools
         }
 
 
-        private static object ShowPanelChart(ChartType chart, Action<ChatChartResponseDto> onChart)
+        private async Task<object> ShowStatAsync(string title, string unit, bool isPercent, string query, Action<ChatChartResponseDto> onChart, CancellationToken ct)
         {
-            if (!PanelCharts.Contains(chart))
+            var (result, error) = await ReadAsync(query, 1, false, ct);
+            if (result is null)
             {
-                return new { error = $"The panel has only these charts: {string.Join(", ", PanelCharts)}." };
+                return new { error };
             }
 
-            onChart(new ChatChartResponseDto { Type = ChatChartType.Panel, PanelChart = chart });
+            if (result.Columns.Count is not (1 or 2) || !result.Rows.Count.Equals(1) || result.IsTruncated)
+            {
+                return new { error = "A stat card needs one row with one or two columns." };
+            }
+
+            var row = result.Rows[0];
+            if (row[0] is null || !row.All(IsNumber))
+            {
+                return new { error = "The columns must be numbers and the first one must have a value." };
+            }
+
+            onChart(new ChatChartResponseDto
+            {
+                Type = ChatChartType.Stat,
+                Title = title.Trim(),
+                Unit = string.IsNullOrWhiteSpace(unit) || isPercent ? null : unit.Trim(),
+                IsPercent = isPercent,
+                DiabeticValue = row.Count is 2 ? ToNumber(row[1]) : null,
+                Points = [new ChatChartPointResponseDto { Value = ToNumber(row[0]) }]
+            });
+
+            return new { isShown = true, row };
+        }
+
+
+        private static object ShowPanelChart(ChartType chart, Action<ChatChartResponseDto> onChart)
+        {
+            var isStat = PanelStats.Contains(chart);
+            if (!isStat && !PanelCharts.Contains(chart))
+            {
+                return new { error = $"The panel has only these: {string.Join(", ", PanelCharts.Concat(PanelStats))}." };
+            }
+
+            onChart(new ChatChartResponseDto { Type = isStat ? ChatChartType.PanelStat : ChatChartType.Panel, PanelChart = chart });
             return new { isShown = true };
         }
 
