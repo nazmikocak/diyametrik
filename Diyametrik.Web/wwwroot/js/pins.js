@@ -1,16 +1,19 @@
-// The answers that the visitor has added to the panel. The browser keeps only their ids; the charts come from the server.
+// The answers that the visitor has added to the panel. The browser keeps only their ids and kinds; the contents come from the server.
 
 import { drawAnswerChart } from './answer-chart.js';
 import { api, showError } from './api.js';
 import { el, iconButton } from './elements.js';
 import { changeCards } from './layout.js';
+import { openPopup } from './popup.js';
+import { drawAnswerStat } from './stat.js';
 
 const KEY = 'pins';
 
 
 function readPins() {
     try {
-        return JSON.parse(localStorage.getItem(KEY)) ?? [];
+        // The first pins were plain ids of charts.
+        return (JSON.parse(localStorage.getItem(KEY)) ?? []).map(pin => pin.id ? pin : { id: pin, isStat: false });
     } catch {
         return [];
     }
@@ -20,7 +23,11 @@ function readPins() {
 const writePins = pins => localStorage.setItem(KEY, JSON.stringify(pins));
 
 
-function createCard(id) {
+function createCard({ id, isStat }) {
+    if (isStat) {
+        return el('div', { class: 'card stat grid__3', 'data-stat': `pin-${id}`, 'data-rows': 6 });
+    }
+
     const menu = iconButton('more', 'Grafik Menüsü');
     menu.dataset.chartMenu = '';
     menu.setAttribute('aria-haspopup', 'menu');
@@ -32,14 +39,30 @@ function createCard(id) {
 
 
 function removePin(id, card) {
-    writePins(readPins().filter(pin => pin !== id));
+    writePins(readPins().filter(pin => pin.id !== id));
     changeCards(() => card.remove());
 }
 
 
-async function fillCard(id, card) {
+function fillStat(id, card, data) {
+    const menu = iconButton('more', 'Kart Menüsü', () => openPopup(menu, [{ value: 'remove', text: 'Panelden Kaldır', icon: 'trash' }],
+        () => removePin(id, card), { isMenu: true }));
+    menu.classList.add('stat__menu');
+    menu.setAttribute('aria-haspopup', 'menu');
+    menu.setAttribute('aria-expanded', 'false');
+    drawAnswerStat(card, data);
+    card.append(menu);
+}
+
+
+async function fillCard({ id, isStat }, card) {
     try {
         const { data } = await api.get(`/sohbet/${id}/grafik`);
+        if (isStat) {
+            fillStat(id, card, data);
+            return;
+        }
+
         card.querySelector('h2').textContent = data.title;
         card.querySelector('.chart').setAttribute('aria-label', data.title);
         drawAnswerChart(card, data, { onRemove: () => removePin(id, card) });
@@ -57,24 +80,25 @@ async function fillCard(id, card) {
 /** Puts the added cards after the cards of the panel; called before the layout of the page is opened. */
 export function placePins(view) {
     const panel = view?.querySelector('[data-layout="dashboard"]');
-    for (const id of panel ? readPins() : []) {
-        const card = createCard(id);
+    for (const pin of panel ? readPins() : []) {
+        const card = createCard(pin);
         panel.append(card);
-        fillCard(id, card);
+        fillCard(pin, card);
     }
 }
 
 
-export function addPin(id) {
+export function addPin(id, isStat) {
     const pins = readPins();
-    if (pins.includes(id)) {
+    if (pins.some(pin => pin.id === id)) {
         return;
     }
 
-    writePins([...pins, id]);
+    const pin = { id, isStat };
+    writePins([...pins, pin]);
     changeCards(panel => {
-        const card = createCard(id);
+        const card = createCard(pin);
         panel.append(card);
-        fillCard(id, card);
+        fillCard(pin, card);
     });
 }

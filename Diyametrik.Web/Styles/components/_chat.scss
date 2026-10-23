@@ -127,6 +127,7 @@
     .legend { gap: $space-2; font-size: $text-sm; }
 }
 
+.chat__answer .stat { border-color: $color-line; box-shadow: none; }
 .chat__actions { display: flex; gap: $space-2; }
 
 .chat__form {

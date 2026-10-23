@@ -10,11 +10,11 @@ const fixed = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximum
 
 
 function showStats(view, summary, isFiltered) {
-    setStat(view, 'patients', formatNumber(summary.patientCount), `${formatNumber(summary.diabeticCount)} kişi diyabetli (${formatPercent(summary.diabeticShare)})`);
+    setStat(view, 'PatientCount', formatNumber(summary.patientCount), `${formatNumber(summary.diabeticCount)} kişi diyabetli (${formatPercent(summary.diabeticShare)})`);
     for (const [name, average, overall, diabetic] of [
-        ['glucose', summary.averageGlucose, summary.overallAverageGlucose, summary.diabeticAverageGlucose],
-        ['bmi', summary.averageBmi, summary.overallAverageBmi, summary.diabeticAverageBmi],
-        ['bloodPressure', summary.averageBloodPressure, summary.overallAverageBloodPressure, summary.diabeticAverageBloodPressure]
+        ['AverageGlucose', summary.averageGlucose, summary.overallAverageGlucose, summary.diabeticAverageGlucose],
+        ['AverageBmi', summary.averageBmi, summary.overallAverageBmi, summary.diabeticAverageBmi],
+        ['AverageBloodPressure', summary.averageBloodPressure, summary.overallAverageBloodPressure, summary.diabeticAverageBloodPressure]
     ]) {
         if (average === null) {
             setStat(view, name, 'Yok');

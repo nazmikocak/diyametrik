@@ -9,10 +9,10 @@
 <partial name="_Filters" />
 
 <div class="grid" data-layout="dashboard">
-    <app-stat name="patients" label="Toplam Hasta" data-rows="6" />
-    <app-stat name="glucose" label="Ortalama Glikoz" unit="mg/dL" data-rows="6" />
-    <app-stat name="bmi" label="Ortalama Vücut Kitle İndeksi" data-rows="6" />
-    <app-stat name="bloodPressure" label="Ortalama Tansiyon" unit="mmHg" data-rows="6" />
+    <app-stat name="@nameof(ChartType.PatientCount)" label="Toplam Hasta" data-rows="6" />
+    <app-stat name="@nameof(ChartType.AverageGlucose)" label="Ortalama Glikoz" unit="mg/dL" data-rows="6" />
+    <app-stat name="@nameof(ChartType.AverageBmi)" label="Ortalama Vücut Kitle İndeksi" data-rows="6" />
+    <app-stat name="@nameof(ChartType.AverageBloodPressure)" label="Ortalama Tansiyon" unit="mmHg" data-rows="6" />
     <app-chart name="@nameof(ChartType.GlucoseByAge)" title="Yaş Grubuna Göre Ortalama Glikoz" columns="7" data-rows="14" />
     <app-chart name="@nameof(ChartType.RiskDistribution)" title="Risk Gruplarına Göre Hasta Sayısı" columns="5" data-rows="14" />
     <app-chart name="@nameof(ChartType.GlucoseAndBmi)" title="Glikoz ve Vücut Kitle İndeksine Göre Hastalar" columns="7" tall="true" data-rows="16" />

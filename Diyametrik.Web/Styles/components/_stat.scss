@@ -33,6 +33,15 @@
     .icon { width: 16px; height: 16px; }
 }
 
+// The menu of a card that the visitor has added
+.stat__menu {
+    position: absolute;
+    top: $space-1;
+    right: $space-1;
+}
+
+.stat:has(.stat__menu) .stat__label { padding-right: $space-6; }
+
 // A unit without its number says nothing.
 [data-stat]:has(.stat__note:empty) small { visibility: hidden; }
 

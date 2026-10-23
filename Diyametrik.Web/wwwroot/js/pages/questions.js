@@ -9,7 +9,9 @@ const RESULTS = {
     Ring: 'Halka Grafik',
     Scatter: 'Dağılım Grafiği',
     Heatmap: 'Isı Haritası',
-    Panel: 'Paneldeki Grafik'
+    Stat: 'İstatistik Kartı',
+    Panel: 'Paneldeki Grafik',
+    PanelStat: 'Paneldeki Kart'
 };
 const time = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 

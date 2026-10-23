@@ -9,9 +9,10 @@ import { el } from './elements.js';
 import { navigateTo } from './navigation.js';
 import { addPin } from './pins.js';
 import { play } from './sound.js';
+import { drawAnswerStat } from './stat.js';
 
 const PANEL = '/panel';
-const WAITING = { show_chart: 'Grafiği çiziyorum', show_panel_chart: 'Paneldeki grafiği buluyorum' };
+const WAITING = { show_chart: 'Grafiği çiziyorum', show_stat: 'Kartı hazırlıyorum', show_panel_chart: 'Panele bakıyorum' };
 
 let root;
 let messages;
@@ -56,7 +57,7 @@ async function showPanelChart(name) {
         await navigateTo(PANEL);
     }
 
-    const card = document.querySelector(`[data-view] [data-chart="${name}"]`);
+    const card = document.querySelector(`[data-view] :is([data-chart="${name}"], [data-stat="${name}"])`);
     card.classList.remove('card--sweep');
     // Reading the width lets the light start again.
     void card.offsetWidth;
@@ -66,23 +67,30 @@ async function showPanelChart(name) {
 
 
 function showChart(answer, chart, id) {
-    if (chart.type === 'Panel') {
+    if (chart.type === 'Panel' || chart.type === 'PanelStat') {
         answer.append(el('div', { class: 'chat__actions' },
-            el('button', { type: 'button', class: 'button', onclick: () => showPanelChart(chart.panelChart) }, 'Grafiğe Git')));
+            el('button', { type: 'button', class: 'button', onclick: () => showPanelChart(chart.panelChart) }, chart.type === 'Panel' ? 'Grafiğe Git' : 'Karta Git')));
         return;
     }
 
-    const card = el('figure', { class: 'chat__chart' }, el('h2', {}, chart.title), el('div', { class: 'chart', role: 'img', 'aria-label': chart.title }));
     const pin = el('button', {
         type: 'button',
         class: 'button',
         'data-sound': 'pin',
         onclick: () => {
-            addPin(id);
+            addPin(id, chart.type === 'Stat');
             pin.textContent = 'Panele Eklendi';
             pin.disabled = true;
         }
     }, 'Panele Ekle');
+    if (chart.type === 'Stat') {
+        const stat = el('figure', { class: 'card stat' });
+        drawAnswerStat(stat, chart);
+        answer.append(stat, el('div', { class: 'chat__actions' }, pin));
+        return;
+    }
+
+    const card = el('figure', { class: 'chat__chart' }, el('h2', {}, chart.title), el('div', { class: 'chart', role: 'img', 'aria-label': chart.title }));
     answer.append(card, el('div', { class: 'chat__actions' },
         pin,
         el('button', { type: 'button', class: 'button button--secondary', 'data-sound': 'tap', onclick: () => saveChart(card) }, 'Kaydet')));
