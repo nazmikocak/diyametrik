@@ -34,7 +34,7 @@ namespace Diyametrik.Web.Extensions
             services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
             services.Configure<AdminSettings>(configuration.GetSection("AdminSettings"));
             services.Configure<LlmSettings>(configuration.GetSection("LlmSettings"));
-            services.Configure<VisitorSettings>(configuration.GetSection("VisitorSettings"));
+            services.Configure<SecuritySettings>(configuration.GetSection("SecuritySettings"));
         }
 
 

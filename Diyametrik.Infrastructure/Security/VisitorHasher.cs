@@ -13,13 +13,13 @@ namespace Diyametrik.Infrastructure.Security
         private readonly byte[] _key;
 
 
-        public VisitorHasher(IOptions<VisitorSettings> settings)
+        public VisitorHasher(IOptions<SecuritySettings> settings)
         {
-            _key = Convert.FromBase64String(settings.Value.HashKey);
+            _key = Convert.FromBase64String(settings.Value.VisitorHashKey);
 
             if (_key.Length < MinKeyLength)
             {
-                throw new InvalidOperationException("VisitorSettings:HashKey must be a Base64 text of at least 32 bytes.");
+                throw new InvalidOperationException("SecuritySettings:VisitorHashKey must be a Base64 text of at least 32 bytes.");
             }
         }
 
