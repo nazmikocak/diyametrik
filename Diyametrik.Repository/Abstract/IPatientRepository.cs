@@ -12,7 +12,7 @@ namespace Diyametrik.Repository.Abstract
         /// Returns one page of the patients that match the filters.
         /// </summary>
         /// <remarks>Patients without the sorted measurement come last in both directions; an unknown sort means the name.</remarks>
-        Task<IReadOnlyList<Patient>?> GetAllAsync(
+        Task<List<Patient>?> GetAllAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -47,7 +47,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the patients whose risk values are the closest to those of the patient, the closest one first.
         /// </summary>
-        Task<IReadOnlyList<Patient>?> GetAllSimilarAsync(Guid id, int limit, CancellationToken ct = default);
+        Task<List<Patient>?> GetAllSimilarAsync(Guid id, int limit, CancellationToken ct = default);
 
         /// <summary>
         /// Adds a patient; the first measurement has to be added in the same transaction.

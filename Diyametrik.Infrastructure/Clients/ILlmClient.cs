@@ -13,7 +13,7 @@ namespace Diyametrik.Infrastructure.Clients
         /// </summary>
         /// <remarks>Any failure of the model or its time limit comes as an exception while the pieces are read.</remarks>
         /// <param name="history">The earlier questions with their answers, the oldest one first.</param>
-        IAsyncEnumerable<LlmChunkResponseDto> StreamAnswerAsync(IReadOnlyList<ChatMessage> history, string question, CancellationToken ct = default);
+        IAsyncEnumerable<LlmChunkResponseDto> StreamAnswerAsync(List<ChatMessage> history, string question, CancellationToken ct = default);
 
         /// <summary>
         /// Asks the comment agent for a few sentences about a chart.

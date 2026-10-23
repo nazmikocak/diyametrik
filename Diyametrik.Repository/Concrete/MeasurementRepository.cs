@@ -46,7 +46,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<RiskDistributionResponseDto>?> GetRiskDistributionAsync(
+        public async Task<List<RiskDistributionResponseDto>?> GetRiskDistributionAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -77,7 +77,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<GlucoseByAgeResponseDto>?> GetGlucoseByAgeAsync(
+        public async Task<List<GlucoseByAgeResponseDto>?> GetGlucoseByAgeAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -108,7 +108,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<GlucoseBmiPointResponseDto>?> GetGlucoseBmiPointsAsync(
+        public async Task<List<GlucoseBmiPointResponseDto>?> GetGlucoseBmiPointsAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -139,7 +139,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<GlucoseDistributionResponseDto>?> GetGlucoseDistributionAsync(
+        public async Task<List<GlucoseDistributionResponseDto>?> GetGlucoseDistributionAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -170,7 +170,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<FilterCountResponseDto>?> GetFilterCountsAsync(
+        public async Task<List<FilterCountResponseDto>?> GetFilterCountsAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -220,7 +220,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<AgeGroupValueResponseDto>?> GetAgeGroupValuesAsync(Guid patientId, CancellationToken ct = default)
+        public async Task<List<AgeGroupValueResponseDto>?> GetAgeGroupValuesAsync(Guid patientId, CancellationToken ct = default)
         {
             await using var connection = await _connectionFactory.OpenAsync(ct);
 
@@ -236,7 +236,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<Measurement>?> GetAllByPatientIdAsync(Guid patientId, CancellationToken ct = default)
+        public async Task<List<Measurement>?> GetAllByPatientIdAsync(Guid patientId, CancellationToken ct = default)
         {
             await using var connection = await _connectionFactory.OpenAsync(ct);
 

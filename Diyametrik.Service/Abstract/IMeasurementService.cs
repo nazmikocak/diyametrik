@@ -11,7 +11,7 @@ namespace Diyametrik.Service.Abstract
         /// <summary>
         /// Returns the measurements of the patient, the oldest one first.
         /// </summary>
-        Task<IReadOnlyList<MeasurementResponseDto>> GetAllAsync(Guid patientId, CancellationToken ct = default);
+        Task<List<MeasurementResponseDto>> GetAllAsync(Guid patientId, CancellationToken ct = default);
 
         /// <summary>
         /// Adds a measurement; a patient can have one on a day.

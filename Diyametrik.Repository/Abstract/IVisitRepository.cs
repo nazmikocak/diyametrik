@@ -22,11 +22,11 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the visitors of each day, also of the days without any.
         /// </summary>
-        Task<IReadOnlyList<VisitorsByDayResponseDto>?> GetVisitorsByDayAsync(DateOnly firstDay, DateTime start, int dayCount, CancellationToken ct = default);
+        Task<List<VisitorsByDayResponseDto>?> GetVisitorsByDayAsync(DateOnly firstDay, DateTime start, int dayCount, CancellationToken ct = default);
 
         /// <summary>
         /// Returns the most opened pages; all patient pages count as <c>/hastalar/{id}</c>.
         /// </summary>
-        Task<IReadOnlyList<VisitsByPageResponseDto>?> GetVisitsByPageAsync(DateTime start, int limit, CancellationToken ct = default);
+        Task<List<VisitsByPageResponseDto>?> GetVisitsByPageAsync(DateTime start, int limit, CancellationToken ct = default);
     }
 }

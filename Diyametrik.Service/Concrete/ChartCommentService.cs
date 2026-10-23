@@ -99,7 +99,7 @@ namespace Diyametrik.Service.Concrete
             {
                 ChartType.PatientRisk or ChartType.PatientRiskEffects => await _repository.Measurement.GetRiskSimulationAsync(patientId!.Value, null, null, null, ct),
                 ChartType.PatientAgeGroup => (await _repository.Measurement.GetAgeGroupValuesAsync(patientId!.Value, ct))?.Where(item => item.IsPatient),
-                ChartType.PatientHistory => _mapper.Map<IReadOnlyList<MeasurementResponseDto>>(await _repository.Measurement.GetAllByPatientIdAsync(patientId!.Value, ct) ?? []),
+                ChartType.PatientHistory => _mapper.Map<List<MeasurementResponseDto>>(await _repository.Measurement.GetAllByPatientIdAsync(patientId!.Value, ct) ?? []),
                 _ when isComparison => new { FirstGroup = groups[0], SecondGroup = groups[1] },
                 _ => groups[0]
             };

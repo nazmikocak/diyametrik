@@ -10,6 +10,6 @@ namespace Diyametrik.Entity.DTOs.Responses
         public string? LabelName { get; init; }
         public string? ValueName { get; init; }
         public bool IsPercent { get; init; }
-        public IReadOnlyList<ChatChartPointResponseDto> Points { get; init; } = [];
+        public List<ChatChartPointResponseDto> Points { get; init; } = [];
     }
 }

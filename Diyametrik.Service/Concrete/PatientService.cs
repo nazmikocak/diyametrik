@@ -45,7 +45,7 @@ namespace Diyametrik.Service.Concrete
 
             return new PaginationResponseDto<PatientResponseDto>
             {
-                Items = _mapper.Map<IReadOnlyList<PatientResponseDto>>(patients),
+                Items = _mapper.Map<List<PatientResponseDto>>(patients),
                 Pagination = new ApiPaginationDto { Page = request.Page, PageSize = request.PageSize, TotalCount = totalCount }
             };
         }
@@ -102,7 +102,7 @@ namespace Diyametrik.Service.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<FilterCountResponseDto>> GetFilterCountsAsync(MeasurementFilterRequestDto filter, CancellationToken ct = default)
+        public async Task<List<FilterCountResponseDto>> GetFilterCountsAsync(MeasurementFilterRequestDto filter, CancellationToken ct = default)
         {
             // "true,false" is not a bool: both answers together filter nothing.
             bool? hasDiabetes = bool.TryParse(filter.HasDiabetes, out var value) ? value : null;
@@ -129,7 +129,7 @@ namespace Diyametrik.Service.Concrete
                 Patient = _mapper.Map<PatientResponseDto>(patient),
                 MeasurementCount = measurements.Count,
                 Risk = risk!,
-                SimilarPatients = _mapper.Map<IReadOnlyList<PatientResponseDto>>(similarPatients)
+                SimilarPatients = _mapper.Map<List<PatientResponseDto>>(similarPatients)
             };
         }
 
@@ -141,7 +141,7 @@ namespace Diyametrik.Service.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<AgeGroupValueResponseDto>> GetAgeGroupValuesAsync(Guid id, CancellationToken ct = default)
+        public async Task<List<AgeGroupValueResponseDto>> GetAgeGroupValuesAsync(Guid id, CancellationToken ct = default)
             => await _repository.Measurement.GetAgeGroupValuesAsync(id, ct)
                 ?? [];
 

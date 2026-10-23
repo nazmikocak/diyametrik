@@ -29,7 +29,7 @@ namespace Diyametrik.Infrastructure.Clients
 
 
         /// <inheritdoc />
-        public async IAsyncEnumerable<LlmChunkResponseDto> StreamAnswerAsync(IReadOnlyList<ChatMessage> history, string question, [EnumeratorCancellation] CancellationToken ct = default)
+        public async IAsyncEnumerable<LlmChunkResponseDto> StreamAnswerAsync(List<ChatMessage> history, string question, [EnumeratorCancellation] CancellationToken ct = default)
         {
             using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutSource.CancelAfter(TimeSpan.FromSeconds(_llmSettings.TimeoutSeconds));

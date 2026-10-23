@@ -34,7 +34,7 @@ namespace Diyametrik.Web.Controllers
 
 
         protected IActionResult OkResponse<T>(PaginationResponseDto<T> page, string? message = null)
-            => Ok(ApiResponseDto<IReadOnlyList<T>>.Success(page.Items, page.Pagination, HttpContext.GetTraceId(), message));
+            => Ok(ApiResponseDto<List<T>>.Success(page.Items, page.Pagination, HttpContext.GetTraceId(), message));
 
 
         protected IActionResult OkResponse(string? message = null)

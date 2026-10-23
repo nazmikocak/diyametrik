@@ -10,7 +10,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns one page of the questions, the newest one first.
         /// </summary>
-        Task<IReadOnlyList<ChatMessage>?> GetAllAsync(string? search, string? sort, string? direction, int offset, int limit, CancellationToken ct = default);
+        Task<List<ChatMessage>?> GetAllAsync(string? search, string? sort, string? direction, int offset, int limit, CancellationToken ct = default);
 
         /// <summary>
         /// Returns the number of questions that match the search.
@@ -20,7 +20,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the last answered questions of a chat, the oldest one first. Only the visitor who asked them gets them.
         /// </summary>
-        Task<IReadOnlyList<ChatMessage>?> GetAllByConversationIdAsync(Guid conversationId, string visitorHash, int limit, CancellationToken ct = default);
+        Task<List<ChatMessage>?> GetAllByConversationIdAsync(Guid conversationId, string visitorHash, int limit, CancellationToken ct = default);
 
         /// <summary>
         /// Returns a question with its answer.

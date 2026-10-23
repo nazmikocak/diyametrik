@@ -21,7 +21,7 @@ namespace Diyametrik.Service.Abstract
         /// <summary>
         /// Returns how many patients each filter option would show.
         /// </summary>
-        Task<IReadOnlyList<FilterCountResponseDto>> GetFilterCountsAsync(MeasurementFilterRequestDto filter, CancellationToken ct = default);
+        Task<List<FilterCountResponseDto>> GetFilterCountsAsync(MeasurementFilterRequestDto filter, CancellationToken ct = default);
 
         /// <summary>
         /// Returns the patient with the risk and the most similar patients.
@@ -36,7 +36,7 @@ namespace Diyametrik.Service.Abstract
         /// <summary>
         /// Returns the measured values in the age group of the patient.
         /// </summary>
-        Task<IReadOnlyList<AgeGroupValueResponseDto>> GetAgeGroupValuesAsync(Guid id, CancellationToken ct = default);
+        Task<List<AgeGroupValueResponseDto>> GetAgeGroupValuesAsync(Guid id, CancellationToken ct = default);
 
         /// <summary>
         /// Adds a patient with the first measurement.

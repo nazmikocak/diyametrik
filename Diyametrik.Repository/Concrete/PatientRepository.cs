@@ -17,7 +17,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<Patient>?> GetAllAsync(
+        public async Task<List<Patient>?> GetAllAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -115,7 +115,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<Patient>?> GetAllSimilarAsync(Guid id, int limit, CancellationToken ct = default)
+        public async Task<List<Patient>?> GetAllSimilarAsync(Guid id, int limit, CancellationToken ct = default)
         {
             await using var connection = await _connectionFactory.OpenAsync(ct);
 

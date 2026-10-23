@@ -17,7 +17,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<User>?> GetAllAsync(string? search, string? sort, string? direction, int offset, int limit, CancellationToken ct = default)
+        public async Task<List<User>?> GetAllAsync(string? search, string? sort, string? direction, int offset, int limit, CancellationToken ct = default)
         {
             await using var connection = await _connectionFactory.OpenAsync(ct);
 

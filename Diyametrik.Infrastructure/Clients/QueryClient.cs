@@ -35,7 +35,7 @@ namespace Diyametrik.Infrastructure.Clients
             await using var reader = await command.ExecuteReaderAsync(ct);
 
             List<string> columns = [.. Enumerable.Range(0, reader.FieldCount).Select(reader.GetName)];
-            List<IReadOnlyList<object?>> rows = [];
+            List<List<object?>> rows = [];
             var isTruncated = false;
 
             while (await reader.ReadAsync(ct))

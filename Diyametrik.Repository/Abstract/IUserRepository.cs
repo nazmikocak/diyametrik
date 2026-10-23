@@ -11,7 +11,7 @@ namespace Diyametrik.Repository.Abstract
         /// Returns one page of the managers whose name or e-mail address holds the text.
         /// </summary>
         /// <remarks>Without a sort the super admin comes first.</remarks>
-        Task<IReadOnlyList<User>?> GetAllAsync(string? search, string? sort, string? direction, int offset, int limit, CancellationToken ct = default);
+        Task<List<User>?> GetAllAsync(string? search, string? sort, string? direction, int offset, int limit, CancellationToken ct = default);
 
         /// <summary>
         /// Returns how many managers match the search.

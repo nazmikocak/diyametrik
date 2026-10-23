@@ -45,7 +45,7 @@ namespace Diyametrik.Service.Concrete
 
             return new PaginationResponseDto<ChatMessageResponseDto>
             {
-                Items = _mapper.Map<IReadOnlyList<ChatMessageResponseDto>>(chatMessages),
+                Items = _mapper.Map<List<ChatMessageResponseDto>>(chatMessages),
                 Pagination = new ApiPaginationDto { Page = request.Page, PageSize = request.PageSize, TotalCount = totalCount }
             };
         }

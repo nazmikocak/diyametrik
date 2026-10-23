@@ -39,7 +39,7 @@ namespace Diyametrik.Service.Concrete
 
             return new PaginationResponseDto<UserResponseDto>
             {
-                Items = _mapper.Map<IReadOnlyList<UserResponseDto>>(users),
+                Items = _mapper.Map<List<UserResponseDto>>(users),
                 Pagination = new ApiPaginationDto { Page = request.Page, PageSize = request.PageSize, TotalCount = totalCount }
             };
         }

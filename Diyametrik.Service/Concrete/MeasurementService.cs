@@ -27,12 +27,12 @@ namespace Diyametrik.Service.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<MeasurementResponseDto>> GetAllAsync(Guid patientId, CancellationToken ct = default)
+        public async Task<List<MeasurementResponseDto>> GetAllAsync(Guid patientId, CancellationToken ct = default)
         {
             var measurements = await _repository.Measurement.GetAllByPatientIdAsync(patientId, ct)
                 ?? throw new NotFoundException("Aradığınız hasta bulunamadı.", ErrorCodes.PatientNotFound);
 
-            return _mapper.Map<IReadOnlyList<MeasurementResponseDto>>(measurements);
+            return _mapper.Map<List<MeasurementResponseDto>>(measurements);
         }
 
 

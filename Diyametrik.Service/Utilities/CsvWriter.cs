@@ -10,7 +10,7 @@ namespace Diyametrik.Service.Utilities
         /// <summary>
         /// Joins the cells with semicolons and starts the file with the byte order mark.
         /// </summary>
-        public static byte[] Write(IEnumerable<IReadOnlyList<string>> rows)
+        public static byte[] Write(List<string[]> rows)
         {
             var text = new StringBuilder();
             foreach (var row in rows)

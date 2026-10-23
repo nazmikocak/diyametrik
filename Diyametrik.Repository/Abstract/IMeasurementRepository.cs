@@ -24,7 +24,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the number of the chosen patients in each risk group.
         /// </summary>
-        Task<IReadOnlyList<RiskDistributionResponseDto>?> GetRiskDistributionAsync(
+        Task<List<RiskDistributionResponseDto>?> GetRiskDistributionAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -36,7 +36,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the average glucose of each age range, for the chosen patients and for all of them.
         /// </summary>
-        Task<IReadOnlyList<GlucoseByAgeResponseDto>?> GetGlucoseByAgeAsync(
+        Task<List<GlucoseByAgeResponseDto>?> GetGlucoseByAgeAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -48,7 +48,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the glucose and body mass index of each chosen patient; patients without one of them are left out.
         /// </summary>
-        Task<IReadOnlyList<GlucoseBmiPointResponseDto>?> GetGlucoseBmiPointsAsync(
+        Task<List<GlucoseBmiPointResponseDto>?> GetGlucoseBmiPointsAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -60,7 +60,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the number of the chosen patients in each glucose range.
         /// </summary>
-        Task<IReadOnlyList<GlucoseDistributionResponseDto>?> GetGlucoseDistributionAsync(
+        Task<List<GlucoseDistributionResponseDto>?> GetGlucoseDistributionAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -72,7 +72,7 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns how many patients each filter option would show; the choices of the same filter are left out.
         /// </summary>
-        Task<IReadOnlyList<FilterCountResponseDto>?> GetFilterCountsAsync(
+        Task<List<FilterCountResponseDto>?> GetFilterCountsAsync(
             string? ageGroups,
             string? bmiGroups,
             string? glucoseGroups,
@@ -90,12 +90,12 @@ namespace Diyametrik.Repository.Abstract
         /// <summary>
         /// Returns the measured values in the age group of the patient, in ascending order.
         /// </summary>
-        Task<IReadOnlyList<AgeGroupValueResponseDto>?> GetAgeGroupValuesAsync(Guid patientId, CancellationToken ct = default);
+        Task<List<AgeGroupValueResponseDto>?> GetAgeGroupValuesAsync(Guid patientId, CancellationToken ct = default);
 
         /// <summary>
         /// Returns the measurements of the patient, the oldest one first.
         /// </summary>
-        Task<IReadOnlyList<Measurement>?> GetAllByPatientIdAsync(Guid patientId, CancellationToken ct = default);
+        Task<List<Measurement>?> GetAllByPatientIdAsync(Guid patientId, CancellationToken ct = default);
 
         /// <summary>
         /// Adds a measurement and returns it with its risk.

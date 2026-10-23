@@ -50,7 +50,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<VisitorsByDayResponseDto>?> GetVisitorsByDayAsync(DateOnly firstDay, DateTime start, int dayCount, CancellationToken ct = default)
+        public async Task<List<VisitorsByDayResponseDto>?> GetVisitorsByDayAsync(DateOnly firstDay, DateTime start, int dayCount, CancellationToken ct = default)
         {
             await using var connection = await _connectionFactory.OpenAsync(ct);
 
@@ -71,7 +71,7 @@ namespace Diyametrik.Repository.Concrete
 
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<VisitsByPageResponseDto>?> GetVisitsByPageAsync(DateTime start, int limit, CancellationToken ct = default)
+        public async Task<List<VisitsByPageResponseDto>?> GetVisitsByPageAsync(DateTime start, int limit, CancellationToken ct = default)
         {
             await using var connection = await _connectionFactory.OpenAsync(ct);
 

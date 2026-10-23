@@ -48,7 +48,6 @@ namespace Diyametrik.Service.Concrete
                 && string.Equals(request.Email.Trim(), _settings.Email.Trim(), StringComparison.OrdinalIgnoreCase)
                 && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(request.Password), Encoding.UTF8.GetBytes(_settings.Password));
 
-            // Always verified, so the answer takes the same time for an unknown address.
             var isPasswordCorrect = _passwordHasher.VerifyPassword(request.Password, user?.PasswordHash);
             if (!isFirstLogin && (user is not { IsActive: true } || !isPasswordCorrect))
             {
