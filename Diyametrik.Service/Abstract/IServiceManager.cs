@@ -10,6 +10,8 @@ namespace Diyametrik.Service.Abstract
         IDashboardService Dashboard { get; }
         IPatientService Patient { get; }
         IMeasurementService Measurement { get; }
+        IChatMessageService ChatMessage { get; }
+        IChartCommentService ChartComment { get; }
         IVisitService Visit { get; }
     }
 }

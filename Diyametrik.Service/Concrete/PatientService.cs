@@ -178,6 +178,7 @@ namespace Diyametrik.Service.Concrete
             {
                 patient = await _repository.Patient.CreateAsync(patient, _unitOfWork, ct);
                 patient.LatestMeasurement = await _repository.Measurement.CreateAsync(measurement, _unitOfWork, ct);
+                await _repository.ChartComment.DeleteAllAsync(_unitOfWork, ct);
 
                 await _unitOfWork.CommitAsync(ct);
             }
@@ -227,6 +228,7 @@ namespace Diyametrik.Service.Concrete
             {
                 await _repository.Patient.UpdateAsync(patient, _unitOfWork, ct);
                 await _repository.Measurement.UpdateAsync(measurement, _unitOfWork, ct);
+                await _repository.ChartComment.DeleteAllAsync(_unitOfWork, ct);
 
                 await _unitOfWork.CommitAsync(ct);
             }
@@ -258,6 +260,7 @@ namespace Diyametrik.Service.Concrete
             try
             {
                 await _repository.Patient.DeleteAsync(id, _unitOfWork, ct);
+                await _repository.ChartComment.DeleteAllAsync(_unitOfWork, ct);
 
                 await _unitOfWork.CommitAsync(ct);
             }

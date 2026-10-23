@@ -25,5 +25,9 @@ namespace Diyametrik.Service.Exceptions
         public const string PatientAgeOutOfRange = "DM-2004";
         public const string MeasurementDateInUse = "DM-2005";
         public const string LastMeasurement = "DM-2006";
+
+        public const string DailyQuestionLimitReached = "DM-3001";
+        public const string ChatMessageNotFound = "DM-3002";
+        public const string ChartWithoutComment = "DM-3003";
     }
 }

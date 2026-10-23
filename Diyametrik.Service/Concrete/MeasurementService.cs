@@ -62,6 +62,7 @@ namespace Diyametrik.Service.Concrete
             try
             {
                 measurement = await _repository.Measurement.CreateAsync(measurement, _unitOfWork, ct);
+                await _repository.ChartComment.DeleteAllAsync(_unitOfWork, ct);
 
                 await _unitOfWork.CommitAsync(ct);
             }
@@ -99,6 +100,7 @@ namespace Diyametrik.Service.Concrete
             try
             {
                 await _repository.Measurement.DeleteAsync(id, _unitOfWork, ct);
+                await _repository.ChartComment.DeleteAllAsync(_unitOfWork, ct);
 
                 await _unitOfWork.CommitAsync(ct);
             }

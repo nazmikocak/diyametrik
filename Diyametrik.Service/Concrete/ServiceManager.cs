@@ -10,6 +10,8 @@ namespace Diyametrik.Service.Concrete
             IDashboardService dashboardService,
             IPatientService patientService,
             IMeasurementService measurementService,
+            IChatMessageService chatMessageService,
+            IChartCommentService chartCommentService,
             IVisitService visitService)
         {
             Auth = authService;
@@ -17,6 +19,8 @@ namespace Diyametrik.Service.Concrete
             Dashboard = dashboardService;
             Patient = patientService;
             Measurement = measurementService;
+            ChatMessage = chatMessageService;
+            ChartComment = chartCommentService;
             Visit = visitService;
         }
 
@@ -26,6 +30,8 @@ namespace Diyametrik.Service.Concrete
         public IDashboardService Dashboard { get; }
         public IPatientService Patient { get; }
         public IMeasurementService Measurement { get; }
+        public IChatMessageService ChatMessage { get; }
+        public IChartCommentService ChartComment { get; }
         public IVisitService Visit { get; }
     }
 }
