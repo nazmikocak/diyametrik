@@ -17,14 +17,14 @@ namespace Diyametrik.Infrastructure.Clients
 
         private readonly LlmSettings _llmSettings;
         private readonly IAnalysisAgents _analysisAgents;
-        private readonly Lazy<IChatClient> _chatClient;
+        private readonly Lazy<List<IChatClient>> _chatClients;
 
 
         public LlmClient(IOptions<LlmSettings> llmSettings, IAnalysisAgents analysisAgents)
         {
             _llmSettings = llmSettings.Value;
             _analysisAgents = analysisAgents;
-            _chatClient = new Lazy<IChatClient>(CreateChatClient, LazyThreadSafetyMode.PublicationOnly);
+            _chatClients = new Lazy<List<IChatClient>>(CreateChatClients, LazyThreadSafetyMode.PublicationOnly);
         }
 
 
@@ -45,7 +45,7 @@ namespace Diyametrik.Infrastructure.Clients
             ];
 
             ChatChartResponseDto? chart = null;
-            var agent = _analysisAgents.CreateChat(_chatClient.Value, chatChart => chart = chatChart);
+            var agent = _analysisAgents.CreateChat(CreateFallbackChatClient(), chatChart => chart = chatChart);
 
             await foreach (var update in agent.RunStreamingAsync(chatMessages, cancellationToken: timeoutSource.Token))
             {
@@ -76,7 +76,7 @@ namespace Diyametrik.Infrastructure.Clients
             using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutSource.CancelAfter(TimeSpan.FromSeconds(_llmSettings.TimeoutSeconds));
 
-            var agent = _analysisAgents.CreateComment(_chatClient.Value);
+            var agent = _analysisAgents.CreateComment(CreateFallbackChatClient());
             var response = await agent.RunAsync($"Chart: {chartName}\nData: {data}", cancellationToken: timeoutSource.Token);
 
             return response.Text.Trim();
@@ -86,23 +86,35 @@ namespace Diyametrik.Infrastructure.Clients
         /// <inheritdoc />
         public void Dispose()
         {
-            if (_chatClient.IsValueCreated)
+            if (!_chatClients.IsValueCreated)
             {
-                _chatClient.Value.Dispose();
+                return;
+            }
+
+            foreach (var chatClient in _chatClients.Value)
+            {
+                chatClient.Dispose();
             }
         }
 
 
-        private IChatClient CreateChatClient()
+        private List<IChatClient> CreateChatClients()
         {
-            if (string.IsNullOrWhiteSpace(_llmSettings.ApiKey) || string.IsNullOrWhiteSpace(_llmSettings.Model))
+            if (string.IsNullOrWhiteSpace(_llmSettings.ApiKey) || _llmSettings.Models.Length.Equals(0))
             {
-                throw new InvalidOperationException("LlmSettings:ApiKey or Model is missing.");
+                throw new InvalidOperationException("LlmSettings:ApiKey or Models is missing.");
             }
 
             var client = new Client(apiKey: _llmSettings.ApiKey, httpOptions: new HttpOptions { BaseUrl = _llmSettings.BaseUrl });
 
-            return client.AsIChatClient(_llmSettings.Model)
+            return [.. _llmSettings.Models.Select(model => client.AsIChatClient(model))];
+        }
+
+
+        // Every answer starts with the first model again, so a model that was busy for a moment is not left behind.
+        private IChatClient CreateFallbackChatClient()
+        {
+            return new FallbackChatClient(_chatClients.Value)
                 .AsBuilder()
                 .UseFunctionInvocation(configure: functionInvokingChatClient => functionInvokingChatClient.MaximumIterationsPerRequest = MaxToolRounds)
                 .Build();
