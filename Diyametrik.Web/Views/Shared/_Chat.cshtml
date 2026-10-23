@@ -1,0 +1,25 @@
+<section class="chat" role="dialog" aria-label="Veriye Sor" data-chat hidden>
+    <header class="chat__header">
+        <app-agent />
+        <h2>Veriye Sor</h2>
+        <app-button variant="Quiet" icon="plus" label="Yeni Sohbet" data-chat-new />
+        <app-button variant="Quiet" icon="close" label="Kapat" data-chat-close />
+    </header>
+    <div class="chat__messages" aria-live="polite" data-chat-messages></div>
+    <form class="chat__form" data-chat-form>
+        <input class="field__control" type="text" placeholder="Sorunuzu yazın" aria-label="Sorunuzu Yazın" maxlength="500" autocomplete="off">
+        <app-button type="submit" icon="send" label="Gönder" />
+    </form>
+    <small class="chat__note">Sorular kaydedilir. Kişisel bilgi yazmayın.</small>
+</section>
+<template data-chat-greeting>
+    <div class="chat__greeting">
+        <app-agent />
+        <h3>Neyi Merak Ediyorsunuz?</h3>
+        <button type="button" data-chat-question><app-icon name="scatter-chart" /><span>Glikoz yükselince insülin de yükseliyor mu?</span></button>
+        <button type="button" data-chat-question><app-icon name="line-chart" /><span>Gebelik sayısı arttıkça diyabet oranı değişiyor mu?</span></button>
+        <button type="button" data-chat-question><app-icon name="pie-chart" /><span>Diyabetliler en çok hangi yaşta?</span></button>
+        <button type="button" data-chat-question><app-icon name="bar-chart" /><span>Yaşa göre ortalama glikozu gösterir misin?</span></button>
+    </div>
+</template>
+<button type="button" class="chat-button" aria-label="Veriye Sor" aria-expanded="false" data-tip="Veriye Sor" data-sound="open" data-chat-toggle><app-agent /></button>

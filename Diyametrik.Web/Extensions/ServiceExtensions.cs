@@ -3,8 +3,11 @@ using System.Security.Claims;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Dapper;
+using Diyametrik.Infrastructure.Agents;
+using Diyametrik.Infrastructure.Clients;
 using Diyametrik.Infrastructure.Security;
 using Diyametrik.Infrastructure.Settings;
+using Diyametrik.Infrastructure.Tools;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Repository.Concrete;
 using Diyametrik.Repository.Utilities;
@@ -29,6 +32,7 @@ namespace Diyametrik.Web.Extensions
         {
             services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
             services.Configure<AdminSettings>(configuration.GetSection("AdminSettings"));
+            services.Configure<LlmSettings>(configuration.GetSection("LlmSettings"));
             services.Configure<VisitorSettings>(configuration.GetSection("VisitorSettings"));
         }
 
@@ -132,6 +136,12 @@ namespace Diyametrik.Web.Extensions
             {
                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
+
+            // The events of the chat are not written by the controllers, so they have their own settings.
+            services.ConfigureHttpJsonOptions(options =>
+            {
+                options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
         }
 
 
@@ -162,6 +172,11 @@ namespace Diyametrik.Web.Extensions
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 
+                // Every request can cost an answer of the model; a visitor cannot get around this by changing the browser name.
+                options.AddPolicy("ai", context => RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+
                 // The file holds every patient, so it costs more than a page of the list.
                 options.AddPolicy("export", context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
@@ -188,6 +203,8 @@ namespace Diyametrik.Web.Extensions
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IMeasurementRepository, MeasurementRepository>();
+            services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+            services.AddScoped<IChartCommentRepository, ChartCommentRepository>();
             services.AddScoped<IVisitRepository, VisitRepository>();
         }
 
@@ -199,6 +216,8 @@ namespace Diyametrik.Web.Extensions
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IMeasurementService, MeasurementService>();
+            services.AddScoped<IChatMessageService, ChatMessageService>();
+            services.AddScoped<IChartCommentService, ChartCommentService>();
             services.AddScoped<IVisitService, VisitService>();
         }
 
@@ -207,6 +226,10 @@ namespace Diyametrik.Web.Extensions
         {
             services.AddSingleton<IPasswordHasher, PasswordHasher>();
             services.AddSingleton<IVisitorHasher, VisitorHasher>();
+            services.AddSingleton<IQueryClient, QueryClient>();
+            services.AddSingleton<ChatTools>();
+            services.AddSingleton<IAnalysisAgents, AnalysisAgents>();
+            services.AddSingleton<ILlmClient, LlmClient>();
         }
 
 

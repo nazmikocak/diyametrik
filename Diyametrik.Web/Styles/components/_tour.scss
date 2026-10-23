@@ -1,0 +1,47 @@
+@use "../variables" as *;
+
+.tour {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    color: $color-ink;
+}
+
+// The shadow darkens everything but the place that is shown.
+.tour__mark {
+    position: absolute;
+    border: 2px solid $color-primary;
+    border-radius: $radius-lg;
+    box-shadow: 0 0 0 200vmax $color-backdrop;
+    transition: left .4s $ease-slide, top .4s $ease-slide, width .4s $ease-slide, height .4s $ease-slide;
+}
+
+.tour__box {
+    position: absolute;
+    display: grid;
+    gap: $space-2;
+    width: min(360px, calc(100vw - #{$space-6}));
+    padding: $space-5;
+    border: 1px solid $color-line;
+    border-radius: $radius-xl;
+    background: $color-surface;
+    box-shadow: $shadow-float;
+    transition: left .4s $ease-slide, top .4s $ease-slide;
+
+    p { font-size: $text-md; }
+}
+
+.tour__actions {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin-top: $space-2;
+
+    small { margin-right: auto; color: $color-muted; }
+}

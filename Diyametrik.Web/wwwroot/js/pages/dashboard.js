@@ -4,6 +4,7 @@ import { getFilters, setCounts, toggleFilter } from '../filter.js';
 import { navigateTo } from '../navigation.js';
 import { formatPercent, getRiskName } from '../risk.js';
 import { setStat } from '../stat.js';
+import { startTour } from '../tour.js';
 
 const fixed = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -104,4 +105,7 @@ export async function open(view, signal) {
 
     bar.addEventListener('filters:change', load, { signal });
     await load();
+    if (!signal.aborted) {
+        startTour(signal);
+    }
 }

@@ -129,7 +129,7 @@
 .is-printing {
     body { background: #fff; }
     .app { display: block; min-height: 0; padding: 0; }
-    .lights, .side-menu, .page-header > :not(.page-header__title), .card__header .button, .toasts, .tooltip { display: none; }
+    .lights, .side-menu, .page-header > :not(.page-header__title), .card__header .button, .toasts, .tooltip, .chat, .chat-button, .tour { display: none; }
     .card { box-shadow: none; break-inside: avoid; border-color: $color-line; background: #fff; }
 
     // A chart that was drawn for a phone still fits its card.

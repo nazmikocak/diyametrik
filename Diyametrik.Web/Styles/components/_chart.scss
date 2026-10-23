@@ -79,6 +79,8 @@
     li { display: flex; align-items: center; justify-content: space-between; gap: $space-2; }
 }
 
+.legend__name { display: flex; align-items: center; gap: $space-2; }
+
 @keyframes legend-in {
     0%, 45% { opacity: 0; filter: blur(6px); }
 }

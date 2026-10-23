@@ -35,5 +35,9 @@
             <p class="page-note">Hasta adları kurgusaldır, sonuçlar tıbbi tavsiye değildir.</p>
         </main>
     </div>
+    @if (!IsSectionDefined("Menu"))
+    {
+        <partial name="_Chat" />
+    }
 </body>
 </html>

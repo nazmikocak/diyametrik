@@ -1,0 +1,17 @@
+@{
+    Layout = "_LayoutManagement";
+    ViewData["Title"] = "Yapay Zekaya Sorulanlar";
+    ViewData["Page"] = "questions";
+}
+<app-page-header title="Yapay Zekaya Sorulanlar" silent="true">
+    <app-page-tools>
+        <label class="search-field">
+            <app-icon name="search" />
+            <input class="field__control" type="search" placeholder="Sorularda ara" aria-label="Sorularda Ara" maxlength="100" autocomplete="off" data-search>
+        </label>
+    </app-page-tools>
+</app-page-header>
+
+<div class="grid">
+    <app-card columns="12" flush="true" data-table="Yapay Zekaya Sorulanlar"></app-card>
+</div>

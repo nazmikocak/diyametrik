@@ -11,6 +11,24 @@ export function closeModal(id) {
 }
 
 
+/** Opens a window without a form. "mark" stands before the title; the result has the window and its empty body. */
+export function openWindow({ title, text, mark }) {
+    const body = el('div', { class: 'modal__body' });
+    const dialog = el('dialog', { class: 'modal', 'aria-labelledby': 'window-title' },
+        el('div', { class: 'modal__box' },
+            el('header', { class: 'modal__header' },
+                mark,
+                el('div', {}, el('h2', { id: 'window-title' }, title), text && el('p', {}, text)),
+                el('button', { type: 'button', class: 'button button--quiet button--icon', 'aria-label': 'Kapat', 'data-modal-close': true }, icon('close'))),
+            body));
+
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+    return { dialog, body };
+}
+
+
 /** Asks before an action that cannot be undone. Resolves to true only when the action button is pressed. */
 export function confirmAction({ title, text, action = 'Onayla', cancel = 'Vazgeç', danger = true }) {
     return new Promise(resolve => {

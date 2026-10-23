@@ -114,6 +114,24 @@ export function openLayout(view) {
 }
 
 
+/** Adds or removes cards while the page is open; "change" gets the element that holds them. */
+export function changeCards(change) {
+    if (!element?.isConnected) {
+        return;
+    }
+
+    const isOpen = grid !== null;
+    close();
+    change(element);
+    cards = [...element.children];
+    if (isOpen) {
+        open();
+    }
+
+    showReset();
+}
+
+
 export function initLayout() {
     wide.addEventListener('change', () => {
         if (element?.isConnected) {

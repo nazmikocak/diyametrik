@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Enums;
+using Diyametrik.Web.Handlers;
 using Diyametrik.Web.Utilities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -22,6 +23,10 @@ namespace Diyametrik.Web.Controllers
 
         protected UserRole UserRole
             => Enum.Parse<UserRole>(User.FindFirstValue(ClaimTypes.Role)!);
+
+
+        protected string VisitorHash
+            => (string)HttpContext.Items[VisitorMiddleware.VisitorHashKey]!;
 
 
         protected IActionResult OkResponse<T>(T data, string? message = null)

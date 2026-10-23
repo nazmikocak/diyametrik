@@ -4,6 +4,7 @@
 import { getPage } from './api.js';
 import { openLayout } from './layout.js';
 import { closePopup } from './popup.js';
+import { placePins } from './pins.js';
 import { moveMark, selectLink } from './side-menu.js';
 import { play } from './sound.js';
 
@@ -77,6 +78,7 @@ async function openPage(url, isBack) {
 
     document.title = next.title;
     getView().replaceWith(document.adoptNode(view));
+    placePins(view);
     openLayout(view);
     moveMark(selectLink(location.pathname));
     document.dispatchEvent(new CustomEvent('page:open'));
@@ -93,15 +95,16 @@ async function openPage(url, isBack) {
 }
 
 
-/** Opens a page from a place that is not a link, such as a point of a chart. */
+/** Opens a page from a place that is not a link, such as a point of a chart. Resolves when the page is filled. */
 export function navigateTo(url) {
     play('navigate');
     path = new URL(url, location.href).pathname;
-    openPage(url, false);
+    return openPage(url, false);
 }
 
 
 export function initNavigation() {
+    placePins(getView());
     openLayout(getView());
     document.addEventListener('click', event => {
         const link = event.target.closest('a[data-navigate]');

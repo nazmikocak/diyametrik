@@ -10,6 +10,7 @@ const COUNTS = [267, 150, 94, 62, 72, 41, 34, 20, 16, 12];
 const AGE_GROUPS = ['21-30', '31-40', '41-50', '51-60', '61 ve üstü'];
 const BMI_GROUPS = ['25 altı', '25-30', '30-35', '35-40', '40 ve üstü'];
 const PAGES = [{ name: 'Panel', value: 412 }, { name: 'Hastalar', value: 268 }, { name: 'Karşılaştırma', value: 97 }];
+const SHARES = [{ name: '21-30 yaş', value: 34 }, { name: '31-40 yaş', value: 28 }, { name: '41-50 yaş', value: 24 }, { name: '51 yaş ve üstü', value: 14 }];
 const LEVELS = ['Low', 'Medium', 'High'];
 
 
@@ -51,6 +52,11 @@ export function open(view) {
         kind: 'heatmap',
         data: { columns: BMI_GROUPS, rows: AGE_GROUPS, cells, describe: ([column, row, value]) => [`${AGE_GROUPS[row]} yaş`, `Vücut Kitle İndeksi: ${BMI_GROUPS[column]}`, `Ortalama risk: %${value}`] },
         table: [['Yaş', 'Vücut Kitle İndeksi', 'Ortalama Risk'], ...cells.map(([column, row, value]) => [AGE_GROUPS[row], BMI_GROUPS[column], value])]
+    });
+    drawChart(card('ring'), {
+        kind: 'ring',
+        data: { items: SHARES, format: value => `%${formatNumber(value)}`, describe: index => [SHARES[index].name, `Oran: %${SHARES[index].value}`] },
+        table: [['Yaş', 'Oran (%)'], ...SHARES.map(item => [item.name, item.value])]
     });
     drawChart(card('pages'), {
         kind: 'ranks',

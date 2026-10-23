@@ -64,7 +64,61 @@ export async function getPage(url) {
 }
 
 
+/**
+ * Sends a question and gives the events of the answer one by one as { event, data }. It ends with "done"; an "error"
+ * event and a broken connection are thrown like every other failure.
+ */
+async function* stream(url, body, signal) {
+    let response;
+    try {
+        response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json, text/event-stream',
+                'Content-Type': 'application/json',
+                RequestVerificationToken: document.querySelector('meta[name="__RequestVerificationToken"]')?.content ?? ''
+            },
+            body: JSON.stringify(body),
+            signal
+        });
+    } catch {
+        throw new ApiError(0, CONNECTION_ERROR);
+    }
+
+    if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new ApiError(response.status, result?.error ?? { code: null, message: 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.' });
+    }
+
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let text = '';
+    while (true) {
+        const { done, value } = await reader.read().catch(() => ({ done: true }));
+        if (done) {
+            throw new ApiError(0, CONNECTION_ERROR);
+        }
+
+        const parts = (text + value).split('\n\n');
+        text = parts.pop();
+        for (const part of parts) {
+            const lines = part.split('\n');
+            const event = lines.find(line => line.startsWith('event:'))?.slice(6).trim();
+            const data = JSON.parse(lines.filter(line => line.startsWith('data:')).map(line => line.slice(5)).join('\n') || 'null');
+            if (event === 'error') {
+                throw new ApiError(response.status, data.error);
+            }
+
+            yield { event, data };
+            if (event === 'done') {
+                return;
+            }
+        }
+    }
+}
+
+
 export const api = {
+    stream,
     /** Empty values are left out of the address. */
     get(url, query = {}) {
         const values = Object.entries(query).filter(([, value]) => value !== null && value !== undefined && value !== '');

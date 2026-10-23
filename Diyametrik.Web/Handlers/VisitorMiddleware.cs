@@ -8,14 +8,16 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 namespace Diyametrik.Web.Handlers
 {
     /// <summary>
-    /// Records every page that a visitor opens. Management pages, managers, search engines and failed pages are not visits.
+    /// Recognizes the visitor for the controllers and records every page that they open. Management pages, managers, search
+    /// engines and failed pages are not visits.
     /// </summary>
     public sealed class VisitorMiddleware
     {
+        public const string VisitorHashKey = "VisitorHash";
+
         private const int MaximumPathLength = 200;
         private const int MaximumHostLength = 100;
 
-        // Every real browser begins its name like this; scripts mostly do not.
         private const string BrowserPrefix = "Mozilla/";
 
         private static readonly string[] HiddenPaths = ["/yonetim", "/giris", "/tasarim", "/hata"];
@@ -34,9 +36,13 @@ namespace Diyametrik.Web.Handlers
 
         public async Task InvokeAsync(HttpContext context, IServiceManager service)
         {
+            var userAgent = context.Request.Headers.UserAgent.ToString();
+            var day = DateOnly.FromDateTime(TurkeyTimeConverter.FromUtc(DateTime.UtcNow));
+            var hash = _visitorHasher.Hash(context.Connection.RemoteIpAddress?.ToString() ?? string.Empty, userAgent, day);
+            context.Items[VisitorHashKey] = hash;
+
             await _next(context);
 
-            var userAgent = context.Request.Headers.UserAgent.ToString();
             if (!IsVisit(context, userAgent))
             {
                 return;
@@ -44,12 +50,9 @@ namespace Diyametrik.Web.Handlers
 
             var path = context.Request.Path.Value!.ToLowerInvariant();
             path = path.Length > 1 ? path.TrimEnd('/') : path;
-            var day = DateOnly.FromDateTime(TurkeyTimeConverter.FromUtc(DateTime.UtcNow));
-            var hash = _visitorHasher.Hash(context.Connection.RemoteIpAddress?.ToString() ?? string.Empty, userAgent, day);
 
             try
             {
-                // The visitor may already have left the page, so the request is not asked whether it was cancelled.
                 await service.Visit.CreateAsync(hash, path[..Math.Min(path.Length, MaximumPathLength)], GetReferrerHost(context.Request), GetDevice(userAgent), CancellationToken.None);
             }
             catch (Exception)
