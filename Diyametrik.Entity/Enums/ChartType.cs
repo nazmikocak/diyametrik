@@ -14,6 +14,10 @@ namespace Diyametrik.Entity.Enums
         PatientAgeGroup,
         PatientHistory,
         VisitorsByDay,
-        VisitsByPage
+        VisitsByPage,
+        PatientCount,
+        AverageGlucose,
+        AverageBmi,
+        AverageBloodPressure
     }
 }

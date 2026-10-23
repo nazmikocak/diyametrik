@@ -7,6 +7,8 @@ namespace Diyametrik.Entity.Enums
         Ring,
         Scatter,
         Heatmap,
-        Panel
+        Stat,
+        Panel,
+        PanelStat
     }
 }
