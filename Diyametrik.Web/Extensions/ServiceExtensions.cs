@@ -14,6 +14,7 @@ using Diyametrik.Repository.Utilities;
 using Diyametrik.Service.Abstract;
 using Diyametrik.Service.Concrete;
 using Diyametrik.Service.Exceptions;
+using Diyametrik.Service.Exceptions.Types;
 using Diyametrik.Service.Mappings;
 using Diyametrik.Web.Handlers;
 using Diyametrik.Web.Utilities;
@@ -162,14 +163,25 @@ namespace Diyametrik.Web.Extensions
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.OnRejected = (context, _) =>
+                {
+                    if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter) && retryAfter > TimeSpan.FromMinutes(1))
+                    {
+                        throw new TooManyRequestsException("Bağlantınızdan bugün çok fazla istek geldi. Yapay zekayı yarın yeniden kullanabilirsiniz.", ErrorCodes.DailyRequestLimitReached);
+                    }
+
+                    return ValueTask.CompletedTask;
+                };
 
                 options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 
-                options.AddPolicy("ai", context => RateLimitPartition.GetFixedWindowLimiter(
+                options.AddPolicy("ai", context => RateLimitPartition.Get(
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
-                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+                    _ => RateLimiter.CreateChained(
+                        new FixedWindowRateLimiter(new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }),
+                        new FixedWindowRateLimiter(new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromDays(1) }))));
 
                 options.AddPolicy("export", context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,

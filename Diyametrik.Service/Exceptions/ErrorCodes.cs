@@ -29,5 +29,6 @@ namespace Diyametrik.Service.Exceptions
         public const string DailyQuestionLimitReached = "DM-3001";
         public const string ChatMessageNotFound = "DM-3002";
         public const string ChartWithoutComment = "DM-3003";
+        public const string DailyRequestLimitReached = "DM-3004";
     }
 }
