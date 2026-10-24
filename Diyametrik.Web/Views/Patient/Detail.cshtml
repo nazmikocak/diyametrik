@@ -4,6 +4,10 @@
     ViewData["Title"] = $"{Model.Patient.FirstName} {Model.Patient.LastName}";
     ViewData["Page"] = "patient";
 }
+@section Description {
+    @* 768 almost equal pages with invented names have no value for a search engine. *@
+    <meta name="robots" content="noindex">
+}
 <app-page-header title="@ViewData["Title"]" badge="@(measurement.HasDiabetes ? "Diyabet tanısı var" : "Diyabet tanısı yok")" back-href="/hastalar" back-label="Hastalara Dön">
     <app-button variant="Secondary" class="button--share" icon="download" aria-label="Kaydet" data-print data-sound="tap"><span>Kaydet</span></app-button>
 </app-page-header>

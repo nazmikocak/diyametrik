@@ -6,6 +6,11 @@
     {
         <meta name="robots" content="noindex">
     }
+    else
+    {
+        @await RenderSectionAsync("Description", required: false)
+        <partial name="_Share" />
+    }
 </head>
 <body>
     <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
