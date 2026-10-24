@@ -1,4 +1,5 @@
 using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Exceptions.Types;
 using Diyametrik.Web.Utilities;
@@ -12,10 +13,12 @@ namespace Diyametrik.Web.Handlers
     public sealed class GlobalExceptionHandler : IExceptionHandler
     {
         private readonly IHostEnvironment _environment;
+        private readonly ILogger<GlobalExceptionHandler> _logger;
 
 
-        public GlobalExceptionHandler(IHostEnvironment environment)
+        public GlobalExceptionHandler(IHostEnvironment environment, ILogger<GlobalExceptionHandler> logger)
         {
+            _logger = logger;
             _environment = environment;
         }
 
@@ -82,6 +85,23 @@ namespace Diyametrik.Web.Handlers
                         Debug = _environment.IsDevelopment() ? exception.ToString() : null
                     };
                     break;
+            }
+
+            if (statusCode is StatusCodes.Status500InternalServerError)
+            {
+                _logger.RequestCrashed(exception, error.Code);
+            }
+            else if (statusCode is StatusCodes.Status502BadGateway or StatusCodes.Status503ServiceUnavailable)
+            {
+                _logger.RequestFailed(exception, error.Code);
+            }
+            else if (statusCode is StatusCodes.Status429TooManyRequests)
+            {
+                _logger.RequestThrottled(error.Code);
+            }
+            else
+            {
+                _logger.RequestRejected(error.Code);
             }
 
             context.Response.StatusCode = statusCode;

@@ -3,6 +3,7 @@ using Diyametrik.Web.Handlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.ConfigureLogging(builder.Environment);
 builder.Services.ConfigureSettings(builder.Configuration);
 builder.Services.ConfigureDatabase();
 builder.Services.ConfigureAuthentication();

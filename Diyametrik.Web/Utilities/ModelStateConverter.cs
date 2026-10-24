@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Logs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diyametrik.Web.Utilities
@@ -17,6 +18,10 @@ namespace Diyametrik.Web.Utilities
                 Message = "Lütfen işaretli alanları kontrol edin.",
                 Details = context.ToErrorDetails()
             };
+
+            // A static class cannot be the type argument of ILogger<T>, so the logger is created by its type.
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ModelStateConverter));
+            logger.RequestValidationFailed(error.Code, error.Details!.Keys);
 
             return new BadRequestObjectResult(ApiResponseDto<object>.Fail(error, context.HttpContext.GetTraceId()));
         }

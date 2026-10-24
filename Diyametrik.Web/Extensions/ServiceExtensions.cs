@@ -24,6 +24,9 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
+using Serilog;
+using Serilog.Events;
+using Serilog.Extensions.Logging;
 
 namespace Diyametrik.Web.Extensions
 {
@@ -35,6 +38,25 @@ namespace Diyametrik.Web.Extensions
             services.Configure<AdminSettings>(configuration.GetSection("AdminSettings"));
             services.Configure<LlmSettings>(configuration.GetSection("LlmSettings"));
             services.Configure<SecuritySettings>(configuration.GetSection("SecuritySettings"));
+        }
+
+
+        public static void ConfigureLogging(this IServiceCollection services, IWebHostEnvironment environment)
+        {
+            // The levels are filtered by the "Logging" section, so the file takes everything that gets through.
+            var logger = new LoggerConfiguration()
+                .MinimumLevel.Is(LogEventLevel.Verbose)
+                .WriteTo.File(
+                    Path.Combine(environment.ContentRootPath, "App_Data", "logs", "log-.txt"),
+                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext} {EventId} {TraceId} {Message:lj}{NewLine}{Exception}",
+                    formatProvider: CultureInfo.InvariantCulture,
+                    rollingInterval: RollingInterval.Day,
+                    retainedFileCountLimit: 14,
+                    retainedFileTimeLimit: TimeSpan.FromDays(14))
+                .CreateLogger();
+
+            // AddSerilog would let every level through; a plain provider keeps the "Logging" section in charge.
+            services.AddLogging(logging => logging.AddProvider(new SerilogLoggerProvider(logger, dispose: true)));
         }
 
 

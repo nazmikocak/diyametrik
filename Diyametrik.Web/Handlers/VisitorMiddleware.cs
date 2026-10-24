@@ -1,5 +1,6 @@
 using System.Net.Mime;
 using Diyametrik.Entity.Enums;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Infrastructure.Security;
 using Diyametrik.Service.Abstract;
 using Diyametrik.Service.Utilities;
@@ -25,10 +26,12 @@ namespace Diyametrik.Web.Handlers
 
         private readonly RequestDelegate _next;
         private readonly IVisitorHasher _visitorHasher;
+        private readonly ILogger<VisitorMiddleware> _logger;
 
 
-        public VisitorMiddleware(RequestDelegate next, IVisitorHasher visitorHasher)
+        public VisitorMiddleware(RequestDelegate next, IVisitorHasher visitorHasher, ILogger<VisitorMiddleware> logger)
         {
+            _logger = logger;
             _next = next;
             _visitorHasher = visitorHasher;
         }
@@ -55,9 +58,10 @@ namespace Diyametrik.Web.Handlers
             {
                 await service.Visit.CreateAsync(hash, path[..Math.Min(path.Length, MaximumPathLength)], GetReferrerHost(context.Request), GetDevice(userAgent), CancellationToken.None);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // The page has already been sent; a visit that is not counted must not break it.
+                _logger.VisitSaveFailed(ex, path);
             }
         }
 

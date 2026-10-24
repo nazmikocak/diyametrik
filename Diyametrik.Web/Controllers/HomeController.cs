@@ -1,4 +1,5 @@
 using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Service.Exceptions;
 using Diyametrik.Web.Utilities;
 using Microsoft.AspNetCore.Authorization;
@@ -13,6 +14,15 @@ namespace Diyametrik.Web.Controllers
     [Route("")]
     public sealed class HomeController : BaseController
     {
+        private readonly ILogger<HomeController> _logger;
+
+
+        public HomeController(ILogger<HomeController> logger)
+        {
+            _logger = logger;
+        }
+
+
         [HttpGet]
         public IActionResult Index()
         {
@@ -96,6 +106,23 @@ namespace Diyametrik.Web.Controllers
                     _ => "Lütfen sayfayı yenileyip yeniden deneyin."
                 }
             };
+
+            // An error that comes from GlobalExceptionHandler is already logged there.
+            if (!HttpContext.Items.ContainsKey(typeof(ApiErrorDto)))
+            {
+                if (statusCode is StatusCodes.Status429TooManyRequests)
+                {
+                    _logger.RequestThrottled(error.Code);
+                }
+                else if (statusCode >= StatusCodes.Status500InternalServerError)
+                {
+                    _logger.RequestFailed(null, error.Code);
+                }
+                else
+                {
+                    _logger.RequestRejected(error.Code);
+                }
+            }
 
             Response.StatusCode = statusCode;
 
