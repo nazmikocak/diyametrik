@@ -372,3 +372,6 @@ appsettings.Production.json
 
 # Compiled from Diyametrik.Web/Styles by the build
 Diyametrik.Web/wwwroot/css/
+
+# The log definitions are code, not log files.
+!Diyametrik.Entity/Logs/
