@@ -1,5 +1,5 @@
 import { drawAnswerChart } from '../answer-chart.js';
-import { drawChart, formatNumber, saveChart } from '../chart.js';
+import { drawChart, formatNumber } from '../chart.js';
 import { el } from '../elements.js';
 import { AGES, ANSWERS, AVERAGES, BMI_RANGES, RATES } from '../examples.js';
 import { drawHexagons, fillHexagon } from '../hexagon.js';
@@ -106,10 +106,7 @@ function showExample(root, question, { text, chart }) {
         el('p', { class: 'chat__question' }, question),
         el('div', { class: 'chat__answer' },
             el('p', {}, text),
-            figure,
-            el('div', { class: 'chat__actions' },
-                el('a', { class: 'button', href: '/panel#sohbet' }, 'Kendi Sorunuzu Sorun'),
-                el('button', { type: 'button', class: 'button button--secondary', onclick: () => saveChart(figure) }, 'Kaydet'))));
+            figure));
     drawAnswerChart(figure, chart);
 }
 
