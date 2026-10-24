@@ -201,7 +201,7 @@ const KINDS = {
         };
     },
 
-    /** { items: [{ name, value }], describe(index) }: the biggest one first */
+    /** { items: [{ name, value, level }], format, describe(index) }: with a level the bar has the color of the risk group */
     ranks(data) {
         return {
             grid: { left: 148, right: 50, top: 2, bottom: 2, outerBoundsMode: 'none' },
@@ -212,7 +212,9 @@ const KINDS = {
                 inverse: true,
                 axisLabel: { color: getColor('ink'), fontFamily: FONT, fontSize: 14, align: 'left', margin: 146 }
             }),
-            series: [createGroupBars(0, data.items.map(item => item.value), index => formatNumber(data.items[index].value))]
+            series: [createGroupBars(0,
+                data.items.map(({ value, level }) => level ? { value, itemStyle: { color: getColor(RISKS[level].color) } } : value),
+                index => (data.format ?? formatNumber)(data.items[index].value))]
         };
     },
 
