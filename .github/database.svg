@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 992 620" width="992" height="620" role="img" aria-label="Diyametrik veritabanı şeması">
+<style>text{font-family:Onest,"Segoe UI",Helvetica,Arial,sans-serif}.n{font-size:14px;font-weight:700;fill:#fff}.c{font-size:13px;fill:#0A2529}.k{font-size:10.5px;font-weight:700;fill:#0A6F78}.f{font-size:10.5px;font-weight:700;fill:#D6286E}.r{fill:none;stroke:#43626A;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}</style>
+<rect width="992" height="620" rx="24" fill="#EFF9F9"/>
+<path class="r" d="M268 74H376M276 68V80M365 74L376 68M365 74L376 80"/>
+<path class="r" d="M148 160V214M142 168H154M148 203L142 214M148 203L154 214"/>
+<rect x="28" y="28" width="240" height="132" rx="12" fill="#fff"/><path d="M28 60V40a12 12 0 0 1 12 -12H256a12 12 0 0 1 12 12V60z" fill="#0A6F78"/><rect x="28" y="28" width="240" height="132" rx="12" fill="none" stroke="#C3DADB" stroke-width="1.5"/><text x="42" y="49" class="n">patients</text>
+<text x="42" y="80" class="c">id</text><text x="254" y="80" class="k" text-anchor="end">PK</text>
+<text x="42" y="100" class="c">first_name</text>
+<text x="42" y="120" class="c">last_name</text>
+<text x="42" y="140" class="c">birth_date</text>
+<rect x="376" y="28" width="240" height="372" rx="12" fill="#fff"/><path d="M376 60V40a12 12 0 0 1 12 -12H604a12 12 0 0 1 12 12V60z" fill="#0A6F78"/><rect x="376" y="28" width="240" height="372" rx="12" fill="none" stroke="#C3DADB" stroke-width="1.5"/><text x="390" y="49" class="n">measurements</text>
+<text x="390" y="80" class="c">id</text><text x="602" y="80" class="k" text-anchor="end">PK</text>
+<text x="390" y="100" class="c">patient_id</text><text x="602" y="100" class="f" text-anchor="end">FK</text>
+<text x="390" y="120" class="c">measured_on</text>
+<text x="390" y="140" class="c">pregnancies</text>
+<text x="390" y="160" class="c">glucose</text>
+<text x="390" y="180" class="c">blood_pressure</text>
+<text x="390" y="200" class="c">skin_thickness</text>
+<text x="390" y="220" class="c">insulin</text>
+<text x="390" y="240" class="c">bmi</text>
+<text x="390" y="260" class="c">pedigree</text>
+<text x="390" y="280" class="c">has_diabetes</text>
+<text x="390" y="300" class="c">risk_score</text>
+<text x="390" y="320" class="c">risk_level</text>
+<text x="390" y="340" class="c">pregnancy_group</text>
+<text x="390" y="360" class="c">glucose_group</text>
+<text x="390" y="380" class="c">bmi_group</text>
+<rect x="724" y="28" width="240" height="212" rx="12" fill="#fff"/><path d="M724 60V40a12 12 0 0 1 12 -12H952a12 12 0 0 1 12 12V60z" fill="#0A6F78"/><rect x="724" y="28" width="240" height="212" rx="12" fill="none" stroke="#C3DADB" stroke-width="1.5"/><text x="738" y="49" class="n">users</text>
+<text x="738" y="80" class="c">id</text><text x="950" y="80" class="k" text-anchor="end">PK</text>
+<text x="738" y="100" class="c">role</text>
+<text x="738" y="120" class="c">first_name</text>
+<text x="738" y="140" class="c">last_name</text>
+<text x="738" y="160" class="c">email</text>
+<text x="738" y="180" class="c">password_hash</text>
+<text x="738" y="200" class="c">is_active</text>
+<text x="738" y="220" class="c">last_login_at</text>
+<rect x="28" y="214" width="240" height="152" rx="12" fill="#fff"/><path d="M28 246V226a12 12 0 0 1 12 -12H256a12 12 0 0 1 12 12V246z" fill="#0A6F78"/><rect x="28" y="214" width="240" height="152" rx="12" fill="none" stroke="#C3DADB" stroke-width="1.5"/><text x="42" y="235" class="n">chart_comments</text>
+<text x="42" y="266" class="c">id</text><text x="254" y="266" class="k" text-anchor="end">PK</text>
+<text x="42" y="286" class="c">patient_id</text><text x="254" y="286" class="f" text-anchor="end">FK</text>
+<text x="42" y="306" class="c">chart_type</text>
+<text x="42" y="326" class="c">filter_key</text>
+<text x="42" y="346" class="c">content</text>
+<rect x="28" y="400" width="240" height="192" rx="12" fill="#fff"/><path d="M28 432V412a12 12 0 0 1 12 -12H256a12 12 0 0 1 12 12V432z" fill="#0A6F78"/><rect x="28" y="400" width="240" height="192" rx="12" fill="none" stroke="#C3DADB" stroke-width="1.5"/><text x="42" y="421" class="n">chat_messages</text>
+<text x="42" y="452" class="c">id</text><text x="254" y="452" class="k" text-anchor="end">PK</text>
+<text x="42" y="472" class="c">visitor_hash</text>
+<text x="42" y="492" class="c">conversation_id</text>
+<text x="42" y="512" class="c">question</text>
+<text x="42" y="532" class="c">answer</text>
+<text x="42" y="552" class="c">chart</text>
+<text x="42" y="572" class="c">status</text>
+<rect x="724" y="254" width="240" height="152" rx="12" fill="#fff"/><path d="M724 286V266a12 12 0 0 1 12 -12H952a12 12 0 0 1 12 12V286z" fill="#0A6F78"/><rect x="724" y="254" width="240" height="152" rx="12" fill="none" stroke="#C3DADB" stroke-width="1.5"/><text x="738" y="275" class="n">visits</text>
+<text x="738" y="306" class="c">id</text><text x="950" y="306" class="k" text-anchor="end">PK</text>
+<text x="738" y="326" class="c">visitor_hash</text>
+<text x="738" y="346" class="c">path</text>
+<text x="738" y="366" class="c">referrer_host</text>
+<text x="738" y="386" class="c">device</text>
+</svg>

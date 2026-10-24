@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "Bu yazılımı kullanırsanız lütfen aşağıdaki şekilde atıf yapın."
+title: "Diyametrik: Pima Indians Diabetes Veri Seti için Yapay Zeka Destekli Analiz Paneli"
+type: software
+authors:
+  - family-names: "Koçak"
+    given-names: "Nazmi"
+repository-code: "https://github.com/nazmikocak/diyametrik"
+url: "https://diyametrik.runasp.net"
+license: MIT
+keywords:
+  - diabetes
+  - data-visualization
+  - dashboard
+  - logistic-regression
+  - ai-agent
+  - aspnet-core
+  - sql-server
+references:
+  - type: conference-paper
+    title: "Using the ADAP Learning Algorithm to Forecast the Onset of Diabetes Mellitus"
+    authors:
+      - family-names: "Smith"
+        given-names: "J. W."
+      - family-names: "Everhart"
+        given-names: "J. E."
+      - family-names: "Dickson"
+        given-names: "W. C."
+      - family-names: "Knowler"
+        given-names: "W. C."
+      - family-names: "Johannes"
+        given-names: "R. S."
+    collection-title: "Proceedings of the Annual Symposium on Computer Application in Medical Care"
+    collection-type: proceedings
+    start: 261
+    end: 265
+    year: 1988
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/"
