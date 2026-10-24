@@ -1,0 +1,30 @@
+@use "../variables" as *;
+
+.corrections {
+    > div {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        align-items: center;
+        gap: $space-3;
+        min-height: 80px;
+
+        + div { border-top: 1px solid $color-line; }
+    }
+
+    dt { font-size: $text-xl; font-weight: $weight-bold; letter-spacing: -.02em; }
+}
+
+.citation {
+    p { max-width: 90ch; }
+
+    blockquote {
+        margin: $space-4 0;
+        padding: $space-4 $space-5;
+        border-left: 3px solid $color-primary;
+        border-radius: $radius-xs $radius-md $radius-md $radius-xs;
+        background: $color-hover;
+    }
+
+    ul { display: flex; flex-wrap: wrap; gap: 0 $space-6; }
+    a { display: flex; align-items: center; gap: $space-2; min-height: $size-touch; overflow-wrap: anywhere; }
+}

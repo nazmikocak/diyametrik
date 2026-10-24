@@ -1,0 +1,192 @@
+@use "../variables" as *;
+
+:root:has(.public) { scroll-behavior: smooth; }
+
+.public {
+    // The margin of the header stays inside, so the lights reach the top edge.
+    display: flow-root;
+
+    // The lights belong to the first screen here; the long page would stretch them.
+    > .lights {
+        height: 1000px;
+        mask: linear-gradient(#000 60%, transparent);
+
+        i:nth-child(4) { right: 2%; bottom: -6%; left: auto; width: 46%; }
+    }
+
+    h2 {
+        margin-bottom: $space-3;
+        font-size: $text-title;
+        line-height: 1.08;
+        letter-spacing: -.022em;
+        text-wrap: balance;
+    }
+
+    // The lights of the sections go over the edges of the page.
+    main { overflow-x: clip; }
+    [id] { scroll-margin-top: $space-8; }
+}
+
+.public__inner {
+    width: 100%;
+    max-width: $width-public;
+    margin: 0 auto;
+    padding: 0 clamp(#{$space-4}, 3vw, 34px);
+}
+
+.public__lead { max-width: 52ch; color: $color-muted; font-size: $text-lg; }
+.public__heading { max-width: 680px; margin-bottom: 28px; }
+.public__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.public__section { position: relative; padding: clamp(52px, 7vw, 90px) 0; }
+.public__hexagon { display: block; width: 100%; height: 360px; }
+
+.public__section--lit {
+    &::before {
+        content: "";
+        position: absolute;
+        top: -120px;
+        left: -14%;
+        z-index: -1;
+        width: min(900px, 90%);
+        height: 820px;
+        background: radial-gradient(closest-side, $color-glow-3, transparent);
+    }
+}
+
+.public__section--lit-right {
+    &::before { right: -14%; left: auto; background: radial-gradient(closest-side, $color-glow-1, transparent); }
+
+    &::after {
+        content: "";
+        position: absolute;
+        right: 16%;
+        bottom: -120px;
+        z-index: -1;
+        width: min(620px, 90%);
+        height: 560px;
+        background: radial-gradient(closest-side, $color-glow-4, transparent);
+    }
+}
+
+.public__section--band {
+    overflow: hidden;
+    isolation: isolate;
+    background: $color-band;
+    color: $color-on-band;
+
+    .public__lead { color: $color-on-band-muted; }
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: -60%;
+        right: -20%;
+        z-index: -1;
+        width: 70%;
+        aspect-ratio: 1;
+        background: radial-gradient(closest-side, $color-risk-low, transparent);
+        opacity: .5;
+    }
+}
+
+.public-header {
+    position: sticky;
+    top: $space-3;
+    z-index: $layer-menu;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    width: calc(100% - 28px);
+    max-width: 1148px;
+    margin: 14px auto 0;
+    padding: $space-2 $space-2 $space-2 $space-4;
+    border: 1px solid $color-panel-line;
+    border-radius: $radius-xl;
+    background: $color-panel;
+    box-shadow: $shadow-card;
+    backdrop-filter: blur(16px);
+}
+
+.public-header__logo { margin-right: auto; border-radius: $radius-md; color: $color-ink; }
+
+.public-header__nav {
+    display: flex;
+    gap: 26px;
+
+    a {
+        color: $color-muted;
+        font-size: $text-md;
+        font-weight: $weight-medium;
+        line-height: $size-touch;
+
+        &:hover { color: $color-ink; }
+    }
+}
+
+.public-footer {
+    position: relative;
+    padding: 54px 0 18px;
+    background: $color-band;
+    color: $color-on-band-muted;
+
+    .logo {
+        --logo-mark: #{$color-on-band};
+        --logo-line: #{$color-band};
+        color: $color-on-band;
+    }
+
+    h2 { margin-bottom: 6px; color: $color-on-band; font-size: $text-md; line-height: 1.5; letter-spacing: 0; }
+
+    a {
+        color: $color-on-band-muted;
+        font-weight: $weight-regular;
+
+        &:hover { color: $color-on-band; }
+        &:focus-visible { outline-color: $color-on-band; }
+    }
+
+    nav a { display: block; padding: 7px 0; font-size: $text-md; }
+}
+
+.public-footer__top {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) repeat(3, minmax(0, 2fr));
+    gap: 30px;
+
+    p { max-width: 36ch; margin: $space-4 0 18px; }
+}
+
+.public-footer__accounts {
+    display: flex;
+    gap: 10px;
+
+    a {
+        display: grid;
+        place-items: center;
+        width: $size-touch;
+        height: $size-touch;
+        border: 1px solid $color-band-line;
+        border-radius: $radius-md;
+    }
+}
+
+.public-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 26px;
+    margin-top: 34px;
+    padding-top: $space-4;
+    border-top: 1px solid $color-band-line;
+    font-size: $text-sm;
+}
+
+@media screen and (max-width: $screen-tablet) {
+    .public-header__nav { display: none; }
+
+    .public-footer__top {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > div { grid-column: 1 / -1; }
+    }
+}

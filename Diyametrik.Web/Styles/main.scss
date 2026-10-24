@@ -32,6 +32,11 @@
 
 @use "layouts/app";
 @use "layouts/auth";
+@use "layouts/public";
 
 @use "pages/log-in";
+@use "pages/home";
+@use "pages/dataset";
+@use "pages/text-page";
+@use "pages/error";
 @use "pages/showcase";
