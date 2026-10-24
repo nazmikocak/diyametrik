@@ -1,13 +1,22 @@
 @model ApiResponseDto<object>
 @{
-    ViewData["Title"] = Context.Response.StatusCode is StatusCodes.Status404NotFound ? "Sayfa Bulunamadı" : "İşlem Tamamlanamadı";
+    Layout = "_LayoutAuth";
+    ViewData["Page"] = "error";
     var error = Model.Error!;
+    var isMissing = Context.Response.StatusCode is StatusCodes.Status404NotFound;
+    ViewData["Title"] = isMissing ? "Bu Nokta Haritada Yok" : "İşlem Tamamlanamadı";
 }
-<h1>@ViewData["Title"]</h1>
-<p>@error.Message</p>
-<a href="/">Ana Sayfaya Dön</a>
-<small>@error.Code<br>@Model.Meta.TraceId</small>
-@if (error.Debug is not null)
-{
-    <pre tabindex="0">@error.Debug</pre>
-}
+<div class="error-page">
+    <canvas data-hexagon="hole" role="img" aria-label="Bir noktası eksik altıgen"></canvas>
+    <h1>@ViewData["Title"]</h1>
+    <p>@error.Message</p>
+    <app-button href="/">Ana Sayfaya Dön</app-button>
+    @if (!isMissing)
+    {
+        <small>@error.Code<br>@Model.Meta.TraceId</small>
+    }
+    @if (error.Debug is not null)
+    {
+        <pre tabindex="0">@error.Debug</pre>
+    }
+</div>
