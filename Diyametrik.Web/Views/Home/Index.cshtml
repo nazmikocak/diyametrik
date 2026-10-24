@@ -1,4 +1,138 @@
 @{
+    Layout = "_LayoutPublic";
     ViewData["Title"] = "Diyabet Analiz Paneli";
+    ViewData["Page"] = "home";
 }
-<h1>@ViewData["Title"]</h1>
+@section Description {
+    <meta name="description" property="og:description" content="Diyabet riskini neyin artırdığını 768 gerçek ölçümün içinden görün. Süzün, karşılaştırın, isterseniz yapay zekaya sorun.">
+}
+<section class="hero public__inner">
+    <div class="hero__text">
+        <h1>768 Kişi,<br>768 Nokta,<br>Tek Soru</h1>
+        <p class="public__lead">Diyabet riskini neyin artırdığını gerçek ölçümlerin içinden görün. Süzün, karşılaştırın, isterseniz yapay zekaya sorun.</p>
+    </div>
+    <div class="hero__figure">
+        <canvas data-people role="img" aria-label="Veri setindeki 768 kişiyi gösteren noktalar"></canvas>
+        <div class="hero__labels" data-people-labels></div>
+    </div>
+    <div class="public__actions">
+        <app-button href="/panel">Paneli Aç</app-button>
+        <app-button variant="Secondary" href="/panel#sohbet">Veriye Sor</app-button>
+    </div>
+    <div class="hero__steps" role="group" aria-label="Noktaların Dizilişi" data-people-steps>
+        <button type="button" aria-pressed="true" disabled>Herkes</button>
+        <button type="button" aria-pressed="false" disabled>Risk Grupları</button>
+        <button type="button" aria-pressed="false" disabled>Ölçümler</button>
+    </div>
+</section>
+
+<section class="public__section" id="risk-simulatoru">
+    <div class="public__inner">
+        <div class="public__heading">
+            <h2>Değeri Değiştirin, Riski İzleyin</h2>
+            <p class="public__lead">Bu kişinin glikozu daha düşük olsaydı risk ne olurdu? Sürgüyü oynatın, hesap anında yenilensin.</p>
+        </div>
+        <div class="card simulator" data-simulator="6585bbf2-556a-5393-9f7d-a266acf2ab65">
+            <div class="simulator__risk" data-simulator-risk>
+                <div class="chart" role="img" aria-label="Hesaplanan Diyabet Riski"></div>
+                <h3>Elif Aydın</h3>
+            </div>
+            <div class="simulator__ranges">
+                <app-range name="glucose" label="Glikoz" min="40" max="200" value="148" unit="mg/dL" />
+                <app-range name="bmi" label="Vücut Kitle İndeksi" min="15" max="70" step="0.1M" value="33.6M" />
+                <app-range name="age" label="Yaş" min="21" max="81" value="50" />
+            </div>
+            <div class="simulator__effects" data-simulator-effects>
+                <h3>Riski Hangi Ölçüm Etkiliyor?</h3>
+                <div class="chart" role="img" aria-label="Ölçümlerin Riske Etkisi"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="public__section public__section--lit" id="ozellikler">
+    <div class="public__inner features">
+        <div>
+            <h2>Grafiğe Dokunun, Cevabı Görün</h2>
+            <div class="features__list" role="group" aria-label="Panel Özellikleri" data-features>
+                <button type="button" aria-pressed="true"><strong>Yaş ve Kilo Birlikte</strong><span>Hangi yaşta, hangi kiloda risk artıyor? Tek tabloda görün.</span></button>
+                <button type="button" aria-pressed="false"><strong>İki Grubu Karşılaştırın</strong><span>Diyabetli olan ve olmayanların ortalamalarını yan yana koyun.</span></button>
+                <button type="button" aria-pressed="false"><strong>Panelinizi Kendiniz Dizin</strong><span>Kartları taşıyın, büyütün. Düzeniniz tarayıcınızda kalır.</span></button>
+            </div>
+        </div>
+        <div class="features__views">
+            <div class="card features__view" data-feature>
+                <h3>Yaşa ve Vücut Kitle İndeksine Göre Diyabet Oranı</h3>
+                <div class="rates" data-rates></div>
+                <p class="features__sentence" data-rate-sentence aria-live="polite"></p>
+            </div>
+            <div class="card features__view" data-feature data-averages hidden>
+                <h3>Diyabetli Olan ve Olmayanların Ortalaması</h3>
+                <div class="chart" role="img" aria-label="Diyabetli Olan ve Olmayanların Ortalaması"></div>
+                <ul class="chart-key">
+                    <li><i class="swatch"></i>Diyabetli, 268 kişi</li>
+                    <li><i class="swatch swatch--second"></i>Diyabetli değil, 500 kişi</li>
+                </ul>
+            </div>
+            <div class="card features__view" data-feature hidden>
+                <h3>Kart Düzeni</h3>
+                <div class="tiles" data-tiles data-order="0" aria-hidden="true">
+                    <div><app-icon name="line-chart" /></div>
+                    <div><app-icon name="pie-chart" /></div>
+                    <div><app-icon name="scatter-chart" /></div>
+                    <div><app-icon name="bar-chart" /></div>
+                    <div><app-icon name="users" /></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="public__section public__section--band" id="yapay-zeka">
+    <div class="public__inner examples">
+        <div>
+            <h2>Yapay Zekaya Sorun, Grafiği Çizsin</h2>
+            <p class="public__lead">Panelde olmayan bir şeyi düz cümleyle sorun. Cevaba en uygun grafik türünü kendi seçer.</p>
+            <div class="examples__questions" role="group" aria-label="Örnek Sorular" data-examples>
+                <button type="button" aria-pressed="true">Glikoz yükselince insülin de yükseliyor mu?<app-icon name="scatter-chart" /></button>
+                <button type="button" aria-pressed="false">Gebelik sayısı arttıkça diyabet oranı değişiyor mu?<app-icon name="line-chart" /></button>
+                <button type="button" aria-pressed="false">Diyabetliler en çok hangi yaşta?<app-icon name="pie-chart" /></button>
+            </div>
+        </div>
+        <div class="examples__chat" data-example aria-live="polite"></div>
+    </div>
+</section>
+
+<section class="public__section" id="sik-sorulanlar">
+    <div class="public__inner questions">
+        <div>
+            <h2>Sık Sorulan Sorular</h2>
+            <canvas class="public__hexagon" data-hexagon="question" role="img" aria-label="Noktalardan oluşan soru işareti"></canvas>
+        </div>
+        <div class="questions__list">
+            <details name="questions" open><summary>Üye olmam gerekiyor mu?</summary><p>Hayır. Panel, hasta sayfaları ve yapay zeka herkese açıktır.</p></details>
+            <details name="questions"><summary>Hastalar gerçek mi?</summary><p>Ölçümler gerçek bir araştırmadan gelir, adlar ise bu proje için üretilmiştir. Hiçbir ad gerçek bir kişiyi göstermez.</p></details>
+            <details name="questions"><summary>Risk nasıl hesaplanıyor?</summary><p>Glikoz, vücut kitle indeksi, yaş, gebelik sayısı ve soygeçmişten. Model, veri setindeki gerçek tanılardan öğrenmiştir.</p></details>
+            <details name="questions"><summary>Kendi riskimi öğrenebilir miyim?</summary><p>Hayır. Model yalnızca bu veri setini anlatır, tıbbi tavsiye değildir. Sağlığınız için hekiminize başvurun.</p></details>
+            <details name="questions"><summary>Yapay zekaya yazdıklarım saklanıyor mu?</summary><p>Evet, hizmeti iyileştirmek için sorular kaydedilir. Bu yüzden kişisel bilgi yazmayın.</p></details>
+        </div>
+    </div>
+</section>
+
+<section class="public__section public__section--lit public__section--lit-right">
+    <div class="public__inner findings">
+        <div>
+            <h2>Bu Noktalar Size Ne Anlatacak?</h2>
+            <div class="findings__list" role="group" aria-label="Veriden Bulgular" data-findings>
+                <button type="button" aria-pressed="false" data-share-value="0.82"><strong>%82</strong>Glikozu 160 ve üstünde olanlarda diyabet oranı</button>
+                <button type="button" aria-pressed="false" data-share-value="0.68"><strong>%68</strong>51-55 yaş arasında diyabet oranı</button>
+                <button type="button" aria-pressed="false" data-share-value="0.07"><strong>%7</strong>Vücut kitle indeksi 25'in altında olanlarda diyabet oranı</button>
+            </div>
+            <div class="public__actions">
+                <app-button href="/panel">Gerisini Panelde Görün</app-button>
+                <app-button variant="Secondary" href="/panel#sohbet">Veriye Sor</app-button>
+            </div>
+        </div>
+        <canvas class="public__hexagon" data-hexagon data-findings-hexagon role="img" aria-label="Noktalardan oluşan Diyametrik logosu"></canvas>
+    </div>
+</section>

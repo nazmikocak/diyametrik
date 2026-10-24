@@ -14,7 +14,8 @@ const STEPS = [
 
 
 export function startTour(signal) {
-    if (localStorage.getItem(KEY)) {
+    // A visitor who came to ask a question sees the tour another time.
+    if (localStorage.getItem(KEY) || document.querySelector('[data-chat]:not([hidden])')) {
         return;
     }
 

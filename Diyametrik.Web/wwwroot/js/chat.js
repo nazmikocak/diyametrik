@@ -12,6 +12,8 @@ import { play } from './sound.js';
 import { drawAnswerStat } from './stat.js';
 
 const PANEL = '/panel';
+// The links of the landing page open the chat with this address.
+const ADDRESS = '#sohbet';
 const WAITING = { show_chart: 'Grafiği çiziyorum', show_stat: 'Kartı hazırlıyorum', show_panel_chart: 'Panele bakıyorum' };
 
 let root;
@@ -187,4 +189,9 @@ export function initChat() {
             ask(question);
         }
     });
+
+    if (location.hash === ADDRESS) {
+        history.replaceState(null, '', location.pathname + location.search);
+        setOpen(true);
+    }
 }
