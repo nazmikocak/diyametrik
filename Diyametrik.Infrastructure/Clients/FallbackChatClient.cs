@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
+using Diyametrik.Entity.Logs;
 using Google.GenAI;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Infrastructure.Clients
 {
@@ -17,11 +19,13 @@ namespace Diyametrik.Infrastructure.Clients
         private static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(20);
 
         private readonly List<IChatClient> _chatClients;
+        private readonly ILogger _logger;
         private int _index;
 
 
-        internal FallbackChatClient(List<IChatClient> chatClients)
+        internal FallbackChatClient(List<IChatClient> chatClients, ILogger logger)
         {
+            _logger = logger;
             _chatClients = chatClients;
         }
 
@@ -60,10 +64,12 @@ namespace Diyametrik.Infrastructure.Clients
                                 yield break;
                             }
 
+                            var emptyModelIndex = _index;
                             UseNextModel();
 
                             if (attempt < _chatClients.Count)
                             {
+                                _logger.ChatModelAnswerMissed(emptyModelIndex);
                                 break;
                             }
 
@@ -72,10 +78,12 @@ namespace Diyametrik.Infrastructure.Clients
                     }
                     catch (Exception ex) when (!cancellationToken.IsCancellationRequested && IsUnavailable(ex))
                     {
+                        var failedModelIndex = _index;
                         UseNextModel();
 
                         if (!hasOutput && attempt < _chatClients.Count)
                         {
+                            _logger.ChatModelFailed(ex, failedModelIndex);
                             break;
                         }
 

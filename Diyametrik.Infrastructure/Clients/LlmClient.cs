@@ -6,6 +6,7 @@ using Diyametrik.Infrastructure.Settings;
 using Google.GenAI;
 using Google.GenAI.Types;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using AiChatMessage = Microsoft.Extensions.AI.ChatMessage;
 using ChatMessage = Diyametrik.Entity.Models.ChatMessage;
@@ -20,10 +21,12 @@ namespace Diyametrik.Infrastructure.Clients
         private readonly LlmSettings _llmSettings;
         private readonly IAnalysisAgents _analysisAgents;
         private readonly Lazy<List<IChatClient>> _chatClients;
+        private readonly ILogger<LlmClient> _logger;
 
 
-        public LlmClient(IOptions<LlmSettings> llmSettings, IAnalysisAgents analysisAgents)
+        public LlmClient(IOptions<LlmSettings> llmSettings, IAnalysisAgents analysisAgents, ILogger<LlmClient> logger)
         {
+            _logger = logger;
             _llmSettings = llmSettings.Value;
             _analysisAgents = analysisAgents;
             _chatClients = new Lazy<List<IChatClient>>(CreateChatClients, LazyThreadSafetyMode.PublicationOnly);
@@ -116,7 +119,7 @@ namespace Diyametrik.Infrastructure.Clients
         // Every answer starts with the first model again, so a model that was busy for a moment is not left behind.
         private IChatClient CreateFallbackChatClient()
         {
-            return new FallbackChatClient(_chatClients.Value)
+            return new FallbackChatClient(_chatClients.Value, _logger)
                 .AsBuilder()
                 .UseFunctionInvocation(configure: functionInvokingChatClient => functionInvokingChatClient.MaximumIterationsPerRequest = MaxToolRounds)
                 .Use(getResponseFunc: null, getStreamingResponseFunc: StreamRound)

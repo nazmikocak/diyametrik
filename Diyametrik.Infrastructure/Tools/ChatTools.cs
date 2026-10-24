@@ -2,10 +2,12 @@ using System.ComponentModel;
 using System.Globalization;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Enums;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Infrastructure.Clients;
 using Diyametrik.Infrastructure.Utilities;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Infrastructure.Tools
 {
@@ -23,10 +25,12 @@ namespace Diyametrik.Infrastructure.Tools
         private static readonly ChartType[] PanelStats = [ChartType.PatientCount, ChartType.AverageGlucose, ChartType.AverageBmi, ChartType.AverageBloodPressure];
 
         private readonly IQueryClient _queryClient;
+        private readonly ILogger<ChatTools> _logger;
 
 
-        public ChatTools(IQueryClient queryClient)
+        public ChatTools(IQueryClient queryClient, ILogger<ChatTools> logger)
         {
+            _logger = logger;
             _queryClient = queryClient;
         }
 
@@ -203,6 +207,8 @@ namespace Diyametrik.Infrastructure.Tools
             }
             catch (SqlException ex) when (!ct.IsCancellationRequested)
             {
+                // The exception is not logged: its text can repeat parts of the query that the model wrote.
+                _logger.QueryFailed(ex.Number);
                 return (null, ex.Number.Equals(TimeoutErrorNumber) ? "The query took too long. Write a simpler one." : $"The query failed: {ex.Message}");
             }
         }
