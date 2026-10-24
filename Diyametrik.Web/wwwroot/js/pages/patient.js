@@ -1,15 +1,9 @@
 import { api, showError } from '../api.js';
 import { drawChart, formatNumber } from '../chart.js';
 import { getListSearch } from '../data-table.js';
-import { formatPercent, getRiskName } from '../risk.js';
+import { formatPercent } from '../risk.js';
+import { openSimulator } from '../simulator.js';
 
-const EFFECTS = [
-    ['Glikoz', 'glucoseEffect'],
-    ['Vücut Kitle İndeksi', 'bmiEffect'],
-    ['Yaş', 'ageEffect'],
-    ['Gebelik Sayısı', 'pregnanciesEffect'],
-    ['Soygeçmiş', 'pedigreeEffect']
-];
 const PLACES = [
     { name: 'Glikoz', type: 'Glucose', unit: ' mg/dL' },
     { name: 'Vücut Kitle İndeksi', type: 'Bmi', unit: '' },
@@ -22,25 +16,6 @@ const TENS = ['ından', 'undan', 'sinden', 'undan', 'ından', 'sinden', 'ından'
 
 // The ending follows the last word of the number as it is read: %73'ünden, %40'ından.
 const addEnding = number => `${number}'${number % 10 ? ONES[number % 10] : TENS[number / 10]}`;
-
-
-function showRisk(view, risk) {
-    drawChart(view.querySelector('[data-chart="PatientRisk"]'), {
-        kind: 'gauge',
-        data: { value: risk.riskScore, level: risk.riskLevel },
-        table: [
-            ['Glikoz (mg/dL)', 'Vücut Kitle İndeksi', 'Yaş', 'Diyabet Riski (%)', 'Risk Grubu'],
-            [Math.round(risk.glucose), Math.round(risk.bmi * 10) / 10, risk.age, Math.round(risk.riskScore * 100), getRiskName(risk.riskLevel)]
-        ]
-    });
-
-    const items = EFFECTS.map(([name, key]) => ({ name, value: risk[key] }));
-    drawChart(view.querySelector('[data-chart="PatientRiskEffects"]'), {
-        kind: 'effects',
-        data: { items },
-        table: [['Ölçüm', 'Riske Etkisi'], ...items.map(item => [item.name, item.value])]
-    });
-}
 
 
 function showPlaces(view, values, level) {
@@ -91,37 +66,9 @@ function showHistory(card, measurements) {
 export async function open(view, signal) {
     const root = view.querySelector('[data-patient]');
     const address = `/hastalar/${root.dataset.patient}`;
-    const changes = {};
-    let isLoading = false;
-    let isWaiting = false;
 
     const back = view.querySelector('[data-back]');
     back.search = getListSearch(back.pathname);
-
-    // One request at a time: while a slider moves, only its last place is asked next.
-    const loadRisk = async () => {
-        if (isLoading) {
-            isWaiting = true;
-            return;
-        }
-
-        isLoading = true;
-        try {
-            do {
-                isWaiting = false;
-                const { data } = await api.get(`${address}/risk`, changes);
-                if (signal.aborted) {
-                    return;
-                }
-
-                showRisk(view, data);
-            } while (isWaiting);
-        } catch (error) {
-            showError(error);
-        } finally {
-            isLoading = false;
-        }
-    };
 
     const loadPlaces = async () => {
         try {
@@ -150,10 +97,9 @@ export async function open(view, signal) {
         }
     };
 
-    // Only a moved slider is sent; the others keep the patient's own values, also the missing ones.
-    root.addEventListener('input', event => {
-        changes[event.target.name] = event.target.value;
-        loadRisk();
-    });
-    await Promise.all([loadRisk(), loadPlaces(), loadHistory()]);
+    const simulator = openSimulator(root, address, {
+        risk: view.querySelector('[data-chart="PatientRisk"]'),
+        effects: view.querySelector('[data-chart="PatientRiskEffects"]')
+    }, signal);
+    await Promise.all([simulator, loadPlaces(), loadHistory()]);
 }
