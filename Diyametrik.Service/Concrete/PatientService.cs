@@ -3,6 +3,7 @@ using AutoMapper;
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Enums;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Entity.Models;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Service.Abstract;
@@ -10,6 +11,7 @@ using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Exceptions.Types;
 using Diyametrik.Service.Utilities;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Service.Concrete
 {
@@ -20,10 +22,12 @@ namespace Diyametrik.Service.Concrete
         private readonly IRepositoryManager _repository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly ILogger<PatientService> _logger;
 
 
-        public PatientService(IRepositoryManager repository, IUnitOfWork unitOfWork, IMapper mapper)
+        public PatientService(IRepositoryManager repository, IUnitOfWork unitOfWork, IMapper mapper, ILogger<PatientService> logger)
         {
+            _logger = logger;
             _repository = repository;
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -42,6 +46,7 @@ namespace Diyametrik.Service.Concrete
             var totalCount = await _repository.Patient.GetCountAsync(
                 filter.AgeGroups, filter.BmiGroups, filter.GlucoseGroups, filter.PregnancyGroups, filter.RiskLevels, hasDiabetes, request.Search?.Trim(), ct);
 
+            _logger.PatientsRead(patients.Count, totalCount);
             return new PaginationResponseDto<PatientResponseDto>
             {
                 Items = _mapper.Map<List<PatientResponseDto>>(patients),
@@ -95,6 +100,7 @@ namespace Diyametrik.Service.Concrete
                 ]);
             }
 
+            _logger.PatientsExported(patients.Count);
             return CsvWriter.Write(rows);
         }
 
@@ -104,9 +110,12 @@ namespace Diyametrik.Service.Concrete
         {
             bool? hasDiabetes = bool.TryParse(filter.HasDiabetes, out var value) ? value : null;
 
-            return await _repository.Measurement.GetFilterCountsAsync(
+            var counts = await _repository.Measurement.GetFilterCountsAsync(
                 filter.AgeGroups, filter.BmiGroups, filter.GlucoseGroups, filter.PregnancyGroups, filter.RiskLevels, hasDiabetes, ct)
                 ?? [];
+
+            _logger.PatientFilterCountsRead(counts.Count);
+            return counts;
         }
 
 
@@ -121,6 +130,7 @@ namespace Diyametrik.Service.Concrete
             var similarPatients = await _repository.Patient.GetAllSimilarAsync(id, SimilarPatientCount, ct)
                 ?? [];
 
+            _logger.PatientRead(id);
             return new PatientDetailResponseDto
             {
                 Patient = _mapper.Map<PatientResponseDto>(patient),
@@ -134,16 +144,22 @@ namespace Diyametrik.Service.Concrete
         /// <inheritdoc />
         public async Task<RiskSimulationResponseDto> SimulateRiskAsync(Guid id, RiskSimulationRequestDto request, CancellationToken ct = default)
         {
-            return await _repository.Measurement.GetRiskSimulationAsync(id, request.Glucose, request.Bmi, request.Age, ct)
+            var risk = await _repository.Measurement.GetRiskSimulationAsync(id, request.Glucose, request.Bmi, request.Age, ct)
                 ?? throw new NotFoundException("Aradığınız hasta bulunamadı.", ErrorCodes.PatientNotFound);
+
+            _logger.PatientRiskSimulated(id);
+            return risk;
         }
 
 
         /// <inheritdoc />
         public async Task<List<AgeGroupValueResponseDto>> GetAgeGroupValuesAsync(Guid id, CancellationToken ct = default)
         {
-            return await _repository.Measurement.GetAgeGroupValuesAsync(id, ct)
+            var values = await _repository.Measurement.GetAgeGroupValuesAsync(id, ct)
                 ?? [];
+
+            _logger.PatientAgeGroupValuesRead(id);
+            return values;
         }
 
 
@@ -189,6 +205,7 @@ namespace Diyametrik.Service.Concrete
                 throw;
             }
 
+            _logger.PatientCreated(patient.Id);
             return _mapper.Map<PatientResponseDto>(patient);
         }
 
@@ -245,6 +262,7 @@ namespace Diyametrik.Service.Concrete
 
             patient = await _repository.Patient.GetByIdAsync(id, ct)
                 ?? throw new NotFoundException("Aradığınız hasta bulunamadı.", ErrorCodes.PatientNotFound);
+            _logger.PatientUpdated(id);
             return _mapper.Map<PatientResponseDto>(patient);
         }
 
@@ -268,6 +286,8 @@ namespace Diyametrik.Service.Concrete
                 await _unitOfWork.RollbackAsync(ct);
                 throw;
             }
+
+            _logger.PatientDeleted(id);
         }
     }
 }

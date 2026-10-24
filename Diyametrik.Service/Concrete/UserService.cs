@@ -2,6 +2,7 @@ using AutoMapper;
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Enums;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Entity.Models;
 using Diyametrik.Infrastructure.Security;
 using Diyametrik.Repository.Abstract;
@@ -9,6 +10,7 @@ using Diyametrik.Service.Abstract;
 using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Exceptions.Types;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Service.Concrete
 {
@@ -18,10 +20,12 @@ namespace Diyametrik.Service.Concrete
         private readonly IUnitOfWork _unitOfWork;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IMapper _mapper;
+        private readonly ILogger<UserService> _logger;
 
 
-        public UserService(IRepositoryManager repository, IUnitOfWork unitOfWork, IPasswordHasher passwordHasher, IMapper mapper)
+        public UserService(IRepositoryManager repository, IUnitOfWork unitOfWork, IPasswordHasher passwordHasher, IMapper mapper, ILogger<UserService> logger)
         {
+            _logger = logger;
             _repository = repository;
             _unitOfWork = unitOfWork;
             _passwordHasher = passwordHasher;
@@ -37,6 +41,7 @@ namespace Diyametrik.Service.Concrete
                 ?? [];
             var totalCount = await _repository.User.GetCountAsync(request.Search?.Trim(), ct);
 
+            _logger.UsersRead(users.Count, totalCount);
             return new PaginationResponseDto<UserResponseDto>
             {
                 Items = _mapper.Map<List<UserResponseDto>>(users),
@@ -76,6 +81,7 @@ namespace Diyametrik.Service.Concrete
                 throw;
             }
 
+            _logger.UserCreated(user.Id);
             return _mapper.Map<UserResponseDto>(user);
         }
 
@@ -99,6 +105,7 @@ namespace Diyametrik.Service.Concrete
                 throw;
             }
 
+            _logger.UserPasswordUpdated(id);
             return _mapper.Map<UserResponseDto>(user);
         }
 
@@ -125,6 +132,8 @@ namespace Diyametrik.Service.Concrete
                 await _unitOfWork.RollbackAsync(ct);
                 throw;
             }
+
+            _logger.UserDeleted(id);
         }
     }
 }

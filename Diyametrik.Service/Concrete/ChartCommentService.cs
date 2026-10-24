@@ -2,6 +2,7 @@ using AutoMapper;
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Enums;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Entity.Models;
 using Diyametrik.Infrastructure.Clients;
 using Diyametrik.Repository.Abstract;
@@ -10,6 +11,7 @@ using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Exceptions.Types;
 using Diyametrik.Service.Utilities;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Service.Concrete
 {
@@ -19,10 +21,12 @@ namespace Diyametrik.Service.Concrete
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILlmClient _llmClient;
         private readonly IMapper _mapper;
+        private readonly ILogger<ChartCommentService> _logger;
 
 
-        public ChartCommentService(IRepositoryManager repository, IUnitOfWork unitOfWork, ILlmClient llmClient, IMapper mapper)
+        public ChartCommentService(IRepositoryManager repository, IUnitOfWork unitOfWork, ILlmClient llmClient, IMapper mapper, ILogger<ChartCommentService> logger)
         {
+            _logger = logger;
             _repository = repository;
             _unitOfWork = unitOfWork;
             _llmClient = llmClient;
@@ -61,6 +65,7 @@ namespace Diyametrik.Service.Concrete
             var chartComment = await _repository.ChartComment.GetAsync(chartType.ToString(), filterKey, patientId, ct);
             if (chartComment is not null)
             {
+                _logger.ChartCommentRead(chartComment.Id, chartType);
                 return _mapper.Map<ChartCommentResponseDto>(chartComment);
             }
 
@@ -132,9 +137,11 @@ namespace Diyametrik.Service.Concrete
                 await _repository.ChartComment.CreateAsync(chartComment, _unitOfWork, ct);
 
                 await _unitOfWork.CommitAsync(ct);
+                _logger.ChartCommentCreated(chartComment.Id, chartType);
             }
             catch (SqlException ex) when (ex.Number is 2601 or 2627 && ex.Message.Contains("uq_chart_comments_chart_type_filter_key_patient_id"))
             {
+                _logger.ChartCommentSaveFailed(ex, chartComment.Id);
                 await _unitOfWork.RollbackAsync(ct);
             }
             catch

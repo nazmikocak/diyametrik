@@ -1,7 +1,9 @@
 using Diyametrik.Entity.Enums;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Entity.Models;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Service.Abstract;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Service.Concrete
 {
@@ -9,10 +11,12 @@ namespace Diyametrik.Service.Concrete
     {
         private readonly IRepositoryManager _repository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<VisitService> _logger;
 
 
-        public VisitService(IRepositoryManager repository, IUnitOfWork unitOfWork)
+        public VisitService(IRepositoryManager repository, IUnitOfWork unitOfWork, ILogger<VisitService> logger)
         {
+            _logger = logger;
             _repository = repository;
             _unitOfWork = unitOfWork;
         }
@@ -42,6 +46,8 @@ namespace Diyametrik.Service.Concrete
                 await _unitOfWork.RollbackAsync(ct);
                 throw;
             }
+
+            _logger.VisitCreated(visit.Id);
         }
     }
 }

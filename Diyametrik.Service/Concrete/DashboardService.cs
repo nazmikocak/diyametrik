@@ -1,8 +1,10 @@
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Service.Abstract;
 using Diyametrik.Service.Utilities;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Service.Concrete
 {
@@ -12,10 +14,12 @@ namespace Diyametrik.Service.Concrete
         private const int PageCount = 6;
 
         private readonly IRepositoryManager _repository;
+        private readonly ILogger<DashboardService> _logger;
 
 
-        public DashboardService(IRepositoryManager repository)
+        public DashboardService(IRepositoryManager repository, ILogger<DashboardService> logger)
         {
+            _logger = logger;
             _repository = repository;
         }
 
@@ -36,6 +40,7 @@ namespace Diyametrik.Service.Concrete
             var counts = await _repository.Measurement.GetFilterCountsAsync(
                 request.AgeGroups, request.BmiGroups, request.GlucoseGroups, request.PregnancyGroups, request.RiskLevels, hasDiabetes, ct);
 
+            _logger.DashboardRead();
             return new DashboardResponseDto
             {
                 Summary = summary!,
@@ -73,6 +78,7 @@ namespace Diyametrik.Service.Concrete
                 });
             }
 
+            _logger.ComparisonRead();
             return new ComparisonResponseDto { First = groups[0], Second = groups[1] };
         }
 
@@ -88,6 +94,7 @@ namespace Diyametrik.Service.Concrete
             var days = await _repository.Visit.GetVisitorsByDayAsync(DateOnly.FromDateTime(firstDay), start, DayCount, ct);
             var pages = await _repository.Visit.GetVisitsByPageAsync(start, PageCount, ct);
 
+            _logger.ManagementSummaryRead();
             return new ManagementResponseDto
             {
                 Summary = summary!,

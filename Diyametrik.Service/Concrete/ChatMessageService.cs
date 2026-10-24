@@ -4,6 +4,7 @@ using AutoMapper;
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
 using Diyametrik.Entity.Enums;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Entity.Models;
 using Diyametrik.Infrastructure.Clients;
 using Diyametrik.Repository.Abstract;
@@ -12,6 +13,7 @@ using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Exceptions.Types;
 using Diyametrik.Service.Utilities;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Service.Concrete
 {
@@ -24,10 +26,12 @@ namespace Diyametrik.Service.Concrete
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILlmClient _llmClient;
         private readonly IMapper _mapper;
+        private readonly ILogger<ChatMessageService> _logger;
 
 
-        public ChatMessageService(IRepositoryManager repository, IUnitOfWork unitOfWork, ILlmClient llmClient, IMapper mapper)
+        public ChatMessageService(IRepositoryManager repository, IUnitOfWork unitOfWork, ILlmClient llmClient, IMapper mapper, ILogger<ChatMessageService> logger)
         {
+            _logger = logger;
             _repository = repository;
             _unitOfWork = unitOfWork;
             _llmClient = llmClient;
@@ -43,6 +47,7 @@ namespace Diyametrik.Service.Concrete
                 ?? [];
             var totalCount = await _repository.ChatMessage.GetCountAsync(request.Search?.Trim(), ct);
 
+            _logger.ChatMessagesRead(chatMessages.Count, totalCount);
             return new PaginationResponseDto<ChatMessageResponseDto>
             {
                 Items = _mapper.Map<List<ChatMessageResponseDto>>(chatMessages),
@@ -56,8 +61,11 @@ namespace Diyametrik.Service.Concrete
         {
             var chatMessage = await _repository.ChatMessage.GetByIdAsync(id, ct);
 
-            return ChartSerializer.Deserialize(chatMessage?.Chart)
+            var chart = ChartSerializer.Deserialize(chatMessage?.Chart)
                 ?? throw new NotFoundException("Bu grafik artık yok.", ErrorCodes.ChatMessageNotFound);
+
+            _logger.ChatMessageChartRead(id);
+            return chart;
         }
 
 
@@ -151,6 +159,8 @@ namespace Diyametrik.Service.Concrete
                         throw;
                     }
 
+                    _logger.ChatMessageCreated(chatMessage.Id);
+
                     if (chart is not null)
                     {
                         channelWriter.TryWrite(new SseItem<object>(chart, StreamEvents.Chart));
@@ -158,8 +168,10 @@ namespace Diyametrik.Service.Concrete
 
                     channelWriter.TryWrite(new SseItem<object>(new ChatMessageCompletedResponseDto { Id = chatMessage.Id }, StreamEvents.Done));
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    _logger.ChatMessageAnswerFailed(ex, chatMessage.Id);
+
                     chatMessage.Answer = null;
                     chatMessage.Chart = null;
                     chatMessage.Status = ChatMessageStatus.Failed;
@@ -171,8 +183,9 @@ namespace Diyametrik.Service.Concrete
 
                         await _unitOfWork.CommitAsync();
                     }
-                    catch (Exception)
+                    catch (Exception updateException)
                     {
+                        _logger.ChatMessageUpdateFailed(updateException, chatMessage.Id);
                         await _unitOfWork.RollbackAsync();
                     }
 

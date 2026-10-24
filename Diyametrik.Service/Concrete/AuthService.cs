@@ -3,12 +3,14 @@ using System.Text;
 using AutoMapper;
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Infrastructure.Security;
 using Diyametrik.Infrastructure.Settings;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Service.Abstract;
 using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Exceptions.Types;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Diyametrik.Service.Concrete
@@ -20,6 +22,7 @@ namespace Diyametrik.Service.Concrete
         private readonly IPasswordHasher _passwordHasher;
         private readonly IMapper _mapper;
         private readonly AdminSettings _settings;
+        private readonly ILogger<AuthService> _logger;
 
 
         public AuthService(
@@ -27,8 +30,10 @@ namespace Diyametrik.Service.Concrete
             IUnitOfWork unitOfWork,
             IPasswordHasher passwordHasher,
             IMapper mapper,
-            IOptions<AdminSettings> settings)
+            IOptions<AdminSettings> settings,
+            ILogger<AuthService> logger)
         {
+            _logger = logger;
             _repository = repository;
             _unitOfWork = unitOfWork;
             _passwordHasher = passwordHasher;
@@ -50,6 +55,11 @@ namespace Diyametrik.Service.Concrete
             var isPasswordCorrect = _passwordHasher.VerifyPassword(request.Password, user?.PasswordHash);
             if (!isFirstLogin && (user is not { IsActive: true } || !isPasswordCorrect))
             {
+                if (user is not null && !isPasswordCorrect)
+                {
+                    _logger.LoginFailed(user.Id);
+                }
+
                 throw new BadRequestException("E-posta adresi veya şifre hatalı.", ErrorCodes.InvalidCredentials);
             }
 
@@ -72,6 +82,7 @@ namespace Diyametrik.Service.Concrete
                 throw;
             }
 
+            _logger.UserLoggedIn(user!.Id);
             return _mapper.Map<SessionResponseDto>(user);
         }
 
@@ -80,6 +91,8 @@ namespace Diyametrik.Service.Concrete
         public async Task<SessionResponseDto?> GetSessionAsync(Guid userId, CancellationToken ct = default)
         {
             var user = await _repository.User.GetByIdAsync(userId, ct);
+
+            _logger.SessionRead(userId);
             return user is { IsActive: true } ? _mapper.Map<SessionResponseDto>(user) : null;
         }
     }

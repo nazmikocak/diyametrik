@@ -1,6 +1,7 @@
 using AutoMapper;
 using Diyametrik.Entity.DTOs.Requests;
 using Diyametrik.Entity.DTOs.Responses;
+using Diyametrik.Entity.Logs;
 using Diyametrik.Entity.Models;
 using Diyametrik.Repository.Abstract;
 using Diyametrik.Service.Abstract;
@@ -8,6 +9,7 @@ using Diyametrik.Service.Exceptions;
 using Diyametrik.Service.Exceptions.Types;
 using Diyametrik.Service.Utilities;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 
 namespace Diyametrik.Service.Concrete
 {
@@ -16,10 +18,12 @@ namespace Diyametrik.Service.Concrete
         private readonly IRepositoryManager _repository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly ILogger<MeasurementService> _logger;
 
 
-        public MeasurementService(IRepositoryManager repository, IUnitOfWork unitOfWork, IMapper mapper)
+        public MeasurementService(IRepositoryManager repository, IUnitOfWork unitOfWork, IMapper mapper, ILogger<MeasurementService> logger)
         {
+            _logger = logger;
             _repository = repository;
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -32,6 +36,7 @@ namespace Diyametrik.Service.Concrete
             var measurements = await _repository.Measurement.GetAllByPatientIdAsync(patientId, ct)
                 ?? throw new NotFoundException("Aradığınız hasta bulunamadı.", ErrorCodes.PatientNotFound);
 
+            _logger.MeasurementsRead(measurements.Count, patientId);
             return _mapper.Map<List<MeasurementResponseDto>>(measurements);
         }
 
@@ -77,6 +82,7 @@ namespace Diyametrik.Service.Concrete
                 throw;
             }
 
+            _logger.MeasurementCreated(measurement.Id, patientId);
             return _mapper.Map<MeasurementResponseDto>(measurement);
         }
 
@@ -109,6 +115,8 @@ namespace Diyametrik.Service.Concrete
                 await _unitOfWork.RollbackAsync(ct);
                 throw;
             }
+
+            _logger.MeasurementDeleted(id, patientId);
         }
     }
 }
