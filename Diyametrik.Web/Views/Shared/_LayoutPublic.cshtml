@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <partial name="_Head" />
+    @await RenderSectionAsync("Description")
+    <partial name="_Share" />
+</head>
+<body class="public">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <header class="public-header">
+        <a class="public-header__logo" href="/"><app-logo /></a>
+        <nav class="public-header__nav" aria-label="Ana Menü">
+            <a href="/#risk-simulatoru">Risk Simülatörü</a>
+            <a href="/#ozellikler">Özellikler</a>
+            <a href="/#yapay-zeka">Yapay Zeka</a>
+            <a href="/#sik-sorulanlar">Sık Sorulanlar</a>
+        </nav>
+        <app-button href="/panel">Paneli Aç</app-button>
+    </header>
+    <main data-view data-page="@ViewData["Page"]">
+        @RenderBody()
+    </main>
+    <footer class="public-footer">
+        <div class="public__inner">
+            <div class="public-footer__top">
+                <div>
+                    <app-logo />
+                    <p>Diyabet ölçümlerini etkileşimli grafiklere, açıklanabilir bir risk hesabına ve sorularınızın cevabına dönüştürür.</p>
+                    <div class="public-footer__accounts">
+                        <a href="mailto:diyametrik@@hotmail.com" aria-label="E-posta" data-tip="E-posta|diyametrik@@hotmail.com"><app-icon name="mail" /></a>
+                        <a href="https://github.com/nazmikocak/diyametrik" target="_blank" rel="noopener" aria-label="GitHub" data-tip="GitHub"><app-icon name="github" /></a>
+                    </div>
+                </div>
+                <nav aria-label="Keşfet">
+                    <h2>Keşfet</h2>
+                    <a href="/panel">Panel</a>
+                    <a href="/hastalar">Hastalar</a>
+                    <a href="/karsilastir">Karşılaştır</a>
+                </nav>
+                <nav aria-label="Proje">
+                    <h2>Proje</h2>
+                    <a href="/proje-hakkinda">Proje Hakkında</a>
+                    <a href="/veri-seti">Veri Seti</a>
+                    <a href="/#sik-sorulanlar">Sık Sorulanlar</a>
+                </nav>
+                <nav aria-label="Yasal">
+                    <h2>Yasal</h2>
+                    <a href="/aydinlatma-metni">Aydınlatma Metni</a>
+                    <a href="/kullanim-kosullari">Kullanım Koşulları</a>
+                    <a href="/cerezler">Çerezler</a>
+                </nav>
+            </div>
+            <div class="public-footer__bottom">
+                <p>© @DateTime.UtcNow.Year Diyametrik. Tüm hakları saklıdır.</p>
+                <p>Sonuçlar tıbbi tavsiye değildir.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

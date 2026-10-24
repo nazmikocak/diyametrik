@@ -1,0 +1,53 @@
+@{
+    Layout = "_LayoutPublic";
+    ViewData["Title"] = "Proje Hakkında";
+}
+@section Description {
+    <meta name="description" property="og:description" content="Diyametrik nasıl başladı, ne yapar ve kim geliştirdi? Açık bir diyabet veri setini herkes için okunur yapan, ticari amacı olmayan bir proje.">
+}
+<div class="public__inner text-page">
+    <h1>Proje Hakkında</h1>
+    <p class="public__lead">Diyametrik, açık bir diyabet veri setini herkesin okuyabileceği grafiklere dönüştürmek için geliştirildi.</p>
+    <div class="card text-page__sections">
+        <section>
+            <h2>Nasıl Başladı?</h2>
+            <div>
+                <p>Proje bir üniversite projesi olarak yazıldı. Sonradan baştan tasarlandı, risk hesabı yenilendi ve yapay zeka eklendi.</p>
+            </div>
+        </section>
+        <section>
+            <h2>Ne Yapar?</h2>
+            <div>
+                <p>Panel 768 kişinin ölçümlerini süzmenizi ve karşılaştırmanızı sağlar. Hasta sayfası, bir kişinin riskini hangi ölçümün artırdığını gösterir. Panelde olmayan bir şeyi yapay zekaya düz cümleyle sorabilirsiniz.</p>
+            </div>
+        </section>
+        <section>
+            <h2>Veriler Nereden Geliyor?</h2>
+            <div>
+                <p>Ölçümler ve tanılar Pima Indians Diabetes araştırmasındandır. Kaynak ve yapılan düzeltmeler <a href="/veri-seti">Veri Seti</a> sayfasındadır. Hasta adları kurgusaldır.</p>
+            </div>
+        </section>
+        <section>
+            <h2>Tıbbi Bir Araç mı?</h2>
+            <div>
+                <p>Hayır. Hesaplar yalnızca bu veri setini anlatır; tanı koymaz ve tıbbi tavsiye yerine geçmez.</p>
+            </div>
+        </section>
+        <section>
+            <h2>Ticari Bir Ürün mü?</h2>
+            <div>
+                <p>Hayır. Kişisel bir projedir; ücret alınmaz ve reklam gösterilmez. Kodları <a href="https://github.com/nazmikocak/diyametrik" target="_blank" rel="noopener">GitHub</a> üzerinde açıktır.</p>
+            </div>
+        </section>
+    </div>
+    <div class="developer">
+        <div>
+            <h2>Kim Geliştirdi?</h2>
+            <strong>Nazmi Koçak</strong>
+        </div>
+        <div class="public__actions">
+            <app-button variant="Secondary" icon="mail" href="mailto:diyametrik@@hotmail.com">diyametrik@@hotmail.com</app-button>
+            <app-button variant="Secondary" icon="linkedin" href="https://www.linkedin.com/in/nazmikocak" target="_blank" rel="noopener">nazmikocak</app-button>
+        </div>
+    </div>
+</div>

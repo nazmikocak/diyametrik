@@ -1,0 +1,8 @@
+@inject Microsoft.Extensions.Options.IOptions<Diyametrik.Infrastructure.Settings.AppSettings> AppSettings
+@{
+    Layout = null;
+}
+User-agent: *
+Allow: /
+
+Sitemap: @(AppSettings.Value.BaseUrl)/sitemap.xml

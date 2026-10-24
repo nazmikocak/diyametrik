@@ -1,0 +1,21 @@
+@inject Microsoft.Extensions.Options.IOptions<Diyametrik.Infrastructure.Settings.AppSettings> AppSettings
+@{
+    Layout = null;
+    var baseUrl = AppSettings.Value.BaseUrl;
+}
+# Diyametrik
+
+> Pima Indians Diabetes veri setindeki 768 kişinin ölçümlerini etkileşimli grafiklere, açıklanabilir bir risk hesabına ve soru cevaba dönüştüren açık analiz paneli.
+
+Kişisel bir projedir; üyelik, ücret ve reklam yoktur. Hasta adları kurgusaldır, ölçümler ve tanılar gerçektir. Sonuçlar tıbbi tavsiye değildir. Sitenin dili Türkçedir.
+
+## Sayfalar
+
+- [Tanıtım](@baseUrl/): Risk simülatörü, özellikler ve sık sorulan sorular
+- [Panel](@baseUrl/panel): Filtrelenebilir özet kartları ve grafikler
+- [Hastalar](@baseUrl/hastalar): Aranabilir hasta listesi ve hasta sayfaları
+- [Karşılaştır](@baseUrl/karsilastir): İki hasta grubunun yan yana ölçümleri
+- [Veri Seti](@baseUrl/veri-seti): Verinin kaynağı, düzeltmeler, risk hesabının başarısı ve atıf
+- [Proje Hakkında](@baseUrl/proje-hakkinda): Projenin amacı ve geliştiricisi
+- [Aydınlatma Metni](@baseUrl/aydinlatma-metni): Alınan bilgiler
+- [Kullanım Koşulları](@baseUrl/kullanim-kosullari): Kullanım kuralları

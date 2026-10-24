@@ -20,6 +20,65 @@ namespace Diyametrik.Web.Controllers
         }
 
 
+        [HttpGet("veri-seti")]
+        public IActionResult Dataset()
+        {
+            return View();
+        }
+
+
+        [HttpGet("proje-hakkinda")]
+        public IActionResult About()
+        {
+            return View();
+        }
+
+
+        [HttpGet("aydinlatma-metni")]
+        public IActionResult Privacy()
+        {
+            return View();
+        }
+
+
+        [HttpGet("kullanim-kosullari")]
+        public IActionResult Terms()
+        {
+            return View();
+        }
+
+
+        [HttpGet("cerezler")]
+        public IActionResult Cookies()
+        {
+            return View();
+        }
+
+
+        [HttpGet("robots.txt")]
+        public IActionResult Robots()
+        {
+            Response.ContentType = "text/plain; charset=utf-8";
+            return View();
+        }
+
+
+        [HttpGet("sitemap.xml")]
+        public IActionResult Sitemap()
+        {
+            Response.ContentType = "application/xml; charset=utf-8";
+            return View();
+        }
+
+
+        [HttpGet("llms.txt")]
+        public IActionResult Llms()
+        {
+            Response.ContentType = "text/plain; charset=utf-8";
+            return View();
+        }
+
+
         // A failed request of any method is run again here, so the action has no HTTP method.
         [Route("hata/{statusCode:int:range(400,599)}")]
         [IgnoreAntiforgeryToken]
