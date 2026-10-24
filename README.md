@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Sass-CC6699?style=for-the-badge&amp;logo=sass&amp;logoColor=white" alt="Sass" />
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&amp;logo=javascript&amp;logoColor=black" alt="JavaScript" />
   <img src="https://img.shields.io/badge/AutoMapper-BE161D?style=for-the-badge" alt="AutoMapper" />
+  <img src="https://img.shields.io/badge/Serilog-1F2A3A?style=for-the-badge" alt="Serilog" />
   <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&amp;logo=githubactions&amp;logoColor=white" alt="GitHub Actions" />
   <img src="https://img.shields.io/badge/MonsterASP.NET-2E8B4F?style=for-the-badge" alt="MonsterASP.NET" />
 </div>
@@ -46,7 +47,7 @@ Bir üniversite projesi olarak başladı, sonra baştan tasarlanıp yeniden yaz�
 
 **Yapay zeka sohbeti**
 
-![Soruya çizilen grafikle cevap](.github/screenshots/05-chat.webp)
+![Telefonda yapay zekanın çizdiği grafik, bilgisayarda aynı grafiğin panele eklenmiş hali](.github/screenshots/05-chat.webp)
 
 ## Öne Çıkan Özellikler
 
@@ -55,28 +56,15 @@ Bir üniversite projesi olarak başladı, sonra baştan tasarlanıp yeniden yaz�
 * **Grafik çizen yapay zeka:** Ajan soruyu SQL'e çevirir, sonucu okur, uygun grafiği veya istatistik kartını çizer. Cevap panele eklenebilir. İkinci bir ajan paneldeki grafikleri yorumlar.
 * **Güvenli sorgu:** Yapay zekanın yazdığı SQL ayrıştırılır, yalnızca tek bir `SELECT` geçer. Sorgu yalnızca `ai` şemasını okuyabilen ayrı bir veritabanı kullanıcısıyla, süre ve satır sınırıyla çalışır.
 * **Gizlilik:** Üyelik yoktur, IP adresi kaydedilmez. Ziyaretçi her gün değişen anahtarlı bir özetle sayılır.
-* **Yönetim:** Yöneticiler hasta ve ölçümleri düzenler, ziyaretleri ve yapay zekaya sorulanları görür.
 * **Tek tasarım dili:** Bütün ekranlar aynı Tag Helper bileşenlerini ve Sass değişkenlerini kullanır. Açık ve koyu tema vardır, harici bir arayüz framework'ü yoktur.
 
-## Veri Seti
+## Roller
 
-[Pima Indians Diabetes](https://www.openml.org/d/37) veri setinde 768 kişi vardır; hepsi kadın ve en az 21 yaşındadır. Kullanılan kopyada üç düzeltme yapıldı:
-
-| Düzeltme | Kayıt |
+| Rol | Yapabildikleri |
 |---|---|
-| Soygeçmiş değerinin kaybolan ondalığı geri getirildi | 646 |
-| Ölçülmemiş değerler `0` yerine `NULL` yapıldı | 652 |
-| Hatalı glikoz değeri orijinaline döndürüldü | 1 |
-
-Risk; glikoz, vücut kitle indeksi, yaş, gebelik sayısı ve soygeçmişten lojistik regresyonla hesaplanır. Formül tek yerdedir: `fn_get_risk_score`.
-
-| Risk grubu | Eşik | Kişi | Gerçekten diyabetli |
-|---|---|---|---|
-| Düşük | %20'nin altı | 311 | %8 |
-| Orta | %20 ile %50 arası | 248 | %36 |
-| Yüksek | %50 ve üstü | 209 | %73 |
-
-Bu oranlar modelin öğrendiği kayıtlar üzerindendir. 10 parçalı çapraz doğrulamada ayırt etme gücü (AUC) 0,838'dir.
+| Ziyaretçi | Üye olmadan paneli, hasta sayfalarını, grup karşılaştırmayı ve yapay zekayı kullanır |
+| Yönetici | Hasta ve ölçümleri düzenler, ziyaretleri ve yapay zekaya sorulanları görür |
+| Süper Admin | Ayrıca yönetici ekler, siler ve şifresini yeniler |
 
 ## Sistem Mimarisi
 
@@ -92,6 +80,27 @@ Bu oranlar modelin öğrendiği kayıtlar üzerindendir. 10 parçalı çapraz do
 
 * Her tabloda ayrıca `created_at`, `updated_at` ve `deleted_at` sütunları vardır; kayıtlar silinmez, `deleted_at` ile işaretlenir.
 * `risk_score` ve `risk_level` sütunlarını, ölçüm değişince trigger yazar.
+
+## Model
+
+| | |
+|---|---|
+| Algoritma | Lojistik regresyon |
+| Girdiler | Glikoz, vücut kitle indeksi, yaş, gebelik sayısı ve soygeçmiş |
+| Risk grupları | Düşük (%20'nin altı), orta (%20 ile %50 arası), yüksek (%50 ve üstü) |
+| AUC | 0,838 |
+
+AUC, 10 parçalı çapraz doğrulamayla hesaplanır. Formül veritabanında tek yerdedir: `fn_get_risk_score`.
+
+## Veri Seti
+
+ABD Ulusal Diyabet, Sindirim ve Böbrek Hastalıkları Enstitüsü (NIDDK) kaynaklı [Pima Indians Diabetes](https://www.openml.org/d/37), en az 21 yaşındaki 768 Pima kadınının ölçümlerini ve diyabet tanısını içerir. Hasta adları ve doğum tarihleri bu proje için üretilmiştir.
+
+### Atıf
+
+> J. W. Smith, J. E. Everhart, W. C. Dickson, W. C. Knowler, and R. S. Johannes. 1988. Using the ADAP Learning Algorithm to Forecast the Onset of Diabetes Mellitus. Proceedings of the Annual Symposium on Computer Application in Medical Care: 261-265. <https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/>
+
+**Kullanım koşulları:** Veri seti OpenML'de herkese açık (Public) olarak yayımlanır ve ticari olmayan amaçla kullanılmaktadır. Diyametrik, NIDDK tarafından onaylanmış ya da desteklenmiş değildir.
 
 ## Proje Yapısı
 
@@ -148,14 +157,16 @@ sqlcmd -S .\SQLEXPRESS -E -C -b -I -f 65001 -d diyametrik-dev-db -i V5__seed_dat
 dotnet run --project Diyametrik.Web --launch-profile https
 ```
 
-Uygulama [https://localhost:7122](https://localhost:7122) adresinde açılır. Yönetim için `/giris` adresinde `AdminSettings` bilgileriyle giriş yapın; şifrenin özeti ilk girişte hesaba yazılır.
+Uygulama [https://localhost:7122](https://localhost:7122) adresinde açılır.
+
+### 4. İlk giriş
+
+`V5__seed_data.sql` süper admini şifresiz ekler. `/giris` adresinde `AdminSettings` bölümündeki e-posta ve şifreyle giriş yapın; hesap bu bilgilerle etkinleşir.
 
 ## Kaynak Gösterme
 
-Projeyi bir çalışmada kullanırsanız [CITATION.cff](CITATION.cff) dosyasındaki bilgiyle atıf yapabilirsiniz. Veri seti için:
-
-> J. W. Smith, J. E. Everhart, W. C. Dickson, W. C. Knowler ve R. S. Johannes. 1988. [Using the ADAP Learning Algorithm to Forecast the Onset of Diabetes Mellitus](https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/). Proceedings of the Annual Symposium on Computer Application in Medical Care: 261-265.
+Projeyi bir çalışmada kullanırsanız [CITATION.cff](CITATION.cff) dosyasındaki bilgiyle atıf yapabilirsiniz.
 
 ## Lisans
 
-Kaynak kod [MIT](LICENSE) lisanslıdır. Veri seti NIDDK kaynaklıdır ve OpenML'de herkese açık olarak yayımlanır. Sesler Cuelume kütüphanesindendir (MIT).
+Kaynak kod [MIT](LICENSE) lisanslıdır. Veri seti kendi kullanım koşullarına tabidir. Sesler Cuelume kütüphanesindendir (MIT).
